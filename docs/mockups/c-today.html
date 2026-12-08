@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable dashboard, mockup C: Today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Mockup C: what to do today sits in a rail on the right, beside the figures and charts. */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 20px 8px; margin-bottom: 24px; }
+  .strip > div { padding: 4px 16px; }
+  .strip .kpi-value { font-size: 24px; }
+  .lower { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); margin-bottom: 0; }
+  .rail { display: grid; gap: 24px; }
+  .greeting { font-family: var(--serif); font-size: 24px; color: var(--ink-soft); }
+  /* Narrow panel: each stage's name and value sit above a full-width bar. */
+  .funnel-row { grid-template-columns: 1fr auto; row-gap: 4px; margin-bottom: 12px; }
+  .funnel-track { grid-column: 1 / -1; grid-row: 2; height: 18px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-name"><span class="brand-mark"></span>Accountable</div>
+      <div class="brand-tag">Know where every deal stands</div>
+    </div>
+    <nav class="nav">
+      <a class="current" href="#">Dashboard</a>
+      <a href="#">Organizations</a>
+      <a href="#">Contacts</a>
+      <a href="#">Deals</a>
+      <a href="#">Pipeline</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="greeting">Three follow-ups are overdue</p>
+      </div>
+      <span class="date">8 Dec 2026</span>
+    </div>
+
+        <section class="panel strip">
+          <div>
+            <div class="kpi-label">Revenue won this month</div>
+            <div class="kpi-value"><span class="cur">USD</span>118,000</div>
+            <div class="kpi-note"><span class="down">Down 42%</span> from November</div>
+          </div>
+          <div>
+            <div class="kpi-label">Deals won this month</div>
+            <div class="kpi-value">4</div>
+            <div class="kpi-note"><span class="down">Down 3</span> from November</div>
+          </div>
+          <div>
+            <div class="kpi-label">Open pipeline</div>
+            <div class="kpi-value"><span class="cur">USD</span>1,284,000</div>
+            <div class="kpi-note">27 open deals</div>
+          </div>
+          <div>
+            <div class="kpi-label">Expected revenue</div>
+            <div class="kpi-value"><span class="cur">USD</span>512,300</div>
+            <div class="kpi-note">Value times probability of close</div>
+          </div>
+        </section>
+
+    <div class="layout">
+      <div>
+        <section class="panel" style="margin-bottom:24px">
+          <div class="panel-head">
+            <h2>Revenue won</h2>
+            <span class="sub">Last six months</span>
+          </div>
+          <svg viewBox="0 0 760 250" width="100%" role="img" aria-label="Line chart of revenue won each month from July to December 2026. November was highest at USD 203,500.">
+            <defs>
+              <linearGradient id="fadeC" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#06D6A0" stop-opacity="0.22"/>
+                <stop offset="1" stop-color="#06D6A0" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g stroke="#DDE5E7" stroke-width="1">
+              <line x1="70" y1="210" x2="740" y2="210"/><line x1="70" y1="172" x2="740" y2="172"/>
+              <line x1="70" y1="134" x2="740" y2="134"/><line x1="70" y1="96" x2="740" y2="96"/>
+              <line x1="70" y1="58" x2="740" y2="58"/><line x1="70" y1="20" x2="740" y2="20"/>
+            </g>
+            <g text-anchor="end">
+              <text x="60" y="214">USD 0</text><text x="60" y="176">50K</text><text x="60" y="138">100K</text>
+              <text x="60" y="100">150K</text><text x="60" y="62">200K</text><text x="60" y="24">250K</text>
+            </g>
+            <path d="M100 102.1 L224 135.1 L348 76.2 L472 118 L596 55.3 L720 120.3 L720 210 L100 210 Z" fill="url(#fadeC)"/>
+            <path d="M100 102.1 L224 135.1 L348 76.2 L472 118 L596 55.3 L720 120.3" fill="none" stroke="#06D6A0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+            <g fill="#fff" stroke="#06D6A0" stroke-width="3">
+              <circle cx="100" cy="102.1" r="4.5"/><circle cx="224" cy="135.1" r="4.5"/><circle cx="348" cy="76.2" r="4.5"/>
+              <circle cx="472" cy="118" r="4.5"/><circle cx="596" cy="55.3" r="4.5"/><circle cx="720" cy="120.3" r="4.5"/>
+            </g>
+            <g text-anchor="middle" style="font-weight:600">
+              <text x="100" y="88" style="fill:#073B4C">142K</text><text x="224" y="121" style="fill:#073B4C">98.5K</text>
+              <text x="348" y="62" style="fill:#073B4C">176K</text><text x="472" y="104" style="fill:#073B4C">121K</text>
+              <text x="596" y="41" style="fill:#073B4C">203.5K</text><text x="720" y="106" style="fill:#073B4C">118K</text>
+            </g>
+            <g text-anchor="middle">
+              <text x="100" y="234">Jul</text><text x="224" y="234">Aug</text><text x="348" y="234">Sep</text>
+              <text x="472" y="234">Oct</text><text x="596" y="234">Nov</text><text x="720" y="234">Dec</text>
+            </g>
+          </svg>
+        </section>
+
+        <section class="grid lower">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Deals won and lost</h2>
+              <div class="legend"><span><i style="background:var(--green)"></i>Won</span><span><i style="background:var(--raspberry)"></i>Lost</span></div>
+            </div>
+            <svg viewBox="0 0 420 240" width="100%" role="img" aria-label="Bar chart of deals won and lost each month from July to December 2026.">
+              <g stroke="#DDE5E7" stroke-width="1">
+                <line x1="36" y1="200" x2="410" y2="200"/><line x1="36" y1="155" x2="410" y2="155"/>
+                <line x1="36" y1="110" x2="410" y2="110"/><line x1="36" y1="65" x2="410" y2="65"/><line x1="36" y1="20" x2="410" y2="20"/>
+              </g>
+              <g text-anchor="end">
+                <text x="28" y="204">0</text><text x="28" y="159">2</text><text x="28" y="114">4</text><text x="28" y="69">6</text><text x="28" y="24">8</text>
+              </g>
+              <g fill="#06D6A0">
+                <rect x="48" y="87.5" width="20" height="112.5" rx="4"/><rect x="110" y="132.5" width="20" height="67.5" rx="4"/>
+                <rect x="172" y="65" width="20" height="135" rx="4"/><rect x="234" y="110" width="20" height="90" rx="4"/>
+                <rect x="296" y="42.5" width="20" height="157.5" rx="4"/><rect x="358" y="110" width="20" height="90" rx="4"/>
+              </g>
+              <g fill="#EF476F">
+                <rect x="72" y="155" width="20" height="45" rx="4"/><rect x="134" y="132.5" width="20" height="67.5" rx="4"/>
+                <rect x="196" y="177.5" width="20" height="22.5" rx="4"/><rect x="258" y="132.5" width="20" height="67.5" rx="4"/>
+                <rect x="320" y="155" width="20" height="45" rx="4"/><rect x="382" y="177.5" width="20" height="22.5" rx="4"/>
+              </g>
+              <g text-anchor="middle">
+                <text x="70" y="224">Jul</text><text x="132" y="224">Aug</text><text x="194" y="224">Sep</text>
+                <text x="256" y="224">Oct</text><text x="318" y="224">Nov</text><text x="380" y="224">Dec</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Sales funnel</h2>
+              <span class="sub">Value by stage</span>
+            </div>
+            <div class="funnel-row"><span class="funnel-name">New</span><div class="funnel-track"><div class="funnel-bar bg-new" style="width:100%"></div></div><span class="funnel-value">USD 2.41M</span></div>
+            <div class="funnel-row"><span class="funnel-name">Qualified</span><div class="funnel-track"><div class="funnel-bar bg-qualified" style="width:81%"></div></div><span class="funnel-value">USD 1.96M</span></div>
+            <div class="funnel-row"><span class="funnel-name">Proposal</span><div class="funnel-track"><div class="funnel-bar bg-proposal" style="width:61%"></div></div><span class="funnel-value">USD 1.48M</span></div>
+            <div class="funnel-row"><span class="funnel-name">Negotiation</span><div class="funnel-track"><div class="funnel-bar bg-negotiation" style="width:46%"></div></div><span class="funnel-value">USD 1.11M</span></div>
+            <div class="funnel-row"><span class="funnel-name">Won</span><div class="funnel-track"><div class="funnel-bar bg-won" style="width:36%"></div></div><span class="funnel-value">USD 859K</span></div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="rail">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Follow-ups</h2>
+            <a class="sub" href="#">8 open</a>
+          </div>
+          <div class="group-label">Overdue · 3</div>
+          <ul class="list followups">
+            <li><span class="check"></span><div><div class="item-title">Send revised quote</div><div class="item-meta"><a href="#">Harbor Freight Lines renewal</a></div></div><span class="when late">1 Dec</span></li>
+            <li><span class="check"></span><div><div class="item-title">Call back about onboarding dates</div><div class="item-meta"><a href="#">Priya Raman</a></div></div><span class="when late">3 Dec</span></li>
+            <li><span class="check"></span><div><div class="item-title">Chase signed contract</div><div class="item-meta"><a href="#">Castell Dental group plan</a></div></div><span class="when late">5 Dec</span></li>
+          </ul>
+          <div class="group-label">Coming up · 5</div>
+          <ul class="list followups">
+            <li><span class="check"></span><div><div class="item-title">Book product demo</div><div class="item-meta"><a href="#">Marcus Oyelaran</a></div></div><span class="when">Today</span></li>
+            <li><span class="check"></span><div><div class="item-title">Confirm pricing with finance</div><div class="item-meta"><a href="#">Lumen Studio retainer</a></div></div><span class="when">10 Dec</span></li>
+            <li><span class="check"></span><div><div class="item-title">Send case studies</div><div class="item-meta"><a href="#">Dana Whitlock</a></div></div><span class="when">11 Dec</span></li>
+            <li><span class="check"></span><div><div class="item-title">Check in after trial</div><div class="item-meta"><a href="#">Northwind pilot</a></div></div><span class="when">14 Dec</span></li>
+            <li><span class="check"></span><div><div class="item-title">Send renewal terms</div><div class="item-meta"><a href="#">Tomas Keller</a></div></div><span class="when">15 Dec</span></li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Recent activity</h2>
+          </div>
+          <ul class="list activity">
+            <li><span class="tag stage">Stage</span><div><div class="item-title">Moved from Negotiation to Won</div><div class="item-meta"><a href="#">Alder &amp; Finch annual plan</a></div></div><span class="when">Today</span></li>
+            <li><span class="tag call">Call</span><div><div class="item-title">Agreed scope for phase one</div><div class="item-meta"><a href="#">Lumen Studio retainer</a></div></div><span class="when">Today</span></li>
+            <li><span class="tag email">Email</span><div><div class="item-title">Sent proposal and pricing</div><div class="item-meta"><a href="#">Marcus Oyelaran</a></div></div><span class="when">7 Dec</span></li>
+            <li><span class="tag stage">Stage</span><div><div class="item-title">Moved from Qualified to Proposal</div><div class="item-meta"><a href="#">Brightwater fleet upgrade</a></div></div><span class="when">7 Dec</span></li>
+            <li><span class="tag note">Note</span><div><div class="item-title">Budget approved for January</div><div class="item-meta"><a href="#">Dana Whitlock</a></div></div><span class="when">4 Dec</span></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

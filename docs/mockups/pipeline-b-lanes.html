@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable pipeline, mockup B: Lanes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Mockup B: each stage is a white lane with a solid stage label. A bar above shows where the open value sits. */
+  .summary { margin-bottom: 24px; }
+  .summary-figs { display: flex; gap: 48px; margin-bottom: 20px; }
+  .summary .kpi-value { font-size: 24px; margin-bottom: 0; }
+  .split { display: flex; height: 18px; gap: 3px; margin-bottom: 12px; }
+  .split span { border-radius: 5px; }
+  .split-legend { display: flex; gap: 28px; font-size: 13px; }
+  .split-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+  .split-legend b { font-family: var(--mono); font-weight: 500; margin-left: 6px; }
+
+  .lane { flex: 1 0 232px; min-width: 0; background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 12px 12px; }
+  .lane-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+  .chip { font-size: 14px; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+  .lane-count { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); }
+  .lane-figs { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 12px 4px; font-family: var(--mono); }
+  .lane-figs strong { font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .lane-figs span { font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
+  .card { background: var(--page); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+  .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .card-name { font-weight: 600; line-height: 1.3; }
+  .prob { font-family: var(--mono); font-size: 12px; font-weight: 600; background: #fff; border-radius: 999px; padding: 1px 7px; }
+  .card-org { font-size: 13px; color: var(--ink-soft); margin: 2px 0 10px; }
+  .card-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .val { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+  .card-date { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-name"><span class="brand-mark"></span>Accountable</div>
+      <div class="brand-tag">Know where every deal stands</div>
+    </div>
+    <nav class="nav">
+      <a href="#">Dashboard</a>
+      <a href="#">Organizations</a>
+      <a href="#">Contacts</a>
+      <a href="#">Deals</a>
+      <a class="current" href="#">Pipeline</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="page-head">
+      <h1>Pipeline</h1>
+      <a class="btn" href="#">Add deal</a>
+    </div>
+    <section class="panel summary" id="summary"></section>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+
+<script src="pipeline-data.js"></script>
+<script>
+  const open = STAGES.filter((s) => s.open);
+  document.getElementById("summary").innerHTML = `
+    <div class="summary-figs">
+      <div><div class="kpi-label">Open value</div><div class="kpi-value"><span class="cur">USD</span>${total(openDeals).toLocaleString("en-US")}</div></div>
+      <div><div class="kpi-label">Expected revenue</div><div class="kpi-value"><span class="cur">USD</span>${Math.round(expected(openDeals)).toLocaleString("en-US")}</div></div>
+      <div><div class="kpi-label">Open deals</div><div class="kpi-value">${openDeals.length}</div></div>
+    </div>
+    <div class="split" role="img" aria-label="Open value by stage">${open.map((s) => `<span style="background:${s.color};flex:${total(s.deals)}"></span>`).join("")}</div>
+    <div class="split-legend">${open.map((s) => `<span><i style="background:${s.color}"></i>${s.name}<b>${usd(total(s.deals))}</b></span>`).join("")}</div>`;
+
+  document.getElementById("board").innerHTML = STAGES.map((s) => `
+    <section class="lane">
+      <div class="lane-head"><span class="chip" style="background:${s.color};color:${s.ink}">${s.name}</span><span class="lane-count">${s.deals.length} deals</span></div>
+      <div class="lane-figs"><strong>${usd(total(s.deals))}</strong><span>${s.open ? usd(expected(s.deals)) + " exp." : "last 30 days"}</span></div>
+      ${s.deals.map((d) => `
+        <article class="card">
+          <div class="card-top"><div class="card-name">${esc(d.name)}</div><span class="prob">${d.prob}%</span></div>
+          <div class="card-org">${esc(d.org)}</div>
+          <div class="val">${usd(d.value)}</div>
+          <div class="card-date"><span class="when${d.late ? " late" : ""}">${s.open ? "" : "Closed "}${d.date}</span>${d.late ? `<span class="tag late">Late</span>` : ""}</div>
+        </article>`).join("")}
+      ${s.open ? "" : `<a class="older" href="#">${s.older} older deals</a>`}
+      <button class="add">Add deal</button>
+    </section>`).join("");
+</script>
+</body>
+</html>

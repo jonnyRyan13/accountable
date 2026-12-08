@@ -4,6 +4,8 @@ This says what the MVP does and how it is designed. It delivers `docs/intent.md`
 
 Requirements have IDs (such as **PIPE-3**) so that the plan and the tests can point to them. Three go beyond the intent and were agreed afterwards: 25 rows a page (TBL-5), the stage filter on Deals (DEALS-2) and Undo after a pipeline move (PIPE-9).
 
+The dashboard and the pipeline follow two chosen mockups, `docs/mockups/final-dashboard.html` and `docs/mockups/final-pipeline.html`, each with a screenshot beside it. They settle the layout; the requirements below settle the behaviour. The other files in `docs/mockups/` are options that weren't chosen. One agreed departure from the intent comes with the pipeline mockup: the intent asks for one column per stage, and the board gives Won and Lost one shared column (PIPE-1).
+
 ## 1. Rules that apply everywhere
 
 - **GEN-1** One user, no sign-in. The app opens on the Dashboard.
@@ -123,23 +125,27 @@ Columns:
 
 ### Pipeline
 
-- **PIPE-1** Six columns in stage order: New, Qualified, Proposal, Negotiation, Won, Lost. Each column is at least 232 px wide and the board scrolls sideways when the window is too narrow for all six.
-- **PIPE-2** A card can be dragged to any place in any column. It stays where it was dropped, after a refresh and a restart. A card created anywhere else goes to the top of its stage's column.
+The layout is `docs/mockups/final-pipeline.html`.
+
+- **PIPE-1** Five columns. The first four are the open stages in order: New, Qualified, Proposal, Negotiation. The fifth holds two boxes, Won above Lost. Each column is at least 232 px wide, the columns share any spare width, and the board scrolls sideways when the window is too narrow for all five.
+- **PIPE-2** A card can be dragged to any place in any open column, or into the Won or the Lost box, which are separate places to drop. It stays where it was dropped, after a refresh and a restart. A card created anywhere else goes to the top of its stage.
 - **PIPE-3** Dropping a card in another column changes the deal's stage, with everything in DEAL-2 to DEAL-4 and DEAL-7.
-- **PIPE-4** A card shows the deal's name, organization, value, probability and close date. A late deal's card has the "Late" tag. Clicking a card (not dragging) opens the deal.
-- **PIPE-5** Above the board: total value and expected revenue of all open deals. Each open column shows its count, total value and expected revenue. Won and Lost show their count and total value only. All figures change as soon as a card is dropped, without waiting for the server.
-- **PIPE-6** Won and Lost show the deals closed in the last 30 days. Below them a line reads "23 older deals" and links to the Deals table filtered to that stage.
-- **PIPE-7** Each column has an "Add deal" button that opens the deal form with the stage set to that column.
+- **PIPE-4** An open deal's card shows its name, organization, value and close date, and its probability as a thin bar in the stage's color with the percentage beside it. A late deal's card has the "Late" tag and its date in Raspberry. A Won or Lost deal is a compact row: name, value and "Closed" with the date; it can be dragged like a card. Clicking a card or row (not dragging) opens the deal.
+- **PIPE-5** Beside the page title: an "Add deal" button. Above the board, a summary panel with the total value, expected revenue and count of all open deals, and under them a single bar split into the four open stages, each part in its stage's color and as wide as its share of the open value, with a legend giving each stage's name and value. Each open column has a heading panel with the stage's name, its count, its total value and its expected revenue. The Won and Lost boxes show their count and total value for the last 30 days. All figures change as soon as a card is dropped, without waiting for the server.
+- **PIPE-6** Won and Lost show the deals closed in the last 30 days. Below each list a line reads "23 older deals" and links to the Deals table filtered to that stage.
+- **PIPE-7** Each open column, and each of the Won and Lost boxes, has an "Add deal" button that opens the deal form with the stage set to that one.
 - **PIPE-8** Cards can be moved with the keyboard: Space picks one up, the arrow keys move it, Space drops it, Escape puts it back.
 - **PIPE-9** After a move to another column, a message such as "Northwind renewal moved to Won" appears for eight seconds with an Undo button. Undo puts the card, its stage, probability and dates back as they were and removes the stage-change entry.
 - **PIPE-10** If saving a move fails, the card goes back and a message says the move wasn't saved.
 
 ### Dashboard
 
-- **DASH-1** Four figures across the top: revenue won this month, deals won this month, open pipeline value, expected revenue. The two "this month" figures show the change from last month.
+The layout is `docs/mockups/final-dashboard.html`: the four figures in a row, then the line chart beside the bar chart, then a row split in half: the funnel on the left, and follow-ups above recent activity on the right.
+
+- **DASH-1** Four figures across the top: revenue won this month, deals won this month, open pipeline value, expected revenue. The two "this month" figures show the change from last month. The open pipeline figure links to the Pipeline.
 - **DASH-2** A line chart of revenue won in each of the last six months, including this one. A deal counts in the month of its closed-on date.
 - **DASH-3** A bar chart of deals won and deals lost in each of the same six months.
-- **DASH-4** A funnel of value by stage, New to Won: each bar is the total value of the deals that have reached that stage or a later one. A Lost deal counts up to the stage it was in when it was lost. Won counts every won deal.
+- **DASH-4** A funnel of value by stage, New to Won, drawn as a real funnel: five bands stacked from New at the top to Won at the bottom, centered, each in its stage's color and as wide as its value, with slanted sides that narrow to the next band. Each band's value is the total value of the deals that have reached that stage or a later one. A Lost deal counts up to the stage it was in when it was lost. Won counts every won deal. The stage's name and value sit beside its band, not on it, and a line below says what share of the value that enters the pipeline is won.
 - **DASH-5** Recent activity: the latest ten activities and stage changes, each linking to its contact or deal.
 - **DASH-6** Follow-ups: overdue first (oldest first), then coming up (soonest first), each with its date, description, the contact or deal it belongs to as a link, and a "Done" checkbox. Ticking it removes the row. The panel scrolls if the list is long and its heading shows the counts.
 - **DASH-7** Every figure is worked out from the database when the page loads, and again after any change made on the page.
@@ -171,12 +177,12 @@ The fonts are installed as npm packages and served by the app (GEN-3), not loade
 | Sea Green | `#06D6A0` | Primary buttons (Midnight text), Won, success |
 | Marigold | `#FFC145` | Second series, Qualified |
 | Coral | `#F78C6B` | Third series, Proposal |
-| Cerulean | `#118AB2` | Links' underline, New, information |
+| Cerulean | `#118AB2` | New, information; links use its darker version, underlined |
 | Raspberry | `#EF476F` | Late, overdue, Lost, Delete |
 
 Darker versions for text on light backgrounds, each about 5:1 against white (to be checked in the build): Sea Green `#047A5C`, Marigold `#8A5A00`, Coral `#B5482A`, Cerulean `#0E7396`, Raspberry `#C72C52`.
 
-Stage colors, used on column headings, stage tags and the funnel:
+Stage colors, used on column headings, probability bars, stage tags and the funnel:
 
 | Stage | Color |
 |---|---|
@@ -290,7 +296,7 @@ These are noted and accepted for the MVP. None of them blocks the build; they ar
 2. **Reopening a deal.** The intent says the close date becomes "an expected date again". Read literally, that date would be the day the deal closed, so the deal would show as late the next day. DEAL-4 brings back the date it had before closing instead.
 3. **A contact who changes organization** keeps being the main contact on deals at the old one. The spec leaves those deals alone rather than clearing them silently. The deal's page shows the mismatch plainly because the contact's organization is listed beside their name.
 4. **The funnel needs a definition** and the intent doesn't give one. DASH-4 uses "value that reached this stage or later", which needs each lost deal to remember the stage it was lost from.
-5. **Expected revenue on the Won and Lost columns** would always be the full value and zero. PIPE-5 shows count and value only on those two, which departs slightly from "each column shows its own".
+5. **Expected revenue on Won and Lost** would always be the full value and zero. PIPE-5 shows count and value only on those two, which departs slightly from "each column shows its own".
 6. **Sample data ages.** Dates are set when the data is created, so after a few months of not reseeding, the charts thin out and everything is overdue. That is right for real use; for a demo, run `npm run seed` first.
 
 ### Brand points
@@ -299,13 +305,13 @@ These are noted and accepted for the MVP. None of them blocks the build; they ar
 8. **Six stages, five brand colors.** The spec adds a Slate tint of Midnight for Negotiation so that Won can be Sea Green and Lost Raspberry. The alternative is to follow the brand's order strictly and give up green for Won.
 9. **"From Google Fonts" conflicts with "needs no internet".** The fonts are bundled with the app instead.
 10. **"No outline" on panels leaves inputs and table rows without edges.** The spec treats that rule as being about panels: inputs get a full thin border and rows a thin divider inside the panel.
-11. **Money format.** The brand asks for the currency every time. `USD 48,000` is clear but wide; six pipeline columns and chart axes need the short form in GEN-4.
+11. **Money format.** The brand asks for the currency every time. `USD 48,000` is clear but wide; the funnel and the chart axes need the short form in GEN-4. Pipeline cards have room for the full figure.
 
 ### Weak spots in the experience
 
 12. **A wrong drop is costly.** Dropping a card on Won by mistake resets its probability and close date. PIPE-9 adds Undo rather than a confirm dialog, which would slow every correct move.
 13. **Drag and drop shuts out keyboard users.** PIPE-8 and the stage field in the edit form cover it.
-14. **Six columns don't fit a 1280 px laptop comfortably.** PIPE-1 lets the board scroll sideways. A later option is to fold Won and Lost into narrow columns that open on click.
+14. **The board doesn't quite fit a 1280 px laptop.** Putting Won and Lost in one column (PIPE-1) brings it down to five columns, which fit from about 1550 px. Below that the board scrolls sideways, as agreed. Two things follow from the shared column. Won and Lost sit one above the other, so a drop near the join can land in the wrong one: each box should light up while a card is over it, and Undo (PIPE-9) covers a mistake. And `docs/intent.md` still says "one column per stage"; it hasn't been changed to match.
 15. **Older closed deals disappear from the board** with only a count. PIPE-6 makes the count a link, which needs the stage filter in DEALS-2.
 16. **Follow-ups exist only on the dashboard and in timelines.** A salesperson with 40 overdue items gets a long scrolling panel. A proper task list is a good next intent.
 17. **Follow-ups more than seven days out are invisible** except in the timeline they were logged on.
