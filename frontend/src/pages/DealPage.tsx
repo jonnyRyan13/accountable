@@ -1,0 +1,87 @@
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useDeal } from '../api/hooks'
+import { CloseDate } from '../components/CloseDate'
+import { DeleteDialog } from '../components/DeleteDialog'
+import { Money } from '../components/Money'
+import { Details, Section, Trail } from '../components/RecordParts'
+import { StageTag } from '../components/StageTag'
+import { QueryState } from '../components/States'
+import { DealForm } from './DealForm'
+
+/** DEALS-3: a deal's details, links to its organization and main contact, and its timeline. */
+export function DealPage() {
+  const id = Number(useParams().id)
+  const query = useDeal(id)
+  const navigate = useNavigate()
+  const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null)
+  const deal = query.data
+
+  if (!deal) return <QueryState query={query} backTo="/deals" backLabel="Deals" />
+
+  // A main contact who has since moved to another organization is shown with it, so the mismatch is plain.
+  const contactElsewhere =
+    deal.contact_id !== null && deal.contact_organization_id !== deal.organization_id
+
+  return (
+    <>
+      <Trail to="/deals" section="Deals" name={deal.name} />
+      <div className="page-head">
+        <h1>{deal.name}</h1>
+        <div className="page-actions">
+          <button type="button" className="btn" onClick={() => setDialog('edit')}>
+            Edit
+          </button>
+          <button type="button" className="btn danger" onClick={() => setDialog('delete')}>
+            Delete
+          </button>
+        </div>
+      </div>
+
+      <div className="record-grid">
+        <Section title="Details">
+          <Details
+            items={[
+              ['Stage', <StageTag stage={deal.stage} />],
+              ['Value', <Money value={deal.value} />],
+              ['Probability of close', <span className="num">{deal.probability}%</span>],
+              [deal.is_open ? 'Expected close date' : 'Closed on', <CloseDate deal={deal} />],
+              [
+                'Organization',
+                <Link className="link" to={`/organizations/${deal.organization_id}`}>
+                  {deal.organization_name}
+                </Link>,
+              ],
+              [
+                'Main contact',
+                deal.contact_id && (
+                  <>
+                    <Link className="link" to={`/contacts/${deal.contact_id}`}>
+                      {deal.contact_name}
+                    </Link>
+                    {contactElsewhere && (
+                      <span className="sub"> at {deal.contact_organization_name ?? 'no organization'}</span>
+                    )}
+                  </>
+                ),
+              ],
+            ]}
+          />
+        </Section>
+
+        <div className="record-main" />
+      </div>
+
+      {dialog === 'edit' && <DealForm deal={deal} onClose={() => setDialog(null)} />}
+      {dialog === 'delete' && (
+        <DeleteDialog
+          kind="deals"
+          id={deal.id}
+          name={deal.name}
+          onClose={() => setDialog(null)}
+          onDeleted={() => navigate('/deals')}
+        />
+      )}
+    </>
+  )
+}

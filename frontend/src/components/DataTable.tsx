@@ -13,6 +13,8 @@ export type Column<T> = {
   header: string
   /** The value the column sorts by: a number for money and counts, 2026-12-07 for dates, else text. */
   value: (row: T) => string | number | null | undefined
+  /** What to sort by, when it isn't the value: a stage's place in the pipeline, say. */
+  sortValue?: (row: T) => string | number
   /** What the cell shows, when it is more than the value. */
   render?: (row: T) => ReactNode
   /** Text columns are searched; set false for numbers and dates. */
@@ -63,7 +65,10 @@ export function DataTable<T>({
         id: column.id,
         header: column.header,
         accessorFn: (row: T) => column.value(row) ?? undefined,
-        sortFn: (a: any, b: any, columnId: string) => compare(a.getValue(columnId), b.getValue(columnId)),
+        sortFn: (a: any, b: any, columnId: string) =>
+          column.sortValue
+            ? compare(column.sortValue(a.original), column.sortValue(b.original))
+            : compare(a.getValue(columnId), b.getValue(columnId)),
         sortUndefined: 'last' as const,
         enableGlobalFilter: column.searchable !== false,
       })),

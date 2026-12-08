@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { choose, createViaApi, dialog, fetchList, firstColumn, row, search, watchConsole } from './helpers'
+import {
+  choose, createViaApi, dialog, fetchList, firstColumn, isoDay, row, search, shownDay, watchConsole,
+} from './helpers'
 
 test.describe('Organizations table', () => {
   test('add, search, edit and delete, and each change is there after a reload', async ({ page }) => {
@@ -232,5 +234,154 @@ test.describe('Contacts table', () => {
     await dialog(page).getByRole('button', { name: 'Add contact' }).click()
     await expect(dialog(page).getByText('Enter an email address, such as name@company.com.')).toBeVisible()
     expect((await fetchList(page, 'contacts')).some((c) => c.name === 'Bad Email')).toBe(false)
+  })
+})
+
+test.describe('Deals table', () => {
+  test('add, search, edit and delete, and each change is there after a reload', async ({ page }) => {
+    const errors = watchConsole(page)
+    await page.goto('/deals')
+    const before = (await fetchList(page, 'deals')).length
+
+    // Add: the organization is picked first, then one of its contacts.
+    await page.getByRole('button', { name: 'Add deal' }).click()
+    await expect(dialog(page).getByRole('combobox', { name: 'Main contact' })).toBeDisabled()
+    await dialog(page).getByLabel('Name').fill('Yarrow test deal')
+    await choose(page, 'Organization', 'Lumen Studio')
+    const contacts = await fetchList(page, 'contacts')
+    const atLumen = contacts.filter((c) => c.organization_name === 'Lumen Studio')
+    const elsewhere = contacts.find((c) => c.organization_name === 'Castell Dental')
+    await dialog(page).getByRole('combobox', { name: 'Main contact' }).click()
+    await expect(page.getByRole('option')).toHaveCount(atLumen.length + 1)
+    await expect(page.getByRole('option', { name: elsewhere.name, exact: true })).toHaveCount(0)
+    await page.getByRole('option', { name: atLumen[0].name, exact: true }).click()
+    await dialog(page).getByLabel('Value').fill('12500')
+    await dialog(page).getByLabel('Expected close date').fill(isoDay(40))
+    await dialog(page).getByRole('button', { name: 'Add deal' }).click()
+    await expect(dialog(page)).toHaveCount(0)
+
+    await search(page, 'yarrow')
+    await expect(page.getByRole('status')).toHaveText(`1 of ${before + 1} deals`)
+    const added = row(page, 'Yarrow test deal')
+    await expect(added).toContainText('Lumen Studio')
+    await expect(added).toContainText(atLumen[0].name)
+    // A new deal starts at New, with New's usual probability.
+    await expect(added).toContainText('New')
+    await expect(added).toContainText('10%')
+    await expect(added).toContainText('USD 12,500')
+    await expect(added).toContainText(shownDay(40))
+    await page.reload()
+    await expect(row(page, 'Yarrow test deal')).toBeVisible()
+
+    // Edit: changing the stage sets its usual probability.
+    await page.getByRole('button', { name: 'Edit Yarrow test deal' }).click()
+    await choose(page, 'Stage', 'Proposal')
+    await expect(dialog(page).getByLabel('Probability of close')).toHaveValue('50')
+    await dialog(page).getByLabel('Value').fill('14000')
+    await dialog(page).getByRole('button', { name: 'Save' }).click()
+    await expect(row(page, 'Yarrow test deal')).toContainText('Proposal')
+    await expect(row(page, 'Yarrow test deal')).toContainText('50%')
+    await expect(row(page, 'Yarrow test deal')).toContainText('USD 14,000')
+
+    // A probability set by hand is kept.
+    await page.getByRole('button', { name: 'Edit Yarrow test deal' }).click()
+    await dialog(page).getByLabel('Probability of close').fill('65')
+    await dialog(page).getByRole('button', { name: 'Save' }).click()
+    await expect(row(page, 'Yarrow test deal')).toContainText('65%')
+    await page.reload()
+    await expect(row(page, 'Yarrow test deal')).toContainText('65%')
+
+    // Delete, with the counts dialog.
+    const deal = (await fetchList(page, 'deals')).find((d) => d.name === 'Yarrow test deal')
+    await createViaApi(page, 'activities', { type: 'Note', description: 'x', deal_id: deal.id })
+    await page.getByRole('button', { name: 'Delete Yarrow test deal' }).click()
+    const confirm = page.getByRole('alertdialog', { name: 'Delete Yarrow test deal?' })
+    await expect(confirm).toContainText('This also deletes 1 activity.')
+    await confirm.getByRole('button', { name: 'Delete' }).click()
+    await expect(page.getByText('No deals match "yarrow".')).toBeVisible()
+    await page.reload()
+    await expect(page.getByText('No deals match "yarrow".')).toBeVisible()
+    expect((await fetchList(page, 'deals')).length).toBe(before)
+    expect(errors).toEqual([])
+  })
+
+  test('the default order is close date, soonest first, and money sorts by value', async ({ page }) => {
+    await page.goto('/deals')
+    const deals = await fetchList(page, 'deals')
+    await expect(page.getByRole('columnheader', { name: 'Close date' })).toHaveAttribute('aria-sort', 'ascending')
+    const soonest = [...deals].sort((a, b) => a.close_date.localeCompare(b.close_date))[0]
+    await expect(page.locator('table.table tbody tr').first()).toContainText(soonest.name)
+
+    const heading = page.getByRole('columnheader', { name: 'Value' })
+    await heading.getByRole('button').click()
+    await heading.getByRole('button').click()
+    await expect(heading).toHaveAttribute('aria-sort', 'descending')
+    const largest = Math.max(...deals.map((d) => d.value))
+    await expect(page.locator('table.table tbody tr').first()).toContainText(`USD ${largest.toLocaleString('en-US')}`)
+  })
+
+  test('the stage filter: All, Open, Won, Lost and each stage', async ({ page }) => {
+    await page.goto('/deals')
+    const deals = await fetchList(page, 'deals')
+    const filter = page.getByRole('group', { name: 'Stage' })
+    const expected: Record<string, number> = {
+      Open: deals.filter((d) => d.is_open).length,
+      Won: deals.filter((d) => d.stage === 'Won').length,
+      Lost: deals.filter((d) => d.stage === 'Lost').length,
+      New: deals.filter((d) => d.stage === 'New').length,
+      Qualified: deals.filter((d) => d.stage === 'Qualified').length,
+      Proposal: deals.filter((d) => d.stage === 'Proposal').length,
+      Negotiation: deals.filter((d) => d.stage === 'Negotiation').length,
+    }
+    for (const [name, count] of Object.entries(expected)) {
+      await filter.getByRole('button', { name: new RegExp(`^${name}`) }).click()
+      await expect(page.getByRole('status')).toHaveText(`${count} of ${deals.length} deals`)
+      if (name !== 'Open') {
+        const stages = await page.locator('table.table tbody tr td:nth-child(4)').allTextContents()
+        expect(new Set(stages.map((text) => text.trim()))).toEqual(new Set([name]))
+      }
+    }
+    await filter.getByRole('button', { name: /^All/ }).click()
+    await expect(page.getByRole('status')).toHaveText(`${deals.length} deals`)
+
+    // The filter can be opened straight from an address, as the pipeline's older-deals link does.
+    await page.goto('/deals?filter=Won')
+    await expect(filter.getByRole('button', { name: /^Won/ })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('status')).toHaveText(`${expected.Won} of ${deals.length} deals`)
+  })
+
+  test('a late deal has a Late tag beside its date, and others do not', async ({ page }) => {
+    await page.goto('/deals?filter=Open')
+    const deals = await fetchList(page, 'deals')
+    const late = deals.filter((d) => d.is_late)
+    expect(late.length).toBeGreaterThan(0)
+    await expect(page.locator('table.table tbody .tag.late')).toHaveCount(late.length)
+    const lateRow = row(page, late[0].name)
+    await expect(lateRow.locator('.tag.late')).toHaveText('Late')
+    await expect(lateRow.locator('.late-date')).toHaveCSS('color', 'rgb(199, 44, 82)')
+    const onTime = deals.find((d) => d.is_open && !d.is_late)
+    await expect(row(page, onTime.name).locator('.tag.late')).toHaveCount(0)
+  })
+
+  test('form mistakes show beside their fields, the server\'s included', async ({ page }) => {
+    await page.goto('/deals')
+    const before = (await fetchList(page, 'deals')).length
+    await page.getByRole('button', { name: 'Add deal' }).click()
+    await dialog(page).getByRole('button', { name: 'Add deal' }).click()
+    await expect(dialog(page).getByText('Enter a name.')).toBeVisible()
+    await expect(dialog(page).getByText('Choose an organization.')).toBeVisible()
+    await expect(dialog(page).getByText('Enter a value in US dollars.')).toBeVisible()
+    await expect(dialog(page).getByText('Enter the date you expect it to close.')).toBeVisible()
+    await dialog(page).getByLabel('Value').fill('-5')
+    await dialog(page).getByRole('button', { name: 'Add deal' }).click()
+    await expect(dialog(page).getByText('Enter whole dollars, zero or more.')).toBeVisible()
+    expect((await fetchList(page, 'deals')).length).toBe(before)
+  })
+
+  test('the probability of a won deal cannot be edited', async ({ page }) => {
+    await page.goto('/deals?filter=Won')
+    await page.locator('table.table tbody tr').first().getByRole('button', { name: /^Edit/ }).click()
+    await expect(dialog(page).getByLabel('Probability of close')).toBeDisabled()
+    await expect(dialog(page).getByLabel('Probability of close')).toHaveValue('100')
   })
 })

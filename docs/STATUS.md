@@ -36,6 +36,7 @@ The build:
 - Phase 1, skeleton and the three commands: the Python project (uv, FastAPI), the React, TypeScript and Vite frontend with the brand fonts and tokens bundled, the root npm scripts, and one passing test of each kind (pytest, Vitest, Playwright).
 - Phase 2, database, sample data and the rules: the five tables, the deal rules (stage, probability, close dates, reopening, late, positions, move and undo), the delete rules with a preview that shares its code with the delete, the follow-up rule, the API for organizations, contacts, deals and activities with a message per field on a mistake, and the sample data. A new database fills itself on startup and `npm run seed` resets it. 93 pytest tests.
 - Phase 3, shell, Organizations and Contacts: the sidebar and routes, the shared table (search, sort, 25 a page, the count line, state kept in the address), add and edit forms in a dialog with mistakes beside the field, the delete dialog with its counts, loading, empty, unreachable and deleted-record states, money and date formats, and the two tables with the status filter. 36 Vitest tests and 11 Playwright tests.
+- Phase 4, Deals and the record pages: the Deals table with the stage filter, stage tags and the Late tag; the deal form, which picks the organization first and then one of its contacts; and a page each for an organization, a contact and a deal, with the trail, Edit, Delete and the linked records. 41 Vitest tests and 21 Playwright tests.
 
 ## Changes made during the build
 
