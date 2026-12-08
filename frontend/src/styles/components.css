@@ -123,3 +123,29 @@ th[aria-sort="ascending"] .th-button, th[aria-sort="descending"] .th-button { co
 
 .close-date { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .late-date { color: var(--raspberry-text); font-weight: 600; }
+
+/* Timelines */
+.log-activity { background: var(--page); border-radius: var(--radius-small); padding: 16px; display: grid; gap: 12px; margin-bottom: 8px; }
+.activity-row { display: grid; grid-template-columns: 140px minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.log-actions { display: flex; justify-content: flex-end; }
+.timeline { list-style: none; margin: 0; padding: 0; }
+.entry { padding: 16px 0; }
+.entry + .entry { border-top: 1px solid var(--line); }
+.entry-head { display: flex; align-items: center; gap: 10px; min-height: 24px; }
+.entry-actions { margin-left: auto; display: flex; gap: 4px; }
+.entry-text { margin-top: 6px; overflow-wrap: anywhere; white-space: pre-line; }
+.entry-deal { margin-top: 4px; font-size: 13px; color: var(--ink-soft); }
+.follow-up { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 10px; font-size: 13px; }
+.follow-up.is-done .follow-up-date { color: var(--ink-soft); text-decoration: line-through; }
+.follow-up .when { font-size: 13px; }
+
+.done { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
+.done label { cursor: pointer; }
+.checkbox {
+  width: 20px; height: 20px; flex: none; padding: 0; display: inline-grid; place-items: center;
+  border: 1.5px solid var(--ink-soft); border-radius: 5px; background: var(--panel);
+  font-size: 13px; font-weight: 700; line-height: 1; color: var(--ink);
+  transition: background var(--move), border-color var(--move);
+}
+.checkbox:hover { border-color: var(--ink); }
+.checkbox[data-state="checked"] { background: var(--green); border-color: var(--green); }

@@ -5,6 +5,7 @@ import { DeleteDialog } from '../components/DeleteDialog'
 import { DealsShortTable, Details, Section, Trail } from '../components/RecordParts'
 import { StatusTag } from '../components/StageTag'
 import { QueryState } from '../components/States'
+import { Timeline } from '../components/Timeline'
 import { ContactForm } from './ContactForm'
 
 /** CON-2: a contact's details, their organization, the deals they are the main contact on, and their timeline. */
@@ -67,6 +68,7 @@ export function ContactPage() {
               <DealsShortTable deals={contact.deals} showOrganization />
             )}
           </Section>
+          <Timeline entries={contact.timeline} target={{ contact_id: contact.id }} />
         </div>
       </div>
 

@@ -8,6 +8,7 @@ from sqlalchemy import Connection, insert, select, update
 from backend.app import clock, db
 from backend.app.errors import FieldErrors, NotFound
 from backend.app.rules import deals as deal_rules
+from backend.app.rules import timeline as timeline_rules
 from backend.app.rules import deletes
 from backend.app.schemas import ContactFields, refuse_emptied, require
 from backend.app.tables import contacts, deals, organizations
@@ -70,10 +71,11 @@ def add_contact(body: ContactFields) -> dict[str, Any]:
 
 @router.get("/{contact_id}")
 def get_contact(contact_id: int) -> dict[str, Any]:
-    """One contact with the deals they are the main contact on (CON-2)."""
+    """One contact with the deals they are the main contact on and their timeline (CON-2, CON-3)."""
     with db.begin() as conn:
         contact = _get(conn, contact_id)
         contact["deals"] = deal_rules.list_deals(conn, deals.c.contact_id == contact_id)
+        contact["timeline"] = timeline_rules.for_contact(conn, contact_id)
         return contact
 
 

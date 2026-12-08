@@ -6,6 +6,7 @@ import { DeleteDialog } from '../components/DeleteDialog'
 import { Money } from '../components/Money'
 import { Details, Section, Trail } from '../components/RecordParts'
 import { StageTag } from '../components/StageTag'
+import { Timeline } from '../components/Timeline'
 import { QueryState } from '../components/States'
 import { DealForm } from './DealForm'
 
@@ -69,7 +70,9 @@ export function DealPage() {
           />
         </Section>
 
-        <div className="record-main" />
+        <div className="record-main">
+          <Timeline entries={deal.timeline} target={{ deal_id: deal.id }} />
+        </div>
       </div>
 
       {dialog === 'edit' && <DealForm deal={deal} onClose={() => setDialog(null)} />}

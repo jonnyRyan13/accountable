@@ -83,7 +83,8 @@ test.describe('Organizations table', () => {
     await page.goto('/organizations')
     const organizations = await fetchList(page, 'organizations')
     const byName = organizations.map((o) => o.name).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }))
-    expect(await firstColumn(page)).toEqual(byName)
+    // The first page of 25, in name order.
+    expect(await firstColumn(page)).toEqual(byName.slice(0, 25))
     await expect(page.getByRole('columnheader', { name: 'Name' })).toHaveAttribute('aria-sort', 'ascending')
 
     const heading = page.getByRole('columnheader', { name: 'Open value' })

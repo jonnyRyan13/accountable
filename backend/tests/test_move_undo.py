@@ -55,8 +55,10 @@ def test_undo_restores_the_whole_record_and_removes_the_stage_change(client):
 
     response = client.post(f"/api/deals/{deal['id']}/undo-move", json=result["undo"])
     assert response.status_code == 200
+    # The deal's page also carries its timeline, which the move routes don't return.
+    assert original.pop("timeline") == []
     assert response.json() == original
-    assert get_deal(client, deal["id"]) == original
+    assert get_deal(client, deal["id"]) == {**original, "timeline": []}
     assert column(client, "Negotiation") == order
     assert stage_changes_of(deal["id"]) == []
 

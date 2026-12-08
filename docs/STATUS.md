@@ -38,6 +38,7 @@ The build:
 - Phase 3, shell, Organizations and Contacts: the sidebar and routes, the shared table (search, sort, 25 a page, the count line, state kept in the address), add and edit forms in a dialog with mistakes beside the field, the delete dialog with its counts, loading, empty, unreachable and deleted-record states, money and date formats, and the two tables with the status filter. 36 Vitest tests and 11 Playwright tests.
 - Phase 4, Deals and the record pages: the Deals table with the stage filter, stage tags and the Late tag; the deal form, which picks the organization first and then one of its contacts; and a page each for an organization, a contact and a deal, with the trail, Edit, Delete and the linked records. 41 Vitest tests and 21 Playwright tests.
 - Phase 5, the pipeline board: `GET /api/pipeline`, and the board itself with dragging between and within columns, separate Won and Lost boxes that light up under a card, figures that change on the drop, saving with the card put back if it fails, Undo for eight seconds, keyboard moves, Add deal per column and the older-deals links. 100 pytest tests, 53 Vitest tests and 33 Playwright tests.
+- Phase 6, activities and timelines: a deal's and a contact's page return their timeline; the "Log activity" form sits at the top of each; activities can be edited and deleted from their entry; a follow-up shows its date, a Done checkbox and an "Overdue" tag. 109 pytest tests, 53 Vitest tests and 39 Playwright tests.
 
 ## Changes made during the build
 
@@ -53,3 +54,4 @@ The build:
 - Phase 5: each open column has a drop place under its last card (around its "Add deal" button), so a card dropped below the others goes last. The spec only says a card can go to any place in a column; this is how the bottom place is reached.
 - Phase 5: the board's figures stay as they were while a card is being dragged and change when it is dropped, as PIPE-5 says, rather than changing as it passes over each column.
 - Phase 5: a screen reader hears the deal's and the stage's names during a keyboard move ("Northwind pilot is over Proposal"), in place of the drag library's numbered wording.
+- Phase 6: when "When" on the log-activity form is left as it opened, the activity is logged at the moment it is saved, not the moment the page was opened.

@@ -6,6 +6,7 @@ from fastapi import APIRouter, Response
 
 from backend.app import db
 from backend.app.rules import deals as deal_rules
+from backend.app.rules import timeline as timeline_rules
 from backend.app.rules import deletes
 from backend.app.schemas import DealFields, Move, Undo, refuse_emptied, require
 
@@ -36,8 +37,11 @@ def add_deal(body: DealFields) -> dict[str, Any]:
 
 @router.get("/{deal_id}")
 def get_deal(deal_id: int) -> dict[str, Any]:
+    """One deal with its timeline (DEALS-3)."""
     with db.begin() as conn:
-        return deal_rules.get_deal(conn, deal_id)
+        deal = deal_rules.get_deal(conn, deal_id)
+        deal["timeline"] = timeline_rules.for_deal(conn, deal_id)
+        return deal
 
 
 @router.patch("/{deal_id}")

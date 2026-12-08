@@ -61,7 +61,8 @@ async function newDeal(page: Page, name: string, more: object = {}) {
   })
 }
 
-test.use({ viewport: { width: 1600, height: 1000 } })
+// Tall enough that every column's last card is on screen, however many deals earlier tests added.
+test.use({ viewport: { width: 1600, height: 1800 } })
 
 test('the board shows five columns with the figures for each and for all open deals', async ({ page }) => {
   const errors = watchConsole(page)
@@ -237,7 +238,7 @@ test('Won and Lost are separate places to drop, and each lights up under a card'
   expect(won).toMatchObject({ stage: 'Won', probability: 100, closed_on: isoDay(0), stage_before_close: 'New' })
 
   // A closed row can be dragged back out, which reopens the deal.
-  await drag(page, card(page, toWin.id), column(page, 'Qualified').locator('.add'))
+  await drag(page, card(page, toWin.id), column(page, 'Qualified').locator('[data-deal-id]').first(), 0.2)
   await expect(message(page, 'Won box deal moved to Qualified')).toBeVisible()
   await expect.poll(async () => (await page.request.get(`/api/deals/${toWin.id}`).then((r) => r.json())).stage).toBe('Qualified')
   const reopened = await page.request.get(`/api/deals/${toWin.id}`).then((r) => r.json())
