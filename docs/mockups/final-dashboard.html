@@ -12,9 +12,14 @@
      The sidebar links to final-pipeline.html, and so does the Open pipeline figure. */
   .kpis { grid-template-columns: repeat(4, 1fr); }
   .charts { grid-template-columns: 3fr 2fr; }
-  /* The funnel takes half the row; follow-ups and recent activity are stacked in the other half. */
-  .bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .side { display: grid; gap: 24px; }
+  /* Bottom row 50 / 25 / 25: the funnel takes half, follow-ups a quarter, recent activity a quarter. */
+  .bottom { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  /* Compact rows for the quarter-width lists: the date goes under the text, and an activity's type tag above it. */
+  .bottom .list li { gap: 4px 10px; }
+  .bottom .followups li { grid-template-columns: 18px minmax(0, 1fr); }
+  .bottom .followups .when { grid-column: 2; }
+  .bottom .activity li { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .bottom .panel-head { margin-bottom: 8px; }
   a.panel { display: block; }
   .kpi-link { color: var(--cerulean-text); text-decoration: underline; text-underline-offset: 2px; }
   /* The funnel: one band per stage, each as wide as the value that reached it, narrowing downwards. */
@@ -158,7 +163,6 @@
         <p class="sub" style="margin-top:16px">36% of the value that enters the pipeline is won.</p>
       </div>
 
-      <div class="side">
       <div class="panel">
         <div class="panel-head">
           <h2>Follow-ups</h2>
@@ -186,9 +190,7 @@
           <li><span class="tag stage">Stage</span><div><div class="item-title">Moved from Qualified to Proposal</div><div class="item-meta"><a href="#">Brightwater fleet upgrade</a></div></div><span class="when">7 Dec</span></li>
           <li><span class="tag note">Note</span><div><div class="item-title">Budget approved for January</div><div class="item-meta"><a href="#">Dana Whitlock</a></div></div><span class="when">4 Dec</span></li>
           <li><span class="tag call">Call</span><div><div class="item-title">Intro call, wants a demo</div><div class="item-meta"><a href="#">Tomas Keller</a></div></div><span class="when">4 Dec</span></li>
-          <li><span class="tag stage">Stage</span><div><div class="item-title">Moved from Proposal to Lost</div><div class="item-meta"><a href="#">Verano Foods rollout</a></div></div><span class="when">3 Dec</span></li>
         </ul>
-      </div>
       </div>
     </section>
   </main>

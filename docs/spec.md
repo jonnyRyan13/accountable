@@ -4,7 +4,7 @@ This says what the MVP does and how it is designed. It delivers `docs/intent.md`
 
 Requirements have IDs (such as **PIPE-3**) so that the plan and the tests can point to them. Three go beyond the intent and were agreed afterwards: 25 rows a page (TBL-5), the stage filter on Deals (DEALS-2) and Undo after a pipeline move (PIPE-9).
 
-The dashboard and the pipeline follow two chosen mockups, `docs/mockups/final-dashboard.html` and `docs/mockups/final-pipeline.html`, each with a screenshot beside it. They settle the layout; the requirements below settle the behaviour. The other files in `docs/mockups/` are options that weren't chosen. One agreed departure from the intent comes with the pipeline mockup: the intent asks for one column per stage, and the board gives Won and Lost one shared column (PIPE-1).
+The dashboard and the pipeline follow two chosen mockups, `docs/mockups/final-dashboard.html` and `docs/mockups/final-pipeline.html`, each with a screenshot beside it. They settle the layout; the requirements below settle the behaviour. The other files in `docs/mockups/` are options that weren't chosen. As the intent says, each open stage has a column on the pipeline, and Won and Lost share one, as two boxes (PIPE-1).
 
 ## 1. Rules that apply everywhere
 
@@ -140,13 +140,13 @@ The layout is `docs/mockups/final-pipeline.html`.
 
 ### Dashboard
 
-The layout is `docs/mockups/final-dashboard.html`: the four figures in a row, then the line chart beside the bar chart, then a row split in half: the funnel on the left, and follow-ups above recent activity on the right.
+The layout is `docs/mockups/final-dashboard.html`: the four figures in a row, then the line chart beside the bar chart, then a bottom row split 50 / 25 / 25: the funnel takes half, follow-ups a quarter and recent activity a quarter. In the two quarter-width lists each row is compact: the date sits under the text, and an activity's type tag above its text.
 
 - **DASH-1** Four figures across the top: revenue won this month, deals won this month, open pipeline value, expected revenue. The two "this month" figures show the change from last month. The open pipeline figure links to the Pipeline.
 - **DASH-2** A line chart of revenue won in each of the last six months, including this one. A deal counts in the month of its closed-on date.
 - **DASH-3** A bar chart of deals won and deals lost in each of the same six months.
 - **DASH-4** A funnel of value by stage, New to Won, drawn as a real funnel: five bands stacked from New at the top to Won at the bottom, centered, each in its stage's color and as wide as its value, with slanted sides that narrow to the next band. Each band's value is the total value of the deals that have reached that stage or a later one. A Lost deal counts up to the stage it was in when it was lost. Won counts every won deal. The stage's name and value sit beside its band, not on it, and a line below says what share of the value that enters the pipeline is won.
-- **DASH-5** Recent activity: the latest ten activities and stage changes, each linking to its contact or deal.
+- **DASH-5** Recent activity: the latest six activities and stage changes, each linking to its contact or deal.
 - **DASH-6** Follow-ups: overdue first (oldest first), then coming up (soonest first), each with its date, description, the contact or deal it belongs to as a link, and a "Done" checkbox. Ticking it removes the row. The panel scrolls if the list is long and its heading shows the counts.
 - **DASH-7** Every figure is worked out from the database when the page loads, and again after any change made on the page.
 - **DASH-8** Charts have a tooltip with the exact figure, labelled axes, and a line of text for screen readers that says what the chart shows.
@@ -311,7 +311,7 @@ These are noted and accepted for the MVP. None of them blocks the build; they ar
 
 12. **A wrong drop is costly.** Dropping a card on Won by mistake resets its probability and close date. PIPE-9 adds Undo rather than a confirm dialog, which would slow every correct move.
 13. **Drag and drop shuts out keyboard users.** PIPE-8 and the stage field in the edit form cover it.
-14. **The board doesn't quite fit a 1280 px laptop.** Putting Won and Lost in one column (PIPE-1) brings it down to five columns, which fit from about 1550 px. Below that the board scrolls sideways, as agreed. Two things follow from the shared column. Won and Lost sit one above the other, so a drop near the join can land in the wrong one: each box should light up while a card is over it, and Undo (PIPE-9) covers a mistake. And `docs/intent.md` still says "one column per stage"; it hasn't been changed to match.
+14. **The board doesn't quite fit a 1280 px laptop.** Putting Won and Lost in one column (PIPE-1) brings it down to five columns, which fit from about 1550 px. Below that the board scrolls sideways, as agreed. One thing follows from the shared column: Won and Lost sit one above the other, so a drop near the join can land in the wrong one: each box should light up while a card is over it, and Undo (PIPE-9) covers a mistake.
 15. **Older closed deals disappear from the board** with only a count. PIPE-6 makes the count a link, which needs the stage filter in DEALS-2.
 16. **Follow-ups exist only on the dashboard and in timelines.** A salesperson with 40 overdue items gets a long scrolling panel. A proper task list is a good next intent.
 17. **Follow-ups more than seven days out are invisible** except in the timeline they were logged on.
