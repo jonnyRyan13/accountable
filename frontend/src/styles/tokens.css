@@ -1,0 +1,41 @@
+/* The brand tokens, from docs/spec.md section 4 and the brand skill. */
+:root {
+  --page: #F0F4F5;
+  --panel: #FFFFFF;
+  --ink: #073B4C;
+  --ink-soft: #52727D;
+  --line: #DDE5E7;
+  --mist: #CDD8DB;
+
+  --green: #06D6A0;
+  --marigold: #FFC145;
+  --coral: #F78C6B;
+  --cerulean: #118AB2;
+  --raspberry: #EF476F;
+  --slate: #4F7482;
+
+  /* Darker versions for text on light backgrounds. */
+  --green-text: #047A5C;
+  --marigold-text: #8A5A00;
+  --coral-text: #B5482A;
+  --cerulean-text: #0E7396;
+  --raspberry-text: #C72C52;
+  --slate-text: #3F5F6B;
+
+  --green-tint: #DDF8F0;
+  --marigold-tint: #FFF1D2;
+  --coral-tint: #FDE5DD;
+  --cerulean-tint: #DCEEF5;
+  --raspberry-tint: #FDE3EA;
+  --slate-tint: #E3EAEC;
+
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius: 12px;
+  --radius-small: 8px;
+  --shadow: 0 1px 2px rgba(7, 59, 76, 0.05), 0 4px 16px rgba(7, 59, 76, 0.04);
+  --shadow-raised: 0 4px 12px rgba(7, 59, 76, 0.12), 0 16px 40px rgba(7, 59, 76, 0.16);
+  --move: 150ms;
+}

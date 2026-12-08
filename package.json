@@ -1,0 +1,17 @@
+{
+  "name": "accountable",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"uv run uvicorn backend.app.main:app --reload --port 8000\" \"npm run dev -w frontend\"",
+    "test": "uv run pytest && npm run test -w frontend && playwright test",
+    "seed": "uv run python -m backend.app.seed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "concurrently": "^10.1.0"
+  }
+}
