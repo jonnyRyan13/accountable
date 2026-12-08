@@ -6,7 +6,7 @@
     "frontend"
   ],
   "scripts": {
-    "dev": "concurrently -k -n api,web \"uv run uvicorn backend.app.main:app --reload --port 8000\" \"npm run dev -w frontend\"",
+    "dev": "concurrently -k -n api,web \"uv run uvicorn backend.app.main:app --reload --reload-dir backend --port 8000\" \"npm run dev -w frontend\"",
     "test": "uv run pytest && npm run test -w frontend && playwright test",
     "seed": "uv run python -m backend.app.seed"
   },

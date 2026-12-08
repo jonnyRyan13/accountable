@@ -1,0 +1,56 @@
+"""Errors the API answers with: a 422 with a message per field, and a 404 for a missing record."""
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+
+class FieldErrors(Exception):
+    """Something in the request breaks a rule. Maps each field to a message in plain words."""
+
+    def __init__(self, errors: dict[str, str]):
+        super().__init__(str(errors))
+        self.errors = errors
+
+
+class NotFound(Exception):
+    """The record isn't there."""
+
+
+def _message(error: dict) -> str:
+    kind = error["type"]
+    if kind == "missing":
+        return "This is required."
+    if kind.startswith("int"):
+        return "Enter a whole number."
+    if kind.startswith("date") or kind.startswith("datetime"):
+        return "Enter a date."
+    if kind == "value_error":
+        return str(error["msg"]).removeprefix("Value error, ")
+    return "This isn't valid."
+
+
+def _unprocessable(errors: dict[str, str]) -> JSONResponse:
+    return JSONResponse(
+        status_code=422,
+        content={"detail": "Some of the details need another look.", "errors": errors},
+    )
+
+
+def install(app: FastAPI) -> None:
+    @app.exception_handler(RequestValidationError)
+    async def _validation(_request: Request, exc: RequestValidationError) -> JSONResponse:
+        errors: dict[str, str] = {}
+        for error in exc.errors():
+            location = [part for part in error["loc"] if part != "body"]
+            field = str(location[-1]) if location else "form"
+            errors.setdefault(field, _message(error))
+        return _unprocessable(errors)
+
+    @app.exception_handler(FieldErrors)
+    async def _field_errors(_request: Request, exc: FieldErrors) -> JSONResponse:
+        return _unprocessable(exc.errors)
+
+    @app.exception_handler(NotFound)
+    async def _not_found(_request: Request, _exc: NotFound) -> JSONResponse:
+        return JSONResponse(status_code=404, content={"detail": "This record was deleted."})

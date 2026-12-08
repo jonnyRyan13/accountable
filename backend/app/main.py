@@ -1,10 +1,30 @@
 """The Accountable API."""
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-app = FastAPI(title="Accountable")
+from backend.app import config, db, errors, seed
+from backend.app.routers import activities, contacts, deals, organizations
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # A new database is created and filled with the sample data.
+    if not config.database_path().exists():
+        seed.reset()
+    yield
+    db.dispose()
+
+
+app = FastAPI(title="Accountable", lifespan=lifespan)
+errors.install(app)
 
 
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+for module in (organizations, contacts, deals, activities):
+    app.include_router(module.router)
