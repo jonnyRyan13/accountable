@@ -1,0 +1,97 @@
+// The shapes the API returns. Dates are 2026-12-07; times are 2026-12-07T14:30:00.
+
+import type { Stage } from '../lib/stages'
+
+export type Organization = {
+  id: number
+  name: string
+  website: string | null
+  industry: string | null
+  notes: string | null
+  created_at: string
+  contact_count: number
+  open_deal_count: number
+  open_value: number
+}
+
+export type Contact = {
+  id: number
+  name: string
+  email: string | null
+  phone: string | null
+  job_title: string | null
+  organization_id: number | null
+  organization_name?: string | null
+  status: 'Lead' | 'Qualified' | 'Customer'
+  created_at: string
+}
+
+export type Deal = {
+  id: number
+  name: string
+  organization_id: number
+  organization_name: string
+  contact_id: number | null
+  contact_name: string | null
+  contact_organization_id: number | null
+  contact_organization_name: string | null
+  stage: Stage
+  value: number
+  probability: number
+  expected_close_date: string
+  closed_on: string | null
+  stage_before_close: string | null
+  position: number
+  created_at: string
+  /** The expected date while open, the closed-on date once Won or Lost. */
+  close_date: string
+  is_open: boolean
+  is_late: boolean
+}
+
+export type FollowUpState = 'overdue' | 'coming_up' | 'later' | 'done' | null
+
+export type Activity = {
+  id: number
+  type: 'Note' | 'Call' | 'Email'
+  contact_id: number | null
+  deal_id: number | null
+  description: string
+  happened_at: string
+  follow_up_date: string | null
+  done: boolean
+  follow_up_state: FollowUpState
+}
+
+/** One line in a timeline: an activity, or a change of stage. */
+export type TimelineEntry =
+  | (Activity & { kind: 'activity'; when: string; deal_name: string | null })
+  | {
+      kind: 'stage_change'
+      id: number
+      deal_id: number
+      deal_name: string | null
+      from_stage: string
+      to_stage: string
+      when: string
+    }
+
+export type OrganizationDetail = Organization & { contacts: Contact[]; deals: Deal[] }
+export type ContactDetail = Contact & { deals: Deal[]; timeline: TimelineEntry[] }
+export type DealDetail = Deal & { timeline: TimelineEntry[] }
+
+export type DeletePreview = { name: string; contacts: number; deals: number; activities: number }
+
+export type RecordKind = 'organizations' | 'contacts' | 'deals'
+
+export type Undo = {
+  stage: Stage
+  index: number
+  probability: number
+  expected_close_date: string
+  closed_on: string | null
+  stage_before_close: string | null
+  stage_change_id: number | null
+}
+
+export type MoveResult = { deal: Deal; undo: Undo }

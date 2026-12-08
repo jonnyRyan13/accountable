@@ -25,9 +25,11 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: 'npm run dev -w frontend -- --port 5174 --strictPort',
+      // Vite refuses a second dev server for one project, so the tests' server bypasses that lock
+      // and keeps its own cache. `npm test` then works while `npm run dev` is running.
+      command: 'npm run dev -w frontend -- --port 5174 --strictPort --bypass-lock',
       url: WEB,
-      env: { VITE_API_TARGET: API },
+      env: { VITE_API_TARGET: API, VITE_CACHE_DIR: 'node_modules/.vite-e2e' },
       reuseExistingServer: false,
       timeout: 120_000,
     },

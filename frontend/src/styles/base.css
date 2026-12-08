@@ -11,7 +11,8 @@ body {
   font-family: var(--sans);
   font-size: 14px;
   line-height: 1.45;
-  min-width: 1280px;
+  /* Designed for a window 1280 px wide or more, less the scrollbar; below that the page scrolls sideways. */
+  min-width: 1264px;
   -webkit-font-smoothing: antialiased;
 }
 

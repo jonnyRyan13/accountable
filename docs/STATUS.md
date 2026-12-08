@@ -35,6 +35,7 @@ The build:
 - Phase 0, documents in line: the dashboard mockup, its screenshot and the spec now show the bottom row as 50 / 25 / 25 (funnel, follow-ups, recent activity) with six recent entries; the intent now says each open stage has a column and Won and Lost share one, as two boxes, and the spec no longer calls that a departure.
 - Phase 1, skeleton and the three commands: the Python project (uv, FastAPI), the React, TypeScript and Vite frontend with the brand fonts and tokens bundled, the root npm scripts, and one passing test of each kind (pytest, Vitest, Playwright).
 - Phase 2, database, sample data and the rules: the five tables, the deal rules (stage, probability, close dates, reopening, late, positions, move and undo), the delete rules with a preview that shares its code with the delete, the follow-up rule, the API for organizations, contacts, deals and activities with a message per field on a mistake, and the sample data. A new database fills itself on startup and `npm run seed` resets it. 93 pytest tests.
+- Phase 3, shell, Organizations and Contacts: the sidebar and routes, the shared table (search, sort, 25 a page, the count line, state kept in the address), add and edit forms in a dialog with mistakes beside the field, the delete dialog with its counts, loading, empty, unreachable and deleted-record states, money and date formats, and the two tables with the status filter. 36 Vitest tests and 11 Playwright tests.
 
 ## Changes made during the build
 
@@ -45,3 +46,5 @@ The build:
 - Phase 2: `npm run seed` empties and refills the tables in place instead of deleting the file, so it also works while the app is running.
 - Phase 2: the backend reloader in `npm run dev` watches only `backend/` (`--reload-dir backend`), not the whole repo with `node_modules`.
 - Phase 2: a deal added straight into Won or Lost has no stage before it closed, so the funnel counts a Lost one as having reached New only. The spec didn't say; DASH-4 now does.
+- Phase 3: the end-to-end tests' Vite server runs with `--bypass-lock` and its own cache folder. Vite 8 refuses a second dev server for one project, which would make `npm test` fail while `npm run dev` is running.
+- Phase 3: the page's minimum width is 1264 px, not 1280, so a 1280 px window with a scrollbar doesn't scroll sideways.
