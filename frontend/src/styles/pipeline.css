@@ -1,0 +1,60 @@
+/* The pipeline board, from docs/mockups/final-pipeline.html. */
+
+.kpi-label { color: var(--ink-soft); font-size: 13px; font-weight: 500; }
+.kpi-value { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin: 6px 0 4px; white-space: nowrap; }
+.kpi-value .cur { font-size: 14px; font-weight: 500; color: var(--ink-soft); letter-spacing: 0; }
+.kpi-note { font-size: 13px; color: var(--ink-soft); }
+
+.summary { margin-bottom: 24px; }
+.summary-figs { display: flex; gap: 48px; margin-bottom: 20px; }
+.summary .kpi-value { font-size: 24px; margin-bottom: 0; }
+.split { display: flex; height: 18px; gap: 3px; margin-bottom: 12px; }
+.split span { border-radius: 5px; min-width: 4px; transition: flex-grow var(--move); }
+.split-legend { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 13px; }
+.split-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.split-legend b { font-weight: 500; margin-left: 6px; }
+
+.board { display: flex; gap: 16px; overflow-x: auto; padding: 4px 4px 16px; margin: -4px; align-items: flex-start; }
+.col { flex: 1 0 232px; min-width: 0; }
+.col.closed { flex: 1 0 248px; display: grid; gap: 16px; }
+.col-head { background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 12px; }
+.col-title { display: flex; align-items: center; gap: 8px; }
+.col-title h2 { font-size: 15px; font-weight: 600; }
+.col-count { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
+.col-value { font-size: 18px; font-weight: 600; margin-top: 8px; white-space: nowrap; }
+.col-exp { font-size: 12px; color: var(--ink-soft); }
+.col-exp .num { font-size: 12px; }
+.col-cards { min-height: 48px; border-radius: var(--radius); transition: background var(--move); }
+.col.over .col-cards { background: rgba(7, 59, 76, 0.05); }
+
+.card { background: var(--panel); border-radius: 10px; box-shadow: var(--shadow); padding: 12px 14px; margin-bottom: 8px; cursor: grab; touch-action: none; }
+.card:hover { box-shadow: 0 1px 2px rgba(7, 59, 76, 0.08), 0 6px 20px rgba(7, 59, 76, 0.09); }
+.card-name { font-weight: 600; line-height: 1.3; }
+.card-org { font-size: 12px; color: var(--ink-soft); }
+.card-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+.val { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.val .num { font-size: 13px; }
+.meter { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.meter-track { flex: 1; height: 5px; border-radius: 3px; background: var(--page); }
+.meter-fill { height: 100%; border-radius: 3px; }
+.meter > span { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); }
+.meter > .tag { font-family: var(--sans); font-size: 12px; color: var(--raspberry-text); }
+
+.closed-box { background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; transition: box-shadow var(--move), background var(--move); }
+/* The box a dragged card is over lights up, so a drop near the join of Won and Lost is plain. */
+.closed-box.over { box-shadow: 0 0 0 2px var(--cerulean), var(--shadow); background: #F4FAFC; }
+.closed-rows { margin-top: 8px; min-height: 8px; }
+.closed-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 0; cursor: grab; touch-action: none; border-radius: 6px; }
+.closed-row + .closed-row { border-top: 1px solid var(--line); }
+.closed-row .card-name { font-weight: 500; font-size: 13px; }
+.closed-row .when { grid-column: 1 / -1; }
+
+.card.dragging, .closed-row.dragging { opacity: 0.35; }
+.drag-ghost { background: var(--panel); border-radius: 10px; box-shadow: var(--shadow-raised); padding: 12px 14px; cursor: grabbing; }
+.drag-ghost:has(> span.card-name) { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; }
+.drag-ghost:has(> span.card-name) .card-name { font-weight: 500; font-size: 13px; }
+.drag-ghost:has(> span.card-name) .when { grid-column: 1 / -1; }
+
+.older { display: block; font-size: 13px; color: var(--cerulean-text); text-decoration: underline; text-underline-offset: 2px; padding: 8px 0; width: fit-content; }
+.add { border: 1.5px dashed var(--mist); border-radius: 8px; background: transparent; color: var(--ink-soft); font: 500 13px var(--sans); padding: 8px; width: 100%; transition: border-color var(--move), color var(--move); }
+.add:hover { border-color: var(--ink-soft); color: var(--ink); }

@@ -37,6 +37,7 @@ The build:
 - Phase 2, database, sample data and the rules: the five tables, the deal rules (stage, probability, close dates, reopening, late, positions, move and undo), the delete rules with a preview that shares its code with the delete, the follow-up rule, the API for organizations, contacts, deals and activities with a message per field on a mistake, and the sample data. A new database fills itself on startup and `npm run seed` resets it. 93 pytest tests.
 - Phase 3, shell, Organizations and Contacts: the sidebar and routes, the shared table (search, sort, 25 a page, the count line, state kept in the address), add and edit forms in a dialog with mistakes beside the field, the delete dialog with its counts, loading, empty, unreachable and deleted-record states, money and date formats, and the two tables with the status filter. 36 Vitest tests and 11 Playwright tests.
 - Phase 4, Deals and the record pages: the Deals table with the stage filter, stage tags and the Late tag; the deal form, which picks the organization first and then one of its contacts; and a page each for an organization, a contact and a deal, with the trail, Edit, Delete and the linked records. 41 Vitest tests and 21 Playwright tests.
+- Phase 5, the pipeline board: `GET /api/pipeline`, and the board itself with dragging between and within columns, separate Won and Lost boxes that light up under a card, figures that change on the drop, saving with the card put back if it fails, Undo for eight seconds, keyboard moves, Add deal per column and the older-deals links. 100 pytest tests, 53 Vitest tests and 33 Playwright tests.
 
 ## Changes made during the build
 
@@ -49,3 +50,6 @@ The build:
 - Phase 2: a deal added straight into Won or Lost has no stage before it closed, so the funnel counts a Lost one as having reached New only. The spec didn't say; DASH-4 now does.
 - Phase 3: the end-to-end tests' Vite server runs with `--bypass-lock` and its own cache folder. Vite 8 refuses a second dev server for one project, which would make `npm test` fail while `npm run dev` is running.
 - Phase 3: the page's minimum width is 1264 px, not 1280, so a 1280 px window with a scrollbar doesn't scroll sideways.
+- Phase 5: each open column has a drop place under its last card (around its "Add deal" button), so a card dropped below the others goes last. The spec only says a card can go to any place in a column; this is how the bottom place is reached.
+- Phase 5: the board's figures stay as they were while a card is being dragged and change when it is dropped, as PIPE-5 says, rather than changing as it passes over each column.
+- Phase 5: a screen reader hears the deal's and the stage's names during a keyboard move ("Northwind pilot is over Proposal"), in place of the drag library's numbered wording.

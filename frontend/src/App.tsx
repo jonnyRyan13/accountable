@@ -10,6 +10,7 @@ import { DealPage } from './pages/DealPage'
 import { Deals } from './pages/Deals'
 import { OrganizationPage } from './pages/OrganizationPage'
 import { Organizations } from './pages/Organizations'
+import { Pipeline } from './pages/Pipeline'
 import { Placeholder } from './pages/Placeholder'
 
 function makeQueryClient() {
@@ -39,7 +40,7 @@ export default function App() {
               <Route path="contacts/:id" element={<ContactPage />} />
               <Route path="deals" element={<Deals />} />
               <Route path="deals/:id" element={<DealPage />} />
-              <Route path="pipeline" element={<Placeholder title="Pipeline" />} />
+              <Route path="pipeline" element={<Pipeline />} />
               <Route path="*" element={<Placeholder title="Page not found" />} />
             </Route>
           </Routes>

@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
 import type {
   Activity, Contact, ContactDetail, Deal, DealDetail, DeletePreview, MoveResult, Organization,
-  OrganizationDetail, RecordKind, Undo,
+  OrganizationDetail, PipelineData, RecordKind, Undo,
 } from './types'
 
 // ---- Reading -------------------------------------------------------------------------------
@@ -35,6 +35,10 @@ export function useDeals() {
 
 export function useDeal(id: number) {
   return useQuery({ queryKey: ['deals', id], queryFn: () => api.get<DealDetail>(`/deals/${id}`) })
+}
+
+export function usePipeline() {
+  return useQuery({ queryKey: ['pipeline'], queryFn: () => api.get<PipelineData>('/pipeline') })
 }
 
 export function useDeletePreview(kind: RecordKind, id: number, enabled: boolean) {

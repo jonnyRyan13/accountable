@@ -363,7 +363,7 @@ test.describe('Deals table', () => {
     await expect(row(page, onTime.name).locator('.tag.late')).toHaveCount(0)
   })
 
-  test('form mistakes show beside their fields, the server\'s included', async ({ page }) => {
+  test('form mistakes show beside their fields and nothing is saved', async ({ page }) => {
     await page.goto('/deals')
     const before = (await fetchList(page, 'deals')).length
     await page.getByRole('button', { name: 'Add deal' }).click()

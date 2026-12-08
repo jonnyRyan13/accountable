@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from backend.app import config, db, errors, seed
-from backend.app.routers import activities, contacts, deals, organizations
+from backend.app.routers import activities, contacts, deals, organizations, pipeline
 
 
 @asynccontextmanager
@@ -26,5 +26,5 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-for module in (organizations, contacts, deals, activities):
+for module in (organizations, contacts, deals, activities, pipeline):
     app.include_router(module.router)

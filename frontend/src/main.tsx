@@ -4,6 +4,7 @@ import './styles/fonts'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/components.css'
+import './styles/pipeline.css'
 import App from './App'
 
 createRoot(document.getElementById('root')!).render(

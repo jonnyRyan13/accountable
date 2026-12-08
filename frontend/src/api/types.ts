@@ -95,3 +95,11 @@ export type Undo = {
 }
 
 export type MoveResult = { deal: Deal; undo: Undo }
+
+/** What GET /api/pipeline returns: the cards by column, with the figures the server worked out. */
+export type PipelineData = {
+  open: { count: number; value: number; expected_revenue: number }
+  columns: { stage: Stage; count: number; value: number; expected_revenue: number; deals: Deal[] }[]
+  /** Won and Lost: the deals closed in the last 30 days, and how many older ones there are. */
+  closed: { stage: Stage; count: number; value: number; older_count: number; deals: Deal[] }[]
+}
