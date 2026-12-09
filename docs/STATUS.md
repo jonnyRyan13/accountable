@@ -1,6 +1,6 @@
 # Status
 
-The MVP is being built from `docs/plan.md`, one phase at a time, on the `mvp` branch.
+The MVP is built: all nine phases of `docs/plan.md` (0 to 8) are done and committed on the `mvp` branch, one commit a phase. Nothing has been pushed.
 
 ## How to run
 
@@ -40,6 +40,32 @@ The build:
 - Phase 5, the pipeline board: `GET /api/pipeline`, and the board itself with dragging between and within columns, separate Won and Lost boxes that light up under a card, figures that change on the drop, saving with the card put back if it fails, Undo for eight seconds, keyboard moves, Add deal per column and the older-deals links. 100 pytest tests, 53 Vitest tests and 33 Playwright tests.
 - Phase 6, activities and timelines: a deal's and a contact's page return their timeline; the "Log activity" form sits at the top of each; activities can be edited and deleted from their entry; a follow-up shows its date, a Done checkbox and an "Overdue" tag. 109 pytest tests, 53 Vitest tests and 39 Playwright tests.
 - Phase 7, the dashboard: `GET /api/dashboard` returns every figure; the page shows the four figures, the revenue line chart and the won-and-lost bar chart (Recharts), the hand-drawn funnel, follow-ups with a Done checkbox, and the latest six entries. 120 pytest tests, 61 Vitest tests and 46 Playwright tests.
+- Phase 8, polish and the walk-through: the finish checks and the walk-through below. `npm test` passes: 120 pytest tests, 61 Vitest tests and 46 Playwright tests.
+
+## The walk-through
+
+Done on 9 December 2026 in Chrome, driven through the Playwright MCP server the way a salesperson would use it: the data reset with `npm run seed`, the app started with `npm run dev`, every section and every action by clicking, typing and dragging. The browser's console was watched on every screen and stayed empty, with no errors and no warnings, and the app made no request to any address but its own.
+
+| Criterion | Result |
+|---|---|
+| 1. One command, lands on the dashboard, sample data everywhere | Seen. `npm run dev` started both halves; the dashboard opened with USD 118,000 won this month; Organizations showed 21, Contacts 64, Deals 51, and the pipeline 25 cards |
+| 2. Add, search, sort, edit and delete; changes last; deleting says what goes; reset | Seen. An organization was added, found by search, renamed and still there after a refresh; sorting by open value put the largest first. Deleting it said "This also deletes 1 contact, 2 deals and 2 activities", with Cancel focused, and exactly those went (22 to 21 organizations, 65 to 64 contacts, 53 to 51 deals). A deal added before stopping the app was there after starting it again. `npm run seed` then brought back the sample data while the app was running. Contacts and deals were added, edited and deleted the same way |
+| 3. Status filter and linked records | Seen. Lead, Qualified and Customer each showed only their own contacts, with the count (23, 14 and 28 of 65). The organization's page listed the contact and the deal added from it; the deal's page linked to both; the contact's page listed the deal |
+| 4. The pipeline | Seen. A USD 24,000 card dragged from New to Proposal changed to 50%, and at the drop New fell by USD 24,000, Proposal rose by it, and expected revenue rose by USD 9,600; the Deals table showed Proposal and 50%. Dropped at the bottom of its own column it stayed there after a refresh. A deal added in Negotiation started there at 75%. Four late deals carried the Late tag and a Raspberry date. Dropped in Won the deal read "Closed 9 Dec 2026"; it went on to Lost, and back to Qualified at 25% with its earlier date; Undo put a move back. Won and Lost showed their last 30 days with "18 older deals" and "8 older deals" |
+| 5. Activities, follow-ups and timelines | Seen. A call and an older activity logged on a deal appeared in its timeline, newest first, with the stage change between them; the contact's timeline showed all three with links to the deal, plus a note logged on the contact. An activity was edited and deleted (the dialog gives no counts). On the dashboard the follow-ups went from "5 overdue, 6 coming up" to "6 overdue, 7 coming up", and ticking the overdue one Done took it back to 5 |
+| 6. The dashboard matches the data | Seen. Its open value and expected revenue were the pipeline page's to the dollar. Marking the USD 24,000 deal won took revenue won from USD 118,000 to USD 142,000, deals won from 4 to 5, and the open pipeline down by USD 24,000. Both charts cover July to December |
+| 7. Sharp, modern, on brand | Checked by eye. The dashboard at 1440 px and the pipeline at 1600 px were compared with `final-dashboard.png` and `final-pipeline.png` and match in layout, color and type; the other screens were checked against the spec's section 4. This one is a judgement, so have a look yourself |
+| 8. Used end to end in a real browser, clean console | This walk-through |
+
+Finish checks: every control shows a 2 px focus ring (white in the sidebar, Cerulean elsewhere); movement is 150 ms and stops under reduced motion; at 1280 px no page scrolls sideways and no heading, figure, button or tag is cut off, and the board scrolls sideways inside its own area.
+
+## Left undone and worth knowing
+
+- The date and time boxes in forms are the browser's own, so while typing they show dates in the computer's format (such as 12/09/2026). Everywhere else dates read 9 Dec 2026.
+- An address that doesn't exist shows a bare "Page not found" heading.
+- The walk-through was in Chrome only, at 1280, 1440 and 1600 px wide.
+- The backend's restart-on-edit in `npm run dev` (for someone changing the code) wasn't tried in this session; starting, stopping and starting again were.
+- The limits the spec's section 8 already lists stand: one user, no sign-in, US dollars only, light mode only.
 
 ## Changes made during the build
 
