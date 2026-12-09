@@ -8,6 +8,8 @@ const WEB = 'http://localhost:5174'
 export default defineConfig({
   testDir: 'e2e',
   workers: 1,
+  // A test.only left in by mistake would quietly skip the rest, so it fails the run.
+  forbidOnly: true,
   fullyParallel: false,
   reporter: 'list',
   use: {
