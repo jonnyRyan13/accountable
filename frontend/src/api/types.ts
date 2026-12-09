@@ -103,3 +103,42 @@ export type PipelineData = {
   /** Won and Lost: the deals closed in the last 30 days, and how many older ones there are. */
   closed: { stage: Stage; count: number; value: number; older_count: number; deals: Deal[] }[]
 }
+
+type Named = { contact_name: string | null; deal_name: string | null }
+
+/** A follow-up on the dashboard: the activity, with the name of the contact or deal it belongs to. */
+export type FollowUp = Activity & Named
+
+/** A line of recent activity on the dashboard. */
+export type RecentEntry =
+  | (Activity & Named & { kind: 'activity'; when: string })
+  | (Named & {
+      kind: 'stage_change'
+      id: number
+      deal_id: number
+      contact_id: null
+      from_stage: string
+      to_stage: string
+      when: string
+    })
+
+/** What GET /api/dashboard returns: every figure on the dashboard. */
+export type DashboardData = {
+  today: string
+  figures: {
+    revenue_won: number
+    revenue_won_last_month: number
+    deals_won: number
+    deals_won_last_month: number
+    open_value: number
+    expected_revenue: number
+    open_count: number
+  }
+  /** Six months, oldest first; month is 2026-12. */
+  months: { month: string; revenue_won: number; deals_won: number; deals_lost: number }[]
+  funnel: { stage: string; value: number }[]
+  /** The percentage of the value entering the pipeline that is won; null when nothing has entered. */
+  win_share: number | null
+  follow_ups: { overdue: number; coming_up: number; items: FollowUp[] }
+  recent: RecentEntry[]
+}

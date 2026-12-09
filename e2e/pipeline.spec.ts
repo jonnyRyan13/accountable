@@ -34,6 +34,8 @@ async function shownIds(page: Page, stage: string): Promise<number[]> {
 
 /** Drag with the mouse, in steps, the way a person does. `at` is how far down the target to drop. */
 async function drag(page: Page, source: Locator, target: Locator, at = 0.5, release = true) {
+  // A card can't be picked up until the last one dropped has settled.
+  await expect(page.locator('.drag-ghost')).toHaveCount(0)
   await source.scrollIntoViewIfNeeded()
   const from = (await source.boundingBox())!
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)

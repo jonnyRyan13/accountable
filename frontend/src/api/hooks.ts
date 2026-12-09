@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
 import type {
   Activity, Contact, ContactDetail, Deal, DealDetail, DeletePreview, MoveResult, Organization,
-  OrganizationDetail, PipelineData, RecordKind, Undo,
+  DashboardData, OrganizationDetail, PipelineData, RecordKind, Undo,
 } from './types'
 
 // ---- Reading -------------------------------------------------------------------------------
@@ -39,6 +39,15 @@ export function useDeal(id: number) {
 
 export function usePipeline() {
   return useQuery({ queryKey: ['pipeline'], queryFn: () => api.get<PipelineData>('/pipeline') })
+}
+
+/** DASH-7: worked out again every time the dashboard opens, and after any change (every change refetches). */
+export function useDashboard() {
+  return useQuery({
+    queryKey: ['dashboard'],
+    queryFn: () => api.get<DashboardData>('/dashboard'),
+    refetchOnMount: 'always',
+  })
 }
 
 export function useDeletePreview(kind: RecordKind, id: number, enabled: boolean) {

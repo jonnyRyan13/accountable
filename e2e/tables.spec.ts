@@ -338,8 +338,13 @@ test.describe('Deals table', () => {
       await filter.getByRole('button', { name: new RegExp(`^${name}`) }).click()
       await expect(page.getByRole('status')).toHaveText(`${count} of ${deals.length} deals`)
       if (name !== 'Open') {
-        const stages = await page.locator('table.table tbody tr td:nth-child(4)').allTextContents()
-        expect(new Set(stages.map((text) => text.trim()))).toEqual(new Set([name]))
+        // Two stages can hold the same number of deals, so wait for the rows themselves to change.
+        await expect
+          .poll(async () => {
+            const stages = await page.locator('table.table tbody tr td:nth-child(4)').allTextContents()
+            return [...new Set(stages.map((text) => text.trim()))]
+          })
+          .toEqual([name])
       }
     }
     await filter.getByRole('button', { name: /^All/ }).click()

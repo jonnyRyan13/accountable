@@ -6,6 +6,7 @@ import { Shell } from './components/Shell'
 import { ToastProvider } from './components/Toast'
 import { ContactPage } from './pages/ContactPage'
 import { Contacts } from './pages/Contacts'
+import { Dashboard } from './pages/Dashboard'
 import { DealPage } from './pages/DealPage'
 import { Deals } from './pages/Deals'
 import { OrganizationPage } from './pages/OrganizationPage'
@@ -33,7 +34,7 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route element={<Shell />}>
-              <Route index element={<Placeholder title="Dashboard" />} />
+              <Route index element={<Dashboard />} />
               <Route path="organizations" element={<Organizations />} />
               <Route path="organizations/:id" element={<OrganizationPage />} />
               <Route path="contacts" element={<Contacts />} />

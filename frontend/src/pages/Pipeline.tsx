@@ -28,6 +28,11 @@ import { DealForm } from './DealForm'
 
 const UNDO_MS = 8000
 
+/** A dropped card settles into place in 150 ms, the app's one speed, or at once under reduced motion. */
+const settle = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  ? null
+  : { duration: 150, easing: 'ease' }
+
 function toBoard(data: PipelineData): Board {
   const board = emptyBoard()
   for (const column of [...data.columns, ...data.closed]) board[column.stage] = column.deals
@@ -335,7 +340,7 @@ export function Pipeline() {
             ))}
           </section>
         </div>
-        <DragOverlay>
+        <DragOverlay dropAnimation={settle}>
           {active ? (
             <div className="drag-ghost">{active.is_open ? <CardFace deal={active} /> : <ClosedFace deal={active} />}</div>
           ) : null}

@@ -39,6 +39,7 @@ The build:
 - Phase 4, Deals and the record pages: the Deals table with the stage filter, stage tags and the Late tag; the deal form, which picks the organization first and then one of its contacts; and a page each for an organization, a contact and a deal, with the trail, Edit, Delete and the linked records. 41 Vitest tests and 21 Playwright tests.
 - Phase 5, the pipeline board: `GET /api/pipeline`, and the board itself with dragging between and within columns, separate Won and Lost boxes that light up under a card, figures that change on the drop, saving with the card put back if it fails, Undo for eight seconds, keyboard moves, Add deal per column and the older-deals links. 100 pytest tests, 53 Vitest tests and 33 Playwright tests.
 - Phase 6, activities and timelines: a deal's and a contact's page return their timeline; the "Log activity" form sits at the top of each; activities can be edited and deleted from their entry; a follow-up shows its date, a Done checkbox and an "Overdue" tag. 109 pytest tests, 53 Vitest tests and 39 Playwright tests.
+- Phase 7, the dashboard: `GET /api/dashboard` returns every figure; the page shows the four figures, the revenue line chart and the won-and-lost bar chart (Recharts), the hand-drawn funnel, follow-ups with a Done checkbox, and the latest six entries. 120 pytest tests, 61 Vitest tests and 46 Playwright tests.
 
 ## Changes made during the build
 
@@ -55,3 +56,6 @@ The build:
 - Phase 5: the board's figures stay as they were while a card is being dragged and change when it is dropped, as PIPE-5 says, rather than changing as it passes over each column.
 - Phase 5: a screen reader hears the deal's and the stage's names during a keyboard move ("Northwind pilot is over Proposal"), in place of the drag library's numbered wording.
 - Phase 6: when "When" on the log-activity form is left as it opened, the activity is logged at the moment it is saved, not the moment the page was opened.
+- Phase 7: the spec doesn't say how the "this month" figures word their change. Revenue shows a percentage ("Down 42% from November"), deals won a count ("Down 3 from November"), equal months "Same as November", and a month after nothing was won "Up from nothing in November", since there is no percentage to give.
+- Phase 7: the follow-ups panel scrolls once it is taller than 560 px. The spec says only that it scrolls if the list is long.
+- Phase 7: a dropped card settles in 150 ms (the drag library's own 250 ms was the one movement in the app at a different speed), and at once under reduced motion.
