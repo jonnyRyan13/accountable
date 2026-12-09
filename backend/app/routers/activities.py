@@ -69,6 +69,9 @@ def edit_activity(activity_id: int, body: ActivityFields) -> dict[str, Any]:
         follow_up = values.get("follow_up_date", current["follow_up_date"])
         if "done" in values:
             values["done"] = bool(values["done"])
+        elif follow_up != current["follow_up_date"]:
+            # A follow-up given a new date is to be done again.
+            values["done"] = False
         if follow_up is None:
             # Done only means something on an activity with a follow-up date.
             values["done"] = False

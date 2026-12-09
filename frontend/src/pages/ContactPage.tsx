@@ -4,7 +4,7 @@ import { useContact } from '../api/hooks'
 import { DeleteDialog } from '../components/DeleteDialog'
 import { DealsShortTable, Details, Section, Trail } from '../components/RecordParts'
 import { StatusTag } from '../components/StageTag'
-import { QueryState } from '../components/States'
+import { isGone, QueryState } from '../components/States'
 import { Timeline } from '../components/Timeline'
 import { ContactForm } from './ContactForm'
 
@@ -16,7 +16,7 @@ export function ContactPage() {
   const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null)
   const contact = query.data
 
-  if (!contact) return <QueryState query={query} backTo="/contacts" backLabel="Contacts" />
+  if (!contact || isGone(query)) return <QueryState query={query} backTo="/contacts" backLabel="Contacts" />
 
   return (
     <>

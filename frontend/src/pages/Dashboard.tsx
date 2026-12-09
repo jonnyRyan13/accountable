@@ -12,7 +12,7 @@ import { DoneCheckbox } from '../components/DoneCheckbox'
 import { BigMoney } from '../components/Money'
 import { QueryState } from '../components/States'
 import {
-  axisMoney, axisTicks, countChange, funnelBands, funnelSentence, moneyChange, revenueSentence, type Change,
+  axisMoney, axisTicks, countChange, funnelBands, funnelSentence, moneyChange, monthRange, revenueSentence, type Change,
 } from '../lib/dashboard'
 import { formatDate, formatDayShort, monthLabel, monthName } from '../lib/dates'
 import { formatMoney, formatMoneyShort } from '../lib/money'
@@ -131,7 +131,6 @@ function ChartTip({ active, payload, lines }: { active?: boolean; payload?: { pa
 function RevenueChart({ data }: { data: DashboardData }) {
   const rows = monthRows(data)
   const best = rows.reduce((top, row) => (row.revenue_won > top.revenue_won ? row : top), rows[0])
-  const year = rows[rows.length - 1].month.slice(0, 4)
   const ticks = axisTicks(best.revenue_won)
   return (
     <div className="panel">
@@ -139,7 +138,7 @@ function RevenueChart({ data }: { data: DashboardData }) {
         <h2>Revenue won</h2>
         <span className="sub">Last six months</span>
       </div>
-      <div className="chart" role="img" aria-label={revenueSentence(rows, year)} data-testid="revenue-chart">
+      <div className="chart" role="img" aria-label={revenueSentence(rows)} data-testid="revenue-chart">
         <ResponsiveContainer width="100%" height={250}>
           <AreaChart data={rows} margin={{ top: 28, right: 24, bottom: 0, left: 8 }}>
             <defs>
@@ -195,8 +194,7 @@ function RevenueChart({ data }: { data: DashboardData }) {
 
 function WonLostChart({ data }: { data: DashboardData }) {
   const rows = monthRows(data)
-  const year = rows[rows.length - 1].month.slice(0, 4)
-  const sentence = `Bar chart of deals won and lost each month from ${rows[0].name} to ${rows[rows.length - 1].name} ${year}. ${rows
+  const sentence = `Bar chart of deals won and lost each month ${monthRange(rows)}. ${rows
     .map((row) => `${row.name}: ${row.deals_won} won, ${row.deals_lost} lost`)
     .join('. ')}.`
   return (

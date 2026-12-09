@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useOrganization } from '../api/hooks'
 import { DeleteDialog } from '../components/DeleteDialog'
 import { ContactsShortTable, DealsShortTable, Details, Section, Trail } from '../components/RecordParts'
-import { QueryState } from '../components/States'
+import { isGone, QueryState } from '../components/States'
+import { websiteHref, websiteLabel } from '../lib/website'
 import { ContactForm } from './ContactForm'
 import { DealForm } from './DealForm'
 import { OrganizationForm } from './OrganizationForm'
@@ -16,7 +17,7 @@ export function OrganizationPage() {
   const [dialog, setDialog] = useState<'edit' | 'delete' | 'contact' | 'deal' | null>(null)
   const organization = query.data
 
-  if (!organization) return <QueryState query={query} backTo="/organizations" backLabel="Organizations" />
+  if (!organization || isGone(query)) return <QueryState query={query} backTo="/organizations" backLabel="Organizations" />
 
   return (
     <>
@@ -41,8 +42,8 @@ export function OrganizationPage() {
               [
                 'Website',
                 organization.website && (
-                  <a className="link" href={organization.website} target="_blank" rel="noreferrer">
-                    {organization.website.replace(/^https?:\/\/(www\.)?/, '')}
+                  <a className="link" href={websiteHref(organization.website)} target="_blank" rel="noreferrer">
+                    {websiteLabel(organization.website)}
                   </a>
                 ),
               ],

@@ -5,6 +5,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 
+SERVER_ERROR = "Something went wrong in Accountable. Try again."
+
+
 class FieldErrors(Exception):
     """Something in the request breaks a rule. Maps each field to a message in plain words."""
 
@@ -54,3 +57,8 @@ def install(app: FastAPI) -> None:
     @app.exception_handler(NotFound)
     async def _not_found(_request: Request, _exc: NotFound) -> JSONResponse:
         return JSONResponse(status_code=404, content={"detail": "This record was deleted."})
+
+    @app.exception_handler(Exception)
+    async def _server_error(_request: Request, _exc: Exception) -> JSONResponse:
+        # Answered in JSON, so the app can tell a fault here from a backend it can't reach.
+        return JSONResponse(status_code=500, content={"detail": SERVER_ERROR})

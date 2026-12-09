@@ -84,3 +84,70 @@ def test_a_move_to_a_stage_that_does_not_exist_is_refused(client):
     deal = make_deal(client, make_org(client)["id"])
     response = client.post(f"/api/deals/{deal['id']}/move", json={"stage": "Maybe", "index": 0})
     assert response.status_code == 422
+
+
+# ---- The undo route keeps to the deal rules (review finding 2) ------------------------------
+
+
+def _undo(client, deal_id, undo):
+    return client.post(f"/api/deals/{deal_id}/undo-move", json=undo)
+
+
+def test_undo_refuses_a_stage_that_does_not_exist(client):
+    deal = make_deal(client, make_org(client)["id"])
+    undo = move(client, deal["id"], "Won")["undo"]
+    assert _undo(client, deal["id"], {**undo, "stage": "Bogus"}).status_code == 422
+    assert get_deal(client, deal["id"])["stage"] == "Won"
+    # The pipeline and the dashboard still answer.
+    assert client.get("/api/pipeline").status_code == 200
+    assert client.get("/api/dashboard").status_code == 200
+
+
+def test_undo_refuses_values_no_deal_can_have(client):
+    deal = make_deal(client, make_org(client)["id"])
+    undo = move(client, deal["id"], "Won")["undo"]
+    for wrong in [
+        {"probability": 500},
+        {"probability": -1},
+        {"closed_on": days(-3)},  # an open deal has no closed-on date
+        {"stage_before_close": "Proposal"},
+        {"stage_before_close": "Won"},
+    ]:
+        assert _undo(client, deal["id"], {**undo, **wrong}).status_code == 422, wrong
+    reopened = move(client, deal["id"], "New")["undo"]
+    assert _undo(client, deal["id"], {**reopened, "closed_on": None}).status_code == 422
+    assert get_deal(client, deal["id"])["stage"] == "New"
+
+
+def test_undo_only_removes_the_stage_change_of_the_latest_move(client):
+    deal = make_deal(client, make_org(client)["id"])
+    first = move(client, deal["id"], "Qualified")["undo"]
+    second = move(client, deal["id"], "Proposal")["undo"]
+    assert len(stage_changes_of(deal["id"])) == 2
+
+    # The first move is no longer the latest, so its undo is refused.
+    assert _undo(client, deal["id"], first).status_code == 422
+    # Naming the older stage change, or none, doesn't get round it.
+    assert _undo(client, deal["id"], {**second, "stage_change_id": first["stage_change_id"]}).status_code == 422
+    assert _undo(client, deal["id"], {**second, "stage_change_id": None}).status_code == 422
+    # Nor does an undo that keeps the stage but names a stage change to delete.
+    same = {**second, "stage": "Proposal"}
+    assert _undo(client, deal["id"], same).status_code == 422
+    assert len(stage_changes_of(deal["id"])) == 2
+    assert get_deal(client, deal["id"])["stage"] == "Proposal"
+
+    # The latest move can still be undone, and then the one before it.
+    assert _undo(client, deal["id"], second).status_code == 200
+    assert _undo(client, deal["id"], first).status_code == 200
+    assert stage_changes_of(deal["id"]) == []
+    assert get_deal(client, deal["id"])["stage"] == "New"
+
+
+def test_undo_of_a_move_within_a_column_still_works(client):
+    org = make_org(client)["id"]
+    make_deal(client, org, name="Other")
+    deal = make_deal(client, org, name="Mover")
+    undo = move(client, deal["id"], "New", 1)["undo"]
+    assert column(client, "New") == ["Other", "Mover"]
+    assert _undo(client, deal["id"], undo).status_code == 200
+    assert column(client, "New") == ["Mover", "Other"]

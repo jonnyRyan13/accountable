@@ -7,7 +7,7 @@ import { Money } from '../components/Money'
 import { Details, Section, Trail } from '../components/RecordParts'
 import { StageTag } from '../components/StageTag'
 import { Timeline } from '../components/Timeline'
-import { QueryState } from '../components/States'
+import { isGone, QueryState } from '../components/States'
 import { DealForm } from './DealForm'
 
 /** DEALS-3: a deal's details, links to its organization and main contact, and its timeline. */
@@ -18,7 +18,7 @@ export function DealPage() {
   const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null)
   const deal = query.data
 
-  if (!deal) return <QueryState query={query} backTo="/deals" backLabel="Deals" />
+  if (!deal || isGone(query)) return <QueryState query={query} backTo="/deals" backLabel="Deals" />
 
   // A main contact who has since moved to another organization is shown with it, so the mismatch is plain.
   const contactElsewhere =

@@ -41,6 +41,7 @@ The build:
 - Phase 6, activities and timelines: a deal's and a contact's page return their timeline; the "Log activity" form sits at the top of each; activities can be edited and deleted from their entry; a follow-up shows its date, a Done checkbox and an "Overdue" tag. 109 pytest tests, 53 Vitest tests and 39 Playwright tests.
 - Phase 7, the dashboard: `GET /api/dashboard` returns every figure; the page shows the four figures, the revenue line chart and the won-and-lost bar chart (Recharts), the hand-drawn funnel, follow-ups with a Done checkbox, and the latest six entries. 120 pytest tests, 61 Vitest tests and 46 Playwright tests.
 - Phase 8, polish and the walk-through: the finish checks and the walk-through below. `npm test` passes: 120 pytest tests, 61 Vitest tests and 46 Playwright tests.
+- After the build, the review: the seven findings below, fixed. `npm test` passes: 137 pytest tests, 64 Vitest tests and 47 Playwright tests.
 
 ## The walk-through
 
@@ -58,6 +59,20 @@ Done on 9 December 2026 in Chrome, driven through the Playwright MCP server the 
 | 8. Used end to end in a real browser, clean console | This walk-through |
 
 Finish checks: every control shows a 2 px focus ring (white in the sidebar, Cerulean elsewhere); movement is 150 ms and stops under reduced motion; at 1280 px no page scrolls sideways and no heading, figure, button or tag is cut off, and the board scrolls sideways inside its own area.
+
+## Review findings
+
+The `mvp` branch was reviewed against `docs/REVIEW.md` on 9 December 2026 (bugs, security, and match with the spec and plan; the CSS was left out). It found two Important issues and five nits. All seven are fixed, each with a test, and `npm test` passes: 137 pytest tests, 64 Vitest tests and 47 Playwright tests.
+
+| # | Kind | Issue | Where | Fix |
+|---|---|---|---|---|
+| 1 | Important | A deleted record's page comes back when it is reached with the Back button, instead of "This record was deleted" (GEN-7). The page's cached copy is kept when the refetch answers 404, and the pages only checked for data | `frontend/src/pages/DealPage.tsx`, `ContactPage.tsx`, `OrganizationPage.tsx` | Fixed. The three record pages show "This record was deleted" whenever the latest answer is a 404, whatever copy is held. `e2e/records.spec.ts` deletes a record and goes Back |
+| 2 | Important | `POST /api/deals/{id}/undo-move` saved whatever it was sent: any stage, probability or dates, and it deleted any stage change of the deal it was given (DEAL-7). A stage that doesn't exist made the pipeline and the dashboard fail until the deal was edited. Only a hand-made request could do it | `backend/app/schemas.py`, `backend/app/rules/deals.py` | Fixed. The route checks the stage, probability and dates as the other deal routes do, and only undoes the deal's latest move: the stage change it removes must be the deal's newest and match the stages involved. Anything else is refused with "This move can no longer be undone." |
+| 3 | Nit | A website typed without `https://`, such as `acme.com`, became a link to a page inside the app | `backend/app/schemas.py`, the organization pages | Fixed. The backend saves a website with `https://` in front when none was typed, and refuses anything that isn't a web address. The link also adds it for a website saved earlier |
+| 4 | Nit | Giving a done follow-up a new date left it done, so it never showed on the dashboard | `backend/app/routers/activities.py` | Fixed. A new follow-up date makes the follow-up not done, unless the same edit says it is done |
+| 5 | Nit | Every server error was shown as "Accountable can't reach its backend" | `frontend/src/api/client.ts` | Fixed. The backend answers its own faults in JSON, and the app shows "Something went wrong in Accountable. Try again." for them. The "can't reach" message is kept for a backend that isn't running |
+| 6 | Nit | Won and Lost on the pipeline showed 31 days, not 30, because the cutoff day was counted | `backend/app/rules/pipeline.py` | Fixed. The boxes show today and the 29 days before it |
+| 7 | Nit | The charts' sentence for screen readers gave the whole range the last month's year ("from August to January 2027") | `frontend/src/lib/dashboard.ts` | Fixed. Both charts' sentences name both years when the six months cross a new year ("from August 2026 to January 2027") |
 
 ## Left undone and worth knowing
 
@@ -85,3 +100,6 @@ Finish checks: every control shows a 2 px focus ring (white in the sidebar, Ceru
 - Phase 7: the spec doesn't say how the "this month" figures word their change. Revenue shows a percentage ("Down 42% from November"), deals won a count ("Down 3 from November"), equal months "Same as November", and a month after nothing was won "Up from nothing in November", since there is no percentage to give.
 - Phase 7: the follow-ups panel scrolls once it is taller than 560 px. The spec says only that it scrolls if the list is long.
 - Phase 7: a dropped card settles in 150 ms (the drag library's own 250 ms was the one movement in the app at a different speed), and at once under reduced motion.
+- Review: a website is saved with `https://` in front if it was typed without, and one that isn't a web address is refused. The spec's Organization table now says so.
+- Review: "the last 30 days" on the pipeline's Won and Lost boxes means today and the 29 days before it. It was 31 days. PIPE-6 now says so.
+- Review: an undo is only accepted for the deal's latest move. An older one is refused, and the app says the move couldn't be undone.

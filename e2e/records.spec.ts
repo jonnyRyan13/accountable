@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { choose, createViaApi, dialog, fetchList, isoDay, row, watchConsole } from './helpers'
+import { choose, createViaApi, dialog, fetchList, isoDay, row, search, watchConsole } from './helpers'
 
 test('an organization page shows its details, contacts and deals, each linking to the record', async ({ page }) => {
   const errors = watchConsole(page)
@@ -131,4 +131,44 @@ test('a contact page shows the organization and deals, and can be edited and del
   await page.getByRole('button', { name: 'Delete' }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
   await expect(page).toHaveURL(/\/contacts$/)
+})
+
+test('a deleted record reached with the Back button says it was deleted', async ({ page }) => {
+  // A website typed without https:// is saved with it, so its link leaves the app.
+  const org = await createViaApi(page, 'organizations', { name: 'Back Button Org', website: 'backbutton.example' })
+  const deal = await createViaApi(page, 'deals', {
+    name: 'Back button deal', organization_id: org.id, value: 1200, expected_close_date: isoDay(20),
+  })
+  await page.goto(`/organizations/${org.id}`)
+  await expect(page.getByRole('link', { name: 'backbutton.example' })).toHaveAttribute('href', 'https://backbutton.example')
+
+  // Open the deal from the organization's page, so the app holds a copy of it, and delete it there.
+  await page.getByRole('region', { name: 'Deals' }).getByRole('link', { name: 'Back button deal' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Back button deal' })).toBeVisible()
+  await page.getByRole('button', { name: 'Delete' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
+  await expect(page).toHaveURL(/\/deals$/)
+
+  // Back goes to the deal's address without a reload. The copy the app still holds isn't shown.
+  await page.goBack()
+  await expect(page).toHaveURL(new RegExp(`/deals/${deal.id}$`))
+  await expect(page.getByText('This record was deleted')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Back button deal' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Delete' })).toHaveCount(0)
+
+  // The same for a record deleted from its table after its page was open.
+  await page.getByRole('link', { name: 'Back to Deals' }).click()
+  await page.goBack()
+  await page.goBack()
+  await expect(page).toHaveURL(new RegExp(`/organizations/${org.id}$`))
+  await expect(page.getByRole('heading', { level: 1, name: 'Back Button Org' })).toBeVisible()
+  await page.getByRole('link', { name: 'Organizations', exact: true }).first().click()
+  await search(page, 'Back Button Org')
+  await row(page, 'Back Button Org').getByRole('button', { name: 'Delete Back Button Org' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
+  await expect(row(page, 'Back Button Org')).toHaveCount(0)
+  await page.goBack()
+  await expect(page).toHaveURL(new RegExp(`/organizations/${org.id}$`))
+  await expect(page.getByText('This record was deleted')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Back to Organizations' })).toBeVisible()
 })

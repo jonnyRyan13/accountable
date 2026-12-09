@@ -16,10 +16,6 @@ export class ApiError extends Error {
   get notFound(): boolean {
     return this.status === 404
   }
-
-  get unreachable(): boolean {
-    return this.status === 0 || this.status >= 500
-  }
 }
 
 export const UNREACHABLE = "Accountable can't reach its backend. Check that it is still running, then try again."
@@ -44,8 +40,11 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   }
   if (!response.ok) {
     const info = (data ?? {}) as { detail?: unknown; errors?: Record<string, string> }
-    if (response.status >= 500) throw new ApiError(response.status, UNREACHABLE)
-    const message = typeof info.detail === 'string' ? info.detail : 'Something went wrong.'
+    const said = typeof info.detail === 'string' ? info.detail : null
+    // The backend answers its own faults in JSON. A 5xx without that came from the dev server
+    // standing in for a backend that isn't running.
+    if (response.status >= 500) throw new ApiError(response.status, said ?? UNREACHABLE)
+    const message = said ?? 'Something went wrong.'
     throw new ApiError(response.status, message, info.errors ?? {})
   }
   return data as T

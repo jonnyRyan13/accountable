@@ -61,11 +61,20 @@ export function funnelSentence(funnel: { stage: string; value: number }[]): stri
   return `Sales funnel. ${funnel.map((band) => `${band.stage} ${formatMoneyShort(band.value)}`).join(', ')}.`
 }
 
+/** "from July to December 2026", or "from August 2026 to January 2027" across a new year. month is 2026-12. */
+export function monthRange(months: { month: string; name: string }[]): string {
+  const first = months[0]
+  const last = months[months.length - 1]
+  const firstYear = first.month.slice(0, 4)
+  const lastYear = last.month.slice(0, 4)
+  return `from ${first.name}${firstYear === lastYear ? '' : ` ${firstYear}`} to ${last.name} ${lastYear}`
+}
+
 /** What a screen reader hears for the revenue chart. */
-export function revenueSentence(months: { name: string; revenue_won: number }[], year: string): string {
+export function revenueSentence(months: { month: string; name: string; revenue_won: number }[]): string {
   if (months.length === 0) return 'Line chart of revenue won each month.'
   const best = months.reduce((top, month) => (month.revenue_won > top.revenue_won ? month : top), months[0])
-  const range = `from ${months[0].name} to ${months[months.length - 1].name} ${year}`
+  const range = monthRange(months)
   if (best.revenue_won === 0) return `Line chart of revenue won each month ${range}. Nothing was won.`
   return `Line chart of revenue won each month ${range}. ${best.name} was highest at ${formatMoney(best.revenue_won)}.`
 }

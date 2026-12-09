@@ -8,7 +8,7 @@ import re
 from datetime import date, datetime
 from typing import Any
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, field_validator, model_validator
 
 from backend.app import stages
 from backend.app.errors import FieldErrors
@@ -29,6 +29,8 @@ STATUSES = ["Lead", "Qualified", "Customer"]
 ACTIVITY_TYPES = ["Note", "Call", "Email"]
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+_HTTP = re.compile(r"^https?://", re.IGNORECASE)
+WEBSITE_MESSAGE = "Enter a web address, such as company.com."
 
 
 def _text(value: Any) -> Any:
@@ -61,6 +63,22 @@ class OrganizationFields(Fields):
     website: str | None = None
     industry: str | None = None
     notes: str | None = None
+
+    @field_validator("website")
+    @classmethod
+    def _website(cls, value):
+        """A web address always starts with http:// or https://, so its link leaves the app."""
+        if value is None:
+            return value
+        if any(character.isspace() for character in value):
+            raise ValueError(WEBSITE_MESSAGE)
+        if not _HTTP.match(value):
+            if "://" in value:
+                raise ValueError(WEBSITE_MESSAGE)
+            value = f"https://{value}"
+        if len(_HTTP.sub("", value)) == 0:
+            raise ValueError(WEBSITE_MESSAGE)
+        return value
 
     @field_validator("industry")
     @classmethod
@@ -133,6 +151,9 @@ class ActivityFields(Fields):
         return _one_of(value, ACTIVITY_TYPES, "Choose Note, Call or Email.")
 
 
+CANT_UNDO = "This move can no longer be undone."
+
+
 class Move(BaseModel):
     """A drop on the pipeline board: the stage and the place in its column."""
 
@@ -155,6 +176,33 @@ class Undo(BaseModel):
     closed_on: date | None = None
     stage_before_close: str | None = None
     stage_change_id: int | None = None
+
+    @field_validator("stage")
+    @classmethod
+    def _stage(cls, value):
+        return _one_of(value, stages.STAGES, "Choose a stage from the list.")
+
+    @field_validator("probability")
+    @classmethod
+    def _probability(cls, value):
+        if not 0 <= value <= 100:
+            raise ValueError("Enter a number from 0 to 100.")
+        return value
+
+    @field_validator("stage_before_close")
+    @classmethod
+    def _stage_before_close(cls, value):
+        return _one_of(value, stages.OPEN_STAGES, "Choose an open stage.")
+
+    @model_validator(mode="after")
+    def _dates_fit_the_stage(self):
+        """An open deal has no closed-on date; a Won or Lost one always has."""
+        if stages.is_open(self.stage):
+            if self.closed_on is not None or self.stage_before_close is not None:
+                raise ValueError(CANT_UNDO)
+        elif self.closed_on is None:
+            raise ValueError(CANT_UNDO)
+        return self
 
 
 def require(data: dict[str, Any], fields: dict[str, str]) -> None:

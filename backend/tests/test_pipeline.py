@@ -65,8 +65,8 @@ def test_won_and_lost_show_the_last_30_days_and_count_the_older_ones(client, set
     org = make_org(client)["id"]
     for days_ago, name, stage, value in [
         (45, "Old won", "Won", 1000),
-        (31, "Just too old", "Won", 2000),
-        (30, "Thirty days", "Won", 4000),
+        (30, "Just too old", "Won", 2000),
+        (29, "Day thirty", "Won", 4000),
         (3, "Recent won", "Won", 8000),
         (60, "Old lost", "Lost", 500),
         (0, "Lost today", "Lost", 700),
@@ -78,7 +78,7 @@ def test_won_and_lost_show_the_last_30_days_and_count_the_older_ones(client, set
     board = pipeline(client)
 
     won = column(board, "Won")
-    assert sorted(d["name"] for d in won["deals"]) == ["Recent won", "Thirty days"]
+    assert sorted(d["name"] for d in won["deals"]) == ["Day thirty", "Recent won"]
     assert (won["count"], won["value"], won["older_count"]) == (2, 12000, 2)
     lost = column(board, "Lost")
     assert [d["name"] for d in lost["deals"]] == ["Lost today"]

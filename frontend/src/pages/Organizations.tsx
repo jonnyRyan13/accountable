@@ -7,6 +7,7 @@ import { DeleteDialog } from '../components/DeleteDialog'
 import { Money } from '../components/Money'
 import { EmptyState, QueryState } from '../components/States'
 import { useTableState } from '../lib/useTableState'
+import { websiteHref, websiteLabel } from '../lib/website'
 import { OrganizationForm } from './OrganizationForm'
 
 const columns: Column<Organization>[] = [
@@ -24,11 +25,11 @@ const columns: Column<Organization>[] = [
   {
     id: 'website',
     header: 'Website',
-    value: (org) => org.website?.replace(/^https?:\/\/(www\.)?/, ''),
+    value: (org) => (org.website ? websiteLabel(org.website) : null),
     render: (org) =>
       org.website ? (
-        <a className="link" href={org.website} target="_blank" rel="noreferrer">
-          {org.website.replace(/^https?:\/\/(www\.)?/, '')}
+        <a className="link" href={websiteHref(org.website)} target="_blank" rel="noreferrer">
+          {websiteLabel(org.website)}
         </a>
       ) : null,
   },

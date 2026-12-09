@@ -10,6 +10,7 @@ from sqlalchemy import Connection, delete, insert, select, update
 
 from backend.app import clock, stages
 from backend.app.errors import FieldErrors, NotFound
+from backend.app.schemas import CANT_UNDO
 from backend.app.tables import contacts, deals, organizations, stage_changes
 
 # ---- Reading -------------------------------------------------------------------------------
@@ -243,9 +244,40 @@ def move_deal(conn: Connection, deal_id: int, stage: str, index: int) -> dict[st
     return undo
 
 
+def _check_undo(conn: Connection, deal: dict[str, Any], undo: dict[str, Any]) -> None:
+    """Refuse an undo that isn't of the deal's latest move.
+
+    A move to another stage wrote a stage change, and only that one may be removed (DEAL-7):
+    it must be the deal's newest, and run from the stage being restored to the stage the deal is at.
+    A move within a column wrote none, so its undo names none and keeps the stage.
+    """
+    refused = FieldErrors({"undo": CANT_UNDO})
+    change_id = undo.get("stage_change_id")
+    if undo["stage"] == deal["stage"]:
+        if change_id is not None:
+            raise refused
+        return
+    if change_id is None:
+        raise refused
+    latest = conn.execute(
+        select(stage_changes)
+        .where(stage_changes.c.deal_id == deal["id"])
+        .order_by(stage_changes.c.id.desc())
+        .limit(1)
+    ).first()
+    if (
+        latest is None
+        or latest.id != change_id
+        or latest.from_stage != undo["stage"]
+        or latest.to_stage != deal["stage"]
+    ):
+        raise refused
+
+
 def undo_move(conn: Connection, deal_id: int, undo: dict[str, Any]) -> None:
     """Put back everything a move changed, and remove the stage-change row it wrote."""
     deal = get_deal(conn, deal_id)
+    _check_undo(conn, deal, undo)
     conn.execute(
         update(deals)
         .where(deals.c.id == deal_id)

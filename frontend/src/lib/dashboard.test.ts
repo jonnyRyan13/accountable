@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { axisMoney, axisTicks, countChange, funnelBands, funnelSentence, moneyChange, revenueSentence } from './dashboard'
+import { axisMoney, axisTicks, countChange, funnelBands, funnelSentence, moneyChange, monthRange, revenueSentence } from './dashboard'
 
 test('the change in revenue from last month is a percentage', () => {
   expect(moneyChange(118000, 203500, 'November')).toEqual({ direction: 'down', text: 'Down 42%', rest: 'from November' })
@@ -58,14 +58,21 @@ test('a stage with very little value still shows, and an empty funnel still draw
 test('the sentences for screen readers say what the charts show', () => {
   expect(funnelSentence(funnel.slice(0, 2))).toBe('Sales funnel. New USD 2K, Qualified USD 1.5K.')
   const months = [
-    { name: 'July', revenue_won: 100 },
-    { name: 'August', revenue_won: 203500 },
-    { name: 'September', revenue_won: 50 },
+    { month: '2026-07', name: 'July', revenue_won: 100 },
+    { month: '2026-08', name: 'August', revenue_won: 203500 },
+    { month: '2026-09', name: 'September', revenue_won: 50 },
   ]
-  expect(revenueSentence(months, '2026')).toBe(
+  expect(revenueSentence(months)).toBe(
     'Line chart of revenue won each month from July to September 2026. August was highest at USD 203,500.',
   )
-  expect(revenueSentence(months.map((month) => ({ ...month, revenue_won: 0 })), '2026')).toContain('Nothing was won.')
+  expect(revenueSentence(months.map((month) => ({ ...month, revenue_won: 0 })))).toContain('Nothing was won.')
+})
+
+test('a range of months that crosses a new year names both years', () => {
+  expect(monthRange([{ month: '2026-07', name: 'July' }, { month: '2026-12', name: 'December' }])).toBe('from July to December 2026')
+  expect(monthRange([{ month: '2026-08', name: 'August' }, { month: '2027-01', name: 'January' }])).toBe(
+    'from August 2026 to January 2027',
+  )
 })
 
 test('the money axis climbs in round steps to just past the largest figure', () => {

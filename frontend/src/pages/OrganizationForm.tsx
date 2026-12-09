@@ -49,7 +49,7 @@ export function OrganizationForm({ organization, onClose, onSaved }: Props) {
         value={form.values.website}
         onChange={(v) => form.set('website', v)}
         error={form.errors.website}
-        placeholder="https://"
+        placeholder="company.com"
       />
       <SelectField
         label="Industry"

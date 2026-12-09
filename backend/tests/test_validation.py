@@ -118,3 +118,61 @@ def test_an_activity_defaults_to_now_and_not_done(client):
 def test_nothing_is_saved_when_a_form_is_wrong(client):
     client.post("/api/organizations", json={"name": ""})
     assert client.get("/api/organizations").json() == []
+
+
+# ---- Review findings 3, 4 and 5 --------------------------------------------------------------
+
+
+@pytest.mark.parametrize("typed,saved", [
+    ("acme.com", "https://acme.com"),
+    ("www.acme.com/about", "https://www.acme.com/about"),
+    ("  acme.com  ", "https://acme.com"),
+    ("https://acme.com", "https://acme.com"),
+    ("http://acme.com", "http://acme.com"),
+    ("HTTPS://Acme.com", "HTTPS://Acme.com"),
+    ("", None),
+])
+def test_a_website_always_leaves_the_app(client, typed, saved):
+    org = make_org(client, website=typed)
+    assert org["website"] == saved
+    edited = client.patch(f"/api/organizations/{org['id']}", json={"website": typed})
+    assert edited.json()["website"] == saved
+
+
+@pytest.mark.parametrize("website", ["ftp://acme.com", "acme .com", "https://", "file:///etc/hosts"])
+def test_a_website_that_is_not_a_web_address_is_refused(client, website):
+    assert "website" in errors(client.post("/api/organizations", json={"name": "X", "website": website}))
+
+
+def test_a_done_follow_up_given_a_new_date_is_to_do_again(client):
+    contact = make_contact(client)
+    activity = client.post("/api/activities", json={
+        "type": "Call", "description": "Ring back", "contact_id": contact["id"], "follow_up_date": days(-2),
+    }).json()
+    path = f"/api/activities/{activity['id']}"
+    assert client.patch(path, json={"done": True}).json()["done"] is True
+    # Editing something else, or sending the same date, leaves it done.
+    assert client.patch(path, json={"description": "Ring back later"}).json()["done"] is True
+    assert client.patch(path, json={"follow_up_date": days(-2)}).json()["done"] is True
+    # A new date makes it a follow-up to do again.
+    moved = client.patch(path, json={"follow_up_date": days(3)}).json()
+    assert (moved["done"], moved["follow_up_state"]) == (False, "coming_up")
+    # Unless the same request says it is done.
+    both = client.patch(path, json={"follow_up_date": days(5), "done": True}).json()
+    assert both["done"] is True
+
+
+def test_a_fault_in_the_backend_answers_in_json(app_env, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from backend.app.main import app
+    from backend.app.rules import pipeline as pipeline_rules
+
+    def broken(_conn):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(pipeline_rules, "board", broken)
+    with TestClient(app, raise_server_exceptions=False) as quiet:
+        response = quiet.get("/api/pipeline")
+    assert response.status_code == 500
+    assert response.json() == {"detail": "Something went wrong in Accountable. Try again."}

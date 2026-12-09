@@ -24,8 +24,7 @@ export function EmptyState({ line, action }: { line: string; action?: ReactNode 
 }
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
-  const message =
-    error instanceof ApiError && !error.unreachable ? error.message : UNREACHABLE
+  const message = error instanceof ApiError ? error.message : UNREACHABLE
   return (
     <div className="panel state" role="alert">
       <p className="state-line">Something is in the way.</p>
@@ -48,6 +47,14 @@ export function DeletedRecord({ backTo, backLabel }: { backTo: string; backLabel
       </Link>
     </div>
   )
+}
+
+/**
+ * True when the latest answer says the record no longer exists. A copy fetched earlier is still
+ * held after that answer (reached with the Back button, say), so a page checks this before showing it.
+ */
+export function isGone(query: { error: unknown }): boolean {
+  return query.error instanceof ApiError && query.error.notFound
 }
 
 /** The usual handling of a query: loading, then an error or a missing record, then the page. */

@@ -37,7 +37,8 @@ def board(conn: Connection) -> dict[str, Any]:
     columns = [{"stage": stage, **figures(by_stage[stage]), "deals": by_stage[stage]} for stage in stages.OPEN_STAGES]
 
     # Won and Lost show the deals closed in the last 30 days, with a count of the older ones.
-    cutoff = today - timedelta(days=CLOSED_DAYS_SHOWN)
+    # Today and the 29 days before it.
+    cutoff = today - timedelta(days=CLOSED_DAYS_SHOWN - 1)
     closed = []
     for stage in stages.CLOSED_STAGES:
         recent = [deal for deal in by_stage[stage] if deal["closed_on"] and deal["closed_on"] >= cutoff]
