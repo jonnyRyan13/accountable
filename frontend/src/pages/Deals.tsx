@@ -132,10 +132,20 @@ export function Deals() {
           }
           actions={(deal) => (
             <>
-              <button type="button" className="btn-text" aria-label={`Edit ${deal.name}`} onClick={() => setForm({ deal })}>
+              <button
+                type="button"
+                className="btn-text"
+                aria-label={`Edit ${deal.name}`}
+                onClick={() => setForm({ deal })}
+              >
                 Edit
               </button>
-              <button type="button" className="btn-text danger" aria-label={`Delete ${deal.name}`} onClick={() => setDeleting(deal)}>
+              <button
+                type="button"
+                className="btn-text danger"
+                aria-label={`Delete ${deal.name}`}
+                onClick={() => setDeleting(deal)}
+              >
                 Delete
               </button>
             </>
@@ -145,7 +155,9 @@ export function Deals() {
         <QueryState query={query} />
       )}
       {form && <DealForm deal={form.deal} onClose={() => setForm(null)} />}
-      {deleting && <DeleteDialog kind="deals" id={deleting.id} name={deleting.name} onClose={() => setDeleting(null)} />}
+      {deleting && (
+        <DeleteDialog kind="deals" id={deleting.id} name={deleting.name} onClose={() => setDeleting(null)} />
+      )}
     </>
   )
 }

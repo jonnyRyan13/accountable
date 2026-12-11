@@ -3,13 +3,13 @@
 from typing import Any
 
 from fastapi import APIRouter, Response
-from sqlalchemy import Connection, insert, select, update
+from sqlalchemy import Connection, Select, insert, select, update
 
 from backend.app import clock, db
 from backend.app.errors import FieldErrors, NotFound
 from backend.app.rules import deals as deal_rules
-from backend.app.rules import timeline as timeline_rules
 from backend.app.rules import deletes
+from backend.app.rules import timeline as timeline_rules
 from backend.app.schemas import ContactFields, refuse_emptied, require
 from backend.app.tables import contacts, deals, organizations
 
@@ -18,7 +18,7 @@ router = APIRouter(prefix="/api/contacts", tags=["contacts"])
 NAME_NEEDED = {"name": "Enter a name."}
 
 
-def _select_contacts():
+def _select_contacts() -> Select[*tuple[Any, ...]]:  # the columns aren't known to the type checker
     return select(contacts, organizations.c.name.label("organization_name")).select_from(
         contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id)
     )
@@ -35,9 +35,7 @@ def _check_organization(conn: Connection, data: dict[str, Any]) -> None:
     organization_id = data.get("organization_id")
     if organization_id is None:
         return
-    found = conn.execute(
-        select(organizations.c.id).where(organizations.c.id == organization_id)
-    ).first()
+    found = conn.execute(select(organizations.c.id).where(organizations.c.id == organization_id)).first()
     if found is None:
         raise FieldErrors({"organization_id": "Choose an organization from the list."})
 
@@ -66,7 +64,9 @@ def add_contact(body: ContactFields) -> dict[str, Any]:
                 created_at=clock.now(),
             )
         )
-        return _get(conn, result.inserted_primary_key[0])
+        key = result.inserted_primary_key
+        assert key is not None  # an insert of one row always gives its key
+        return _get(conn, key[0])
 
 
 @router.get("/{contact_id}")

@@ -62,7 +62,9 @@ test('adding a contact and a deal from an organization sets them to it', async (
   // The contact's page links to their organization and lists the deal they are the main contact on.
   await expect(page.getByRole('heading', { level: 1, name: 'Rita Recorder' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText('Contacts / Rita Recorder')
-  await expect(page.getByRole('region', { name: 'Details' }).getByRole('link', { name: 'Record Test Org' })).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'Details' }).getByRole('link', { name: 'Record Test Org' }),
+  ).toBeVisible()
   await expect(page.getByRole('region', { name: 'Deals' })).toContainText('Record test deal')
 })
 
@@ -137,10 +139,16 @@ test('a deleted record reached with the Back button says it was deleted', async 
   // A website typed without https:// is saved with it, so its link leaves the app.
   const org = await createViaApi(page, 'organizations', { name: 'Back Button Org', website: 'backbutton.example' })
   const deal = await createViaApi(page, 'deals', {
-    name: 'Back button deal', organization_id: org.id, value: 1200, expected_close_date: isoDay(20),
+    name: 'Back button deal',
+    organization_id: org.id,
+    value: 1200,
+    expected_close_date: isoDay(20),
   })
   await page.goto(`/organizations/${org.id}`)
-  await expect(page.getByRole('link', { name: 'backbutton.example' })).toHaveAttribute('href', 'https://backbutton.example')
+  await expect(page.getByRole('link', { name: 'backbutton.example' })).toHaveAttribute(
+    'href',
+    'https://backbutton.example',
+  )
 
   // Open the deal from the organization's page, so the app holds a copy of it, and delete it there.
   await page.getByRole('region', { name: 'Deals' }).getByRole('link', { name: 'Back button deal' }).click()

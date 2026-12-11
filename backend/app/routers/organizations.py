@@ -3,7 +3,7 @@
 from typing import Any
 
 from fastapi import APIRouter, Response
-from sqlalchemy import Connection, case, func, insert, select, update
+from sqlalchemy import Connection, Select, case, func, insert, select, update
 
 from backend.app import clock, db, stages
 from backend.app.errors import NotFound
@@ -17,13 +17,9 @@ router = APIRouter(prefix="/api/organizations", tags=["organizations"])
 NAME_NEEDED = {"name": "Enter a name."}
 
 
-def _select_organizations():
+def _select_organizations() -> Select[*tuple[Any, ...]]:  # the columns aren't known to the type checker
     """Organizations with the counts their table shows."""
-    contact_count = (
-        select(func.count())
-        .where(contacts.c.organization_id == organizations.c.id)
-        .scalar_subquery()
-    )
+    contact_count = select(func.count()).where(contacts.c.organization_id == organizations.c.id).scalar_subquery()
     is_open = deals.c.stage.in_(stages.OPEN_STAGES)
     open_deal_count = (
         select(func.coalesce(func.sum(case((is_open, 1), else_=0)), 0))
@@ -44,9 +40,7 @@ def _select_organizations():
 
 
 def _get(conn: Connection, organization_id: int) -> dict[str, Any]:
-    row = conn.execute(
-        _select_organizations().where(organizations.c.id == organization_id)
-    ).first()
+    row = conn.execute(_select_organizations().where(organizations.c.id == organization_id)).first()
     if row is None:
         raise NotFound()
     return dict(row._mapping)
@@ -73,7 +67,9 @@ def add_organization(body: OrganizationFields) -> dict[str, Any]:
                 created_at=clock.now(),
             )
         )
-        return _get(conn, result.inserted_primary_key[0])
+        key = result.inserted_primary_key
+        assert key is not None  # an insert of one row always gives its key
+        return _get(conn, key[0])
 
 
 @router.get("/{organization_id}")
@@ -82,14 +78,10 @@ def get_organization(organization_id: int) -> dict[str, Any]:
     with db.begin() as conn:
         organization = _get(conn, organization_id)
         people = conn.execute(
-            select(contacts)
-            .where(contacts.c.organization_id == organization_id)
-            .order_by(contacts.c.name)
+            select(contacts).where(contacts.c.organization_id == organization_id).order_by(contacts.c.name)
         )
         organization["contacts"] = [dict(row._mapping) for row in people]
-        organization["deals"] = deal_rules.list_deals(
-            conn, deals.c.organization_id == organization_id
-        )
+        organization["deals"] = deal_rules.list_deals(conn, deals.c.organization_id == organization_id)
         return organization
 
 
@@ -100,9 +92,7 @@ def edit_organization(organization_id: int, body: OrganizationFields) -> dict[st
     with db.begin() as conn:
         _get(conn, organization_id)
         if data:
-            conn.execute(
-                update(organizations).where(organizations.c.id == organization_id).values(**data)
-            )
+            conn.execute(update(organizations).where(organizations.c.id == organization_id).values(**data))
         return _get(conn, organization_id)
 
 

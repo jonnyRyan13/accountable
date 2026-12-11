@@ -2,10 +2,7 @@ import { todayIso } from './dates'
 import { isOpenStage } from './stages'
 
 /** DEAL-5: an open deal is late when its expected close date is before today. */
-export function isLate(
-  deal: { stage: string; expected_close_date: string },
-  today: string = todayIso(),
-): boolean {
+export function isLate(deal: { stage: string; expected_close_date: string }, today: string = todayIso()): boolean {
   return isOpenStage(deal.stage) && deal.expected_close_date < today
 }
 

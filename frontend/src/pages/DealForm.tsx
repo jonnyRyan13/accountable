@@ -1,6 +1,7 @@
 import { useContacts, useOrganizations, useSaveRecord } from '../api/hooks'
 import type { Deal } from '../api/types'
-import { FormDialog, SelectField, TextField, useForm } from '../components/FormDialog'
+import { FormDialog, SelectField, TextField } from '../components/FormDialog'
+import { useForm } from '../components/useForm'
 import { formatDate } from '../lib/dates'
 import { isOpenStage, STAGES, USUAL_PROBABILITY, type Stage } from '../lib/stages'
 
@@ -100,7 +101,13 @@ export function DealForm({ deal, preset, onClose }: Props) {
       onSubmit={submit}
       onClose={onClose}
     >
-      <TextField label="Name" value={values.name} onChange={(v) => form.set('name', v)} error={form.errors.name} autoFocus />
+      <TextField
+        label="Name"
+        value={values.name}
+        onChange={(v) => form.set('name', v)}
+        error={form.errors.name}
+        autoFocus
+      />
       <div className="field-row">
         <SelectField
           label="Organization"

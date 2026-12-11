@@ -36,7 +36,10 @@ test('the dashboard shows the four figures, both charts, the funnel and the two 
 
   // Charts: a sentence for screen readers, six months on the axis, a dot or a pair of bars for each.
   const revenue = page.getByTestId('revenue-chart')
-  await expect(revenue).toHaveAttribute('aria-label', /^Line chart of revenue won each month from \w+ to \w+ \d{4}\. \w+ was highest at USD [\d,]+\.$/)
+  await expect(revenue).toHaveAttribute(
+    'aria-label',
+    /^Line chart of revenue won each month from \w+ to \w+ \d{4}\. \w+ was highest at USD [\d,]+\.$/,
+  )
   await expect(revenue.locator('.recharts-xAxis .recharts-cartesian-axis-tick')).toHaveCount(6)
   await expect(revenue.locator('.recharts-area-dot')).toHaveCount(6)
   // The money axis names its currency.
@@ -46,7 +49,8 @@ test('the dashboard shows the four figures, both charts, the funnel and the two 
   const wonLost = page.getByTestId('won-lost-chart')
   await expect(wonLost).toHaveAttribute('aria-label', /^Bar chart of deals won and lost each month/)
   await expect(wonLost.locator('.recharts-xAxis .recharts-cartesian-axis-tick')).toHaveCount(6)
-  const bars = data.months.filter((m: any) => m.deals_won > 0).length + data.months.filter((m: any) => m.deals_lost > 0).length
+  const bars =
+    data.months.filter((m: any) => m.deals_won > 0).length + data.months.filter((m: any) => m.deals_lost > 0).length
   await expect(wonLost.locator('.recharts-bar-rectangle path')).toHaveCount(bars)
 
   // The funnel: five bands, New to Won, with the names and values beside them and the share won below.
@@ -54,7 +58,9 @@ test('the dashboard shows the four figures, both charts, the funnel and the two 
   await expect(funnel.locator('polygon')).toHaveCount(5)
   await expect(funnel.locator('.stage-name')).toHaveText(['New', 'Qualified', 'Proposal', 'Negotiation', 'Won'])
   await expect(funnel).toContainText(`${data.win_share}% of the value that enters the pipeline is won.`)
-  const widths = await funnel.locator('polygon').evaluateAll((bands) => bands.map((band) => band.getBoundingClientRect().width))
+  const widths = await funnel
+    .locator('polygon')
+    .evaluateAll((bands) => bands.map((band) => band.getBoundingClientRect().width))
   expect(widths).toEqual([...widths].sort((a, b) => b - a))
 
   // Follow-ups, overdue first, and the latest six entries.
@@ -62,7 +68,9 @@ test('the dashboard shows the four figures, both charts, the funnel and the two 
   await expect(followUps).toContainText(`${data.follow_ups.overdue} overdue`)
   await expect(followUps).toContainText(`${data.follow_ups.coming_up} coming up`)
   await expect(followUps.locator('li')).toHaveCount(data.follow_ups.items.length)
-  await expect(followUps.locator('li .item-title')).toHaveText(data.follow_ups.items.map((item: any) => item.description))
+  await expect(followUps.locator('li .item-title')).toHaveText(
+    data.follow_ups.items.map((item: any) => item.description),
+  )
   await expect(followUps.locator('li .when.late')).toHaveCount(data.follow_ups.overdue)
   await expect(page.getByTestId('recent').locator('li')).toHaveCount(6)
   await expect(page.getByTestId('recent').locator('li a')).toHaveCount(6)
@@ -123,13 +131,22 @@ test('a new follow-up appears, and ticking Done removes it', async ({ page }) =>
   const deal = await newDeal(page, 'Dashboard follow-up deal', 1000)
   const contact = (await fetchList(page, 'contacts'))[0]
   await createViaApi(page, 'activities', {
-    type: 'Call', description: 'Ring about the dashboard test', deal_id: deal.id, follow_up_date: isoDay(-400),
+    type: 'Call',
+    description: 'Ring about the dashboard test',
+    deal_id: deal.id,
+    follow_up_date: isoDay(-400),
   })
   await createViaApi(page, 'activities', {
-    type: 'Note', description: 'Dashboard test, due today', contact_id: contact.id, follow_up_date: isoDay(0),
+    type: 'Note',
+    description: 'Dashboard test, due today',
+    contact_id: contact.id,
+    follow_up_date: isoDay(0),
   })
   await createViaApi(page, 'activities', {
-    type: 'Note', description: 'Dashboard test, too far ahead', contact_id: contact.id, follow_up_date: isoDay(8),
+    type: 'Note',
+    description: 'Dashboard test, too far ahead',
+    contact_id: contact.id,
+    follow_up_date: isoDay(8),
   })
   await openDashboard(page)
   const before = await fetchDashboard(page)
@@ -138,7 +155,10 @@ test('a new follow-up appears, and ticking Done removes it', async ({ page }) =>
   // The oldest overdue one is first; today's is coming up; one more than a week ahead isn't listed.
   const overdue = followUps.locator('li').first()
   await expect(overdue).toContainText('Ring about the dashboard test')
-  await expect(overdue.getByRole('link', { name: 'Dashboard follow-up deal' })).toHaveAttribute('href', `/deals/${deal.id}`)
+  await expect(overdue.getByRole('link', { name: 'Dashboard follow-up deal' })).toHaveAttribute(
+    'href',
+    `/deals/${deal.id}`,
+  )
   await expect(overdue.locator('.when.late')).toBeVisible()
   const today = followUps.locator('li').filter({ hasText: 'Dashboard test, due today' })
   await expect(today.locator('.when')).toHaveText('Today')
@@ -165,7 +185,10 @@ test('a long list of follow-ups scrolls inside its panel', async ({ page }) => {
   const contact = (await fetchList(page, 'contacts'))[0]
   for (let index = 0; index < 8; index++) {
     await createViaApi(page, 'activities', {
-      type: 'Note', description: `Scroll test ${index}`, contact_id: contact.id, follow_up_date: isoDay(3),
+      type: 'Note',
+      description: `Scroll test ${index}`,
+      contact_id: contact.id,
+      follow_up_date: isoDay(3),
     })
   }
   await openDashboard(page)
@@ -183,12 +206,18 @@ test.describe('on a 1280 px window', () => {
     await openDashboard(page)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     // Four figures in one row, none cut off.
-    const tops = await page.locator('.kpis > *').evaluateAll((panels) => panels.map((panel) => Math.round(panel.getBoundingClientRect().top)))
+    const tops = await page
+      .locator('.kpis > *')
+      .evaluateAll((panels) => panels.map((panel) => Math.round(panel.getBoundingClientRect().top)))
     expect(new Set(tops).size).toBe(1)
-    const cut = await page.locator('.kpi-value').evaluateAll((values) => values.filter((value) => value.scrollWidth > value.clientWidth).length)
+    const cut = await page
+      .locator('.kpi-value')
+      .evaluateAll((values) => values.filter((value) => value.scrollWidth > value.clientWidth).length)
     expect(cut).toBe(0)
     // The bottom row is 50 / 25 / 25.
-    const widths = await page.locator('.bottom > *').evaluateAll((panels) => panels.map((panel) => panel.getBoundingClientRect().width))
+    const widths = await page
+      .locator('.bottom > *')
+      .evaluateAll((panels) => panels.map((panel) => panel.getBoundingClientRect().width))
     expect(widths[0] / widths[1]).toBeGreaterThan(1.9)
     expect(Math.abs(widths[1] - widths[2])).toBeLessThan(2)
   })

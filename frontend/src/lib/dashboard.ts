@@ -9,13 +9,21 @@ export function moneyChange(now: number, before: number, lastMonth: string): Cha
   if (now === before) return { direction: 'same', text: 'Same', rest: `as ${lastMonth}` }
   if (before === 0) return { direction: 'up', text: 'Up', rest: `from nothing in ${lastMonth}` }
   const percent = Math.round((Math.abs(now - before) / before) * 100)
-  return { direction: now > before ? 'up' : 'down', text: `${now > before ? 'Up' : 'Down'} ${percent}%`, rest: `from ${lastMonth}` }
+  return {
+    direction: now > before ? 'up' : 'down',
+    text: `${now > before ? 'Up' : 'Down'} ${percent}%`,
+    rest: `from ${lastMonth}`,
+  }
 }
 
 /** "Down 3" "from November", for a count. */
 export function countChange(now: number, before: number, lastMonth: string): Change {
   if (now === before) return { direction: 'same', text: 'Same', rest: `as ${lastMonth}` }
-  return { direction: now > before ? 'up' : 'down', text: `${now > before ? 'Up' : 'Down'} ${Math.abs(now - before)}`, rest: `from ${lastMonth}` }
+  return {
+    direction: now > before ? 'up' : 'down',
+    text: `${now > before ? 'Up' : 'Down'} ${Math.abs(now - before)}`,
+    rest: `from ${lastMonth}`,
+  }
 }
 
 /** The money axis: USD 0 at the foot, then 50K, 100K, 1.5M. */
@@ -44,8 +52,10 @@ export function funnelBands(funnel: { stage: string; value: number }[]): Band[] 
     const bottom = index + 1 < funnel.length ? width(funnel[index + 1].value) : top * SPOUT
     const y = TOP + index * (BAND_HEIGHT + GAP)
     const corners = [
-      [CENTER - top / 2, y], [CENTER + top / 2, y],
-      [CENTER + bottom / 2, y + BAND_HEIGHT], [CENTER - bottom / 2, y + BAND_HEIGHT],
+      [CENTER - top / 2, y],
+      [CENTER + top / 2, y],
+      [CENTER + bottom / 2, y + BAND_HEIGHT],
+      [CENTER - bottom / 2, y + BAND_HEIGHT],
     ]
     return {
       stage: band.stage,

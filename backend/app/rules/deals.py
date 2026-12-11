@@ -6,7 +6,7 @@ Every route that changes a deal goes through here, so the table, the form and th
 from datetime import date
 from typing import Any
 
-from sqlalchemy import Connection, delete, insert, select, update
+from sqlalchemy import ColumnElement, Connection, Select, delete, insert, select, update
 
 from backend.app import clock, stages
 from backend.app.errors import FieldErrors, NotFound
@@ -31,26 +31,23 @@ def deal_out(row: Any, today: date) -> dict[str, Any]:
     return data
 
 
-def select_deals():
+def select_deals() -> Select[*tuple[Any, ...]]:  # the columns aren't known to the type checker
     """Deals with the names the tables and pages show beside them."""
     contact_org = organizations.alias("contact_org")
-    return (
-        select(
-            deals,
-            organizations.c.name.label("organization_name"),
-            contacts.c.name.label("contact_name"),
-            contacts.c.organization_id.label("contact_organization_id"),
-            contact_org.c.name.label("contact_organization_name"),
-        )
-        .select_from(
-            deals.join(organizations, deals.c.organization_id == organizations.c.id)
-            .outerjoin(contacts, deals.c.contact_id == contacts.c.id)
-            .outerjoin(contact_org, contacts.c.organization_id == contact_org.c.id)
-        )
+    return select(
+        deals,
+        organizations.c.name.label("organization_name"),
+        contacts.c.name.label("contact_name"),
+        contacts.c.organization_id.label("contact_organization_id"),
+        contact_org.c.name.label("contact_organization_name"),
+    ).select_from(
+        deals.join(organizations, deals.c.organization_id == organizations.c.id)
+        .outerjoin(contacts, deals.c.contact_id == contacts.c.id)
+        .outerjoin(contact_org, contacts.c.organization_id == contact_org.c.id)
     )
 
 
-def list_deals(conn: Connection, *conditions) -> list[dict[str, Any]]:
+def list_deals(conn: Connection, *conditions: ColumnElement[bool]) -> list[dict[str, Any]]:
     query = select_deals().order_by(deals.c.stage, deals.c.position, deals.c.id)
     for condition in conditions:
         query = query.where(condition)
@@ -93,17 +90,13 @@ def _place(conn: Connection, deal_id: int, stage: str, index: int) -> None:
 
 
 def _check_organization(conn: Connection, organization_id: int) -> None:
-    found = conn.execute(
-        select(organizations.c.id).where(organizations.c.id == organization_id)
-    ).first()
+    found = conn.execute(select(organizations.c.id).where(organizations.c.id == organization_id)).first()
     if found is None:
         raise FieldErrors({"organization_id": "Choose an organization."})
 
 
 def _contact_is_at(conn: Connection, contact_id: int, organization_id: int) -> bool:
-    found = conn.execute(
-        select(contacts.c.organization_id).where(contacts.c.id == contact_id)
-    ).first()
+    found = conn.execute(select(contacts.c.organization_id).where(contacts.c.id == contact_id)).first()
     return found is not None and found.organization_id == organization_id
 
 
@@ -135,11 +128,12 @@ def _stage_fields(deal: dict[str, Any], new_stage: str) -> dict[str, Any]:
 
 def _record_stage_change(conn: Connection, deal_id: int, from_stage: str, to_stage: str) -> int:
     result = conn.execute(
-        insert(stage_changes).values(
-            deal_id=deal_id, from_stage=from_stage, to_stage=to_stage, changed_at=clock.now()
-        )
+        insert(stage_changes).values(deal_id=deal_id, from_stage=from_stage, to_stage=to_stage, changed_at=clock.now())
     )
-    return result.inserted_primary_key[0]
+    key = result.inserted_primary_key
+    assert key is not None  # an insert of one row always gives its key
+    change_id: int = key[0]
+    return change_id
 
 
 # ---- Add and edit --------------------------------------------------------------------------
@@ -171,7 +165,10 @@ def create_deal(conn: Connection, data: dict[str, Any]) -> int:
             created_at=clock.now(),
         )
     )
-    return result.inserted_primary_key[0]
+    key = result.inserted_primary_key
+    assert key is not None  # an insert of one row always gives its key
+    deal_id: int = key[0]
+    return deal_id
 
 
 def update_deal(conn: Connection, deal_id: int, changes: dict[str, Any]) -> None:
@@ -193,9 +190,7 @@ def update_deal(conn: Connection, deal_id: int, changes: dict[str, Any]) -> None
     if contact_sent:
         _check_contact(conn, changes["contact_id"], organization_id)
         values["contact_id"] = changes["contact_id"]
-    elif deal["contact_id"] is not None and not _contact_is_at(
-        conn, deal["contact_id"], organization_id
-    ):
+    elif deal["contact_id"] is not None and not _contact_is_at(conn, deal["contact_id"], organization_id):
         # DEAL-6: the organization changed and the main contact isn't at the new one.
         if "organization_id" in values:
             values["contact_id"] = None
@@ -207,9 +202,7 @@ def update_deal(conn: Connection, deal_id: int, changes: dict[str, Any]) -> None
         values.update(_stage_fields(deal, new_stage))
     elif changes.get("probability") is not None and changes["probability"] != deal["probability"]:
         if not deal["is_open"]:
-            raise FieldErrors(
-                {"probability": "The probability of a won or lost deal can't be changed."}
-            )
+            raise FieldErrors({"probability": "The probability of a won or lost deal can't be changed."})
         values["probability"] = changes["probability"]
 
     if values:
@@ -260,10 +253,7 @@ def _check_undo(conn: Connection, deal: dict[str, Any], undo: dict[str, Any]) ->
     if change_id is None:
         raise refused
     latest = conn.execute(
-        select(stage_changes)
-        .where(stage_changes.c.deal_id == deal["id"])
-        .order_by(stage_changes.c.id.desc())
-        .limit(1)
+        select(stage_changes).where(stage_changes.c.deal_id == deal["id"]).order_by(stage_changes.c.id.desc()).limit(1)
     ).first()
     if (
         latest is None

@@ -16,7 +16,7 @@ def expected_revenue(deals: list[dict[str, Any]]) -> int:
 
     frontend/src/lib/board.ts works it out the same way, so the two can't disagree.
     """
-    hundredths = sum(deal["value"] * deal["probability"] for deal in deals)
+    hundredths: int = sum(deal["value"] * deal["probability"] for deal in deals)
     return (hundredths + 50) // 100
 
 
@@ -42,13 +42,15 @@ def board(conn: Connection) -> dict[str, Any]:
     closed = []
     for stage in stages.CLOSED_STAGES:
         recent = [deal for deal in by_stage[stage] if deal["closed_on"] and deal["closed_on"] >= cutoff]
-        closed.append({
-            "stage": stage,
-            "count": len(recent),
-            "value": sum(deal["value"] for deal in recent),
-            "older_count": len(by_stage[stage]) - len(recent),
-            "deals": recent,
-        })
+        closed.append(
+            {
+                "stage": stage,
+                "count": len(recent),
+                "value": sum(deal["value"] for deal in recent),
+                "older_count": len(by_stage[stage]) - len(recent),
+                "deals": recent,
+            }
+        )
 
     open_deals = [deal for stage in stages.OPEN_STAGES for deal in by_stage[stage]]
     return {"open": figures(open_deals), "columns": columns, "closed": closed}

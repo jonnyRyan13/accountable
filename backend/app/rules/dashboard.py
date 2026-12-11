@@ -1,5 +1,6 @@
 """Every figure on the dashboard (DASH-1 to DASH-6), worked out from the database each time."""
 
+from collections.abc import Sequence
 from datetime import date, timedelta
 from typing import Any
 
@@ -31,9 +32,11 @@ def last_months(today: date, count: int = MONTHS_SHOWN) -> list[str]:
     return keys[::-1]
 
 
-def months(all_deals: list[Any], today: date) -> list[dict[str, Any]]:
+def months(all_deals: Sequence[Any], today: date) -> list[dict[str, Any]]:
     """Revenue won, deals won and deals lost in each of the last six months, by closed-on date."""
-    by_month = {key: {"month": key, "revenue_won": 0, "deals_won": 0, "deals_lost": 0} for key in last_months(today)}
+    by_month: dict[str, dict[str, Any]] = {  # each month holds its key, a str, and three int figures
+        key: {"month": key, "revenue_won": 0, "deals_won": 0, "deals_lost": 0} for key in last_months(today)
+    }
     for deal in all_deals:
         if deal.closed_on is None:
             continue
@@ -58,13 +61,13 @@ def reached(deal: Any) -> int:
     return stages.FUNNEL_STAGES.index(stage)
 
 
-def funnel(all_deals: list[Any]) -> list[dict[str, Any]]:
+def funnel(all_deals: Sequence[Any]) -> list[dict[str, Any]]:
     """Each stage's value: the total value of the deals that reached it or a later one."""
     values = [0] * len(stages.FUNNEL_STAGES)
     for deal in all_deals:
         for place in range(reached(deal) + 1):
             values[place] += deal.value
-    return [{"stage": stage, "value": value} for stage, value in zip(stages.FUNNEL_STAGES, values)]
+    return [{"stage": stage, "value": value} for stage, value in zip(stages.FUNNEL_STAGES, values, strict=True)]
 
 
 def win_share(bands: list[dict[str, Any]]) -> int | None:
@@ -81,8 +84,10 @@ def _names(conn: Connection) -> tuple[dict[int, str], dict[int, str]]:
 
 def _named(entry: dict[str, Any], contact_names: dict[int, str], deal_names: dict[int, str]) -> dict[str, Any]:
     """Add the name of the contact or deal an entry belongs to, for its link."""
-    entry["contact_name"] = contact_names.get(entry.get("contact_id"))
-    entry["deal_name"] = deal_names.get(entry.get("deal_id"))
+    contact_id: int | None = entry.get("contact_id")
+    deal_id: int | None = entry.get("deal_id")
+    entry["contact_name"] = None if contact_id is None else contact_names.get(contact_id)
+    entry["deal_name"] = None if deal_id is None else deal_names.get(deal_id)
     return entry
 
 
@@ -121,15 +126,20 @@ def recent(conn: Connection, today: date, names: tuple[dict[int, str], dict[int,
         select(stage_changes).order_by(stage_changes.c.changed_at.desc(), stage_changes.c.id.desc()).limit(RECENT_SHOWN)
     )
     for row in latest_changes:
-        entries.append(_named({
-            "kind": "stage_change",
-            "id": row.id,
-            "deal_id": row.deal_id,
-            "contact_id": None,
-            "from_stage": row.from_stage,
-            "to_stage": row.to_stage,
-            "when": row.changed_at,
-        }, *names))
+        entries.append(
+            _named(
+                {
+                    "kind": "stage_change",
+                    "id": row.id,
+                    "deal_id": row.deal_id,
+                    "contact_id": None,
+                    "from_stage": row.from_stage,
+                    "to_stage": row.to_stage,
+                    "when": row.changed_at,
+                },
+                *names,
+            )
+        )
     entries.sort(key=lambda entry: (entry["when"], entry["id"]), reverse=True)
     return entries[:RECENT_SHOWN]
 
@@ -142,7 +152,9 @@ def dashboard(conn: Connection) -> dict[str, Any]:
 
     by_month = months(all_deals, today)
     this_month, last_month = by_month[-1], by_month[-2]
-    open_deals = [{"value": deal.value, "probability": deal.probability} for deal in all_deals if stages.is_open(deal.stage)]
+    open_deals = [
+        {"value": deal.value, "probability": deal.probability} for deal in all_deals if stages.is_open(deal.stage)
+    ]
     # The same sums as the pipeline page, so the two can't disagree.
     open_figures = pipeline_rules.figures(open_deals)
     bands = funnel(all_deals)

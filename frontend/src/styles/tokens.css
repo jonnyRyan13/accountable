@@ -1,37 +1,37 @@
 /* The brand tokens, from docs/spec.md section 4 and the brand skill. */
 :root {
-  --page: #F0F4F5;
-  --panel: #FFFFFF;
-  --ink: #073B4C;
-  --ink-soft: #52727D;
-  --line: #DDE5E7;
-  --mist: #CDD8DB;
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c;
+  --ink-soft: #52727d;
+  --line: #dde5e7;
+  --mist: #cdd8db;
 
-  --green: #06D6A0;
-  --marigold: #FFC145;
-  --coral: #F78C6B;
-  --cerulean: #118AB2;
-  --raspberry: #EF476F;
-  --slate: #4F7482;
+  --green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --slate: #4f7482;
 
   /* Darker versions for text on light backgrounds. */
-  --green-text: #047A5C;
-  --marigold-text: #8A5A00;
-  --coral-text: #B5482A;
-  --cerulean-text: #0E7396;
-  --raspberry-text: #C72C52;
-  --slate-text: #3F5F6B;
+  --green-text: #047a5c;
+  --marigold-text: #8a5a00;
+  --coral-text: #b5482a;
+  --cerulean-text: #0e7396;
+  --raspberry-text: #c72c52;
+  --slate-text: #3f5f6b;
 
-  --green-tint: #DDF8F0;
-  --marigold-tint: #FFF1D2;
-  --coral-tint: #FDE5DD;
-  --cerulean-tint: #DCEEF5;
-  --raspberry-tint: #FDE3EA;
-  --slate-tint: #E3EAEC;
+  --green-tint: #ddf8f0;
+  --marigold-tint: #fff1d2;
+  --coral-tint: #fde5dd;
+  --cerulean-tint: #dceef5;
+  --raspberry-tint: #fde3ea;
+  --slate-tint: #e3eaec;
 
-  --sans: "Instrument Sans", system-ui, sans-serif;
-  --serif: "Instrument Serif", Georgia, serif;
-  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --sans: 'Instrument Sans', system-ui, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --radius: 12px;
   --radius-small: 8px;

@@ -4,7 +4,8 @@ import { useContact } from '../api/hooks'
 import { DeleteDialog } from '../components/DeleteDialog'
 import { DealsShortTable, Details, Section, Trail } from '../components/RecordParts'
 import { StatusTag } from '../components/StageTag'
-import { isGone, QueryState } from '../components/States'
+import { QueryState } from '../components/States'
+import { isGone } from '../lib/isGone'
 import { Timeline } from '../components/Timeline'
 import { ContactForm } from './ContactForm'
 
@@ -37,25 +38,25 @@ export function ContactPage() {
         <Section title="Details">
           <Details
             items={[
-              ['Status', <StatusTag status={contact.status} />],
-              [
-                'Organization',
-                contact.organization_id && (
+              { label: 'Status', value: <StatusTag status={contact.status} /> },
+              {
+                label: 'Organization',
+                value: contact.organization_id && (
                   <Link className="link" to={`/organizations/${contact.organization_id}`}>
                     {contact.organization_name}
                   </Link>
                 ),
-              ],
-              ['Job title', contact.job_title],
-              [
-                'Email',
-                contact.email && (
+              },
+              { label: 'Job title', value: contact.job_title },
+              {
+                label: 'Email',
+                value: contact.email && (
                   <a className="link" href={`mailto:${contact.email}`}>
                     {contact.email}
                   </a>
                 ),
-              ],
-              ['Phone', contact.phone && <span className="num">{contact.phone}</span>],
+              },
+              { label: 'Phone', value: contact.phone && <span className="num">{contact.phone}</span> },
             ]}
           />
         </Section>

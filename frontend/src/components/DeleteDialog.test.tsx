@@ -2,7 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
-import { DeleteDialog, linkedSentence } from './DeleteDialog'
+import { linkedSentence } from '../lib/linkedSentence'
+import { DeleteDialog } from './DeleteDialog'
 
 function answer(body: unknown, status = 200) {
   return Promise.resolve(new Response(status === 204 ? null : JSON.stringify(body), { status }))

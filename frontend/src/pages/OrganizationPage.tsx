@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useOrganization } from '../api/hooks'
 import { DeleteDialog } from '../components/DeleteDialog'
 import { ContactsShortTable, DealsShortTable, Details, Section, Trail } from '../components/RecordParts'
-import { isGone, QueryState } from '../components/States'
+import { QueryState } from '../components/States'
+import { isGone } from '../lib/isGone'
 import { websiteHref, websiteLabel } from '../lib/website'
 import { ContactForm } from './ContactForm'
 import { DealForm } from './DealForm'
@@ -17,7 +18,8 @@ export function OrganizationPage() {
   const [dialog, setDialog] = useState<'edit' | 'delete' | 'contact' | 'deal' | null>(null)
   const organization = query.data
 
-  if (!organization || isGone(query)) return <QueryState query={query} backTo="/organizations" backLabel="Organizations" />
+  if (!organization || isGone(query))
+    return <QueryState query={query} backTo="/organizations" backLabel="Organizations" />
 
   return (
     <>
@@ -38,16 +40,16 @@ export function OrganizationPage() {
         <Section title="Details">
           <Details
             items={[
-              ['Industry', organization.industry],
-              [
-                'Website',
-                organization.website && (
+              { label: 'Industry', value: organization.industry },
+              {
+                label: 'Website',
+                value: organization.website && (
                   <a className="link" href={websiteHref(organization.website)} target="_blank" rel="noreferrer">
                     {websiteLabel(organization.website)}
                   </a>
                 ),
-              ],
-              ['Notes', organization.notes],
+              },
+              { label: 'Notes', value: organization.notes },
             ]}
           />
         </Section>

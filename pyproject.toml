@@ -11,9 +11,25 @@ dependencies = [
 [dependency-groups]
 dev = [
     "httpx2>=2.18.1",
+    "mypy>=2.4.1",
     "pytest>=9.2.0",
+    "ruff>=0.17.7",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
 pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+# Only the backend is ours to check; the course's own folders hold other people's code.
+include = ["backend/**/*.py"]
+
+[tool.ruff.lint]
+# pycodestyle, Pyflakes, import order, likely bugs, and outdated syntax.
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.mypy]
+strict = true
+files = ["backend"]

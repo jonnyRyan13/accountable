@@ -99,7 +99,11 @@ test('an empty value sorts last', async () => {
 
 test('25 rows a page, with the rest on the next', async () => {
   const many: Row[] = Array.from({ length: 60 }, (_, index) => ({
-    id: index, name: `Item ${String(index + 1).padStart(2, '0')}`, city: 'X', value: index, due: '2026-01-01',
+    id: index,
+    name: `Item ${String(index + 1).padStart(2, '0')}`,
+    city: 'X',
+    value: index,
+    due: '2026-01-01',
   }))
   render(<Harness rows={many} />)
   expect(names()).toHaveLength(25)
@@ -114,7 +118,11 @@ test('25 rows a page, with the rest on the next', async () => {
 
 test('searching goes back to the first page', async () => {
   const many: Row[] = Array.from({ length: 60 }, (_, index) => ({
-    id: index, name: `Item ${index + 1}`, city: 'X', value: index, due: '2026-01-01',
+    id: index,
+    name: `Item ${index + 1}`,
+    city: 'X',
+    value: index,
+    due: '2026-01-01',
   }))
   render(<Harness rows={many} start={{ page: 3 }} />)
   await userEvent.type(screen.getByRole('searchbox'), 'Item 1')

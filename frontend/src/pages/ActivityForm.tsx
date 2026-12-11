@@ -4,7 +4,8 @@
 import { useState, type FormEvent } from 'react'
 import { useSaveRecord } from '../api/hooks'
 import type { Activity } from '../api/types'
-import { FormDialog, SelectField, TextAreaField, TextField, useForm } from '../components/FormDialog'
+import { FormDialog, SelectField, TextAreaField, TextField } from '../components/FormDialog'
+import { useForm } from '../components/useForm'
 import { nowLocalInput } from '../lib/dates'
 import { ACTIVITY_TYPES } from '../lib/stages'
 
@@ -128,7 +129,13 @@ export function EditActivity({ activity, onClose }: { activity: Activity; onClos
   }
 
   return (
-    <FormDialog title="Edit activity" saving={form.saving} formError={form.formError} onSubmit={submit} onClose={onClose}>
+    <FormDialog
+      title="Edit activity"
+      saving={form.saving}
+      formError={form.formError}
+      onSubmit={submit}
+      onClose={onClose}
+    >
       <Fields form={form} />
     </FormDialog>
   )

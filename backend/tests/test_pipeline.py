@@ -2,22 +2,26 @@
 
 from datetime import timedelta
 
+from fastapi.testclient import TestClient
+
 from backend.app import seed, stages
-from backend.tests.conftest import TODAY
-from backend.tests.helpers import make_deal, make_org, move, patch_deal
+from backend.tests.conftest import TODAY, SetToday
+from backend.tests.helpers import Json, make_deal, make_org, move, patch_deal
 
 
-def pipeline(client):
+def pipeline(client: TestClient) -> Json:
     response = client.get("/api/pipeline")
     assert response.status_code == 200
-    return response.json()
+    body: Json = response.json()
+    return body
 
 
-def column(board, stage):
-    return next(c for c in board["columns"] + board["closed"] if c["stage"] == stage)
+def column(board: Json, stage: str) -> Json:
+    found: Json = next(c for c in board["columns"] + board["closed"] if c["stage"] == stage)
+    return found
 
 
-def test_an_empty_board_has_every_column_and_zero_figures(client):
+def test_an_empty_board_has_every_column_and_zero_figures(client: TestClient) -> None:
     board = pipeline(client)
     assert [c["stage"] for c in board["columns"]] == stages.OPEN_STAGES
     assert [c["stage"] for c in board["closed"]] == ["Won", "Lost"]
@@ -26,11 +30,11 @@ def test_an_empty_board_has_every_column_and_zero_figures(client):
     assert all(c["older_count"] == 0 for c in board["closed"])
 
 
-def test_column_figures_and_board_figures(client):
+def test_column_figures_and_board_figures(client: TestClient) -> None:
     org = make_org(client)["id"]
-    make_deal(client, org, name="N1", value=10000)                      # 10% -> 1,000
-    make_deal(client, org, name="N2", value=5000, probability=40)       # 40% -> 2,000
-    make_deal(client, org, name="P1", value=20000, stage="Proposal")    # 50% -> 10,000
+    make_deal(client, org, name="N1", value=10000)  # 10% -> 1,000
+    make_deal(client, org, name="N2", value=5000, probability=40)  # 40% -> 2,000
+    make_deal(client, org, name="P1", value=20000, stage="Proposal")  # 50% -> 10,000
     make_deal(client, org, name="G1", value=8000, stage="Negotiation")  # 75% -> 6,000
     make_deal(client, org, name="W1", value=99000, stage="Won")
     board = pipeline(client)
@@ -45,7 +49,7 @@ def test_column_figures_and_board_figures(client):
     assert board["open"] == {"count": 4, "value": 43000, "expected_revenue": 19000}
 
 
-def test_expected_revenue_is_rounded_once_for_the_total_not_per_deal(client):
+def test_expected_revenue_is_rounded_once_for_the_total_not_per_deal(client: TestClient) -> None:
     org = make_org(client)["id"]
     for name in ["A", "B", "C"]:
         make_deal(client, org, name=name, value=5, probability=50)  # 2.5 each, 7.5 together
@@ -54,14 +58,14 @@ def test_expected_revenue_is_rounded_once_for_the_total_not_per_deal(client):
     assert board["open"]["expected_revenue"] == 8
 
 
-def test_deals_come_in_position_order(client):
+def test_deals_come_in_position_order(client: TestClient) -> None:
     org = make_org(client)["id"]
     deals = {name: make_deal(client, org, name=name, stage="Qualified") for name in ["A", "B", "C"]}
     move(client, deals["A"]["id"], "Qualified", 0)
     assert [d["name"] for d in column(pipeline(client), "Qualified")["deals"]] == ["A", "C", "B"]
 
 
-def test_won_and_lost_show_the_last_30_days_and_count_the_older_ones(client, set_today):
+def test_won_and_lost_show_the_last_30_days_and_count_the_older_ones(client: TestClient, set_today: SetToday) -> None:
     org = make_org(client)["id"]
     for days_ago, name, stage, value in [
         (45, "Old won", "Won", 1000),
@@ -86,7 +90,7 @@ def test_won_and_lost_show_the_last_30_days_and_count_the_older_ones(client, set
     assert board["open"]["count"] == 0
 
 
-def test_cards_carry_what_the_board_shows(client):
+def test_cards_carry_what_the_board_shows(client: TestClient) -> None:
     org = make_org(client)["id"]
     make_deal(client, org, name="Late one", value=1234, expected_close_date=(TODAY - timedelta(days=2)).isoformat())
     card = column(pipeline(client), "New")["deals"][0]
@@ -98,7 +102,7 @@ def test_cards_carry_what_the_board_shows(client):
     assert card["close_date"] == (TODAY - timedelta(days=2)).isoformat()
 
 
-def test_the_sample_data_fills_every_column(client):
+def test_the_sample_data_fills_every_column(client: TestClient) -> None:
     seed.reset()
     board = pipeline(client)
     assert all(c["count"] >= 3 for c in board["columns"])

@@ -19,10 +19,10 @@ export function Trail({ to, section, name }: { to: string; section: string; name
 }
 
 /** A record's fields as a list of labels and values. Empty values show a dash. */
-export function Details({ items }: { items: [label: string, value: ReactNode][] }) {
+export function Details({ items }: { items: { label: string; value: ReactNode }[] }) {
   return (
     <dl className="details">
-      {items.map(([label, value]) => (
+      {items.map(({ label, value }) => (
         <div key={label}>
           <dt>{label}</dt>
           <dd>{value === null || value === undefined || value === '' ? <span className="none">None</span> : value}</dd>
@@ -33,7 +33,10 @@ export function Details({ items }: { items: [label: string, value: ReactNode][] 
 }
 
 export function Section({
-  title, count, action, children,
+  title,
+  count,
+  action,
+  children,
 }: {
   title: string
   count?: number

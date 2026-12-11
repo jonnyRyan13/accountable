@@ -70,7 +70,9 @@ function DealLine({ id, name }: { id: number | null; name: string | null }) {
 }
 
 function ActivityEntry({
-  entry, onEdit, onDelete,
+  entry,
+  onEdit,
+  onDelete,
 }: {
   entry: Extract<TimelineEntry, { kind: 'activity' }>
   onEdit: () => void
@@ -85,7 +87,12 @@ function ActivityEntry({
           <button type="button" className="btn-text" aria-label={`Edit: ${entry.description}`} onClick={onEdit}>
             Edit
           </button>
-          <button type="button" className="btn-text danger" aria-label={`Delete: ${entry.description}`} onClick={onDelete}>
+          <button
+            type="button"
+            className="btn-text danger"
+            aria-label={`Delete: ${entry.description}`}
+            onClick={onDelete}
+          >
             Delete
           </button>
         </span>
@@ -96,7 +103,10 @@ function ActivityEntry({
         <div className={`follow-up${entry.done ? ' is-done' : ''}`}>
           <DoneCheckbox id={entry.id} done={entry.done} about={entry.description} />
           <span className="follow-up-date">
-            Follow up on <span className={`when${entry.follow_up_state === 'overdue' ? ' late' : ''}`}>{formatDate(entry.follow_up_date)}</span>
+            Follow up on{' '}
+            <span className={`when${entry.follow_up_state === 'overdue' ? ' late' : ''}`}>
+              {formatDate(entry.follow_up_date)}
+            </span>
           </span>
           {entry.follow_up_state === 'overdue' && <span className="tag overdue">Overdue</span>}
         </div>

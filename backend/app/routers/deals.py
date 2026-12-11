@@ -6,8 +6,8 @@ from fastapi import APIRouter, Response
 
 from backend.app import db
 from backend.app.rules import deals as deal_rules
-from backend.app.rules import timeline as timeline_rules
 from backend.app.rules import deletes
+from backend.app.rules import timeline as timeline_rules
 from backend.app.schemas import DealFields, Move, Undo, refuse_emptied, require
 
 router = APIRouter(prefix="/api/deals", tags=["deals"])

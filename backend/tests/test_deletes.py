@@ -1,15 +1,23 @@
 """DEL-1 to DEL-4: what a delete takes with it."""
 
 import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import Connection, Table
 
 from backend.app import db, tables
 from backend.tests.helpers import (
-    make_activity, make_contact, make_deal, make_org, patch_deal, table_counts,
+    Json,
+    make_activity,
+    make_contact,
+    make_deal,
+    make_org,
+    patch_deal,
+    table_counts,
 )
 
 
 @pytest.fixture
-def world(client):
+def world(client: TestClient) -> dict[str, Json]:
     """Two organizations with contacts, deals, activities and stage changes."""
     org = make_org(client, "Northwind Traders")
     other = make_org(client, "Other Co")
@@ -29,11 +37,19 @@ def world(client):
     make_activity(client, deal_id=pilot["id"])
     make_activity(client, deal_id=other_deal["id"])
     make_activity(client, contact_id=sam["id"])
-    return {"org": org, "other": other, "priya": priya, "dana": dana, "sam": sam,
-            "renewal": renewal, "pilot": pilot, "other_deal": other_deal}
+    return {
+        "org": org,
+        "other": other,
+        "priya": priya,
+        "dana": dana,
+        "sam": sam,
+        "renewal": renewal,
+        "pilot": pilot,
+        "other_deal": other_deal,
+    }
 
 
-def test_deleting_a_deal_deletes_its_activities_and_stage_changes(client, world):
+def test_deleting_a_deal_deletes_its_activities_and_stage_changes(client: TestClient, world: dict[str, Json]) -> None:
     before = table_counts()
     preview = client.get(f"/api/deals/{world['renewal']['id']}/delete-preview").json()
     assert preview == {"name": "Renewal", "contacts": 0, "deals": 0, "activities": 1}
@@ -45,7 +61,9 @@ def test_deleting_a_deal_deletes_its_activities_and_stage_changes(client, world)
     assert after["contacts"] == before["contacts"]
 
 
-def test_deleting_a_contact_deletes_their_activities_and_their_deals(client, world):
+def test_deleting_a_contact_deletes_their_activities_and_their_deals(
+    client: TestClient, world: dict[str, Json]
+) -> None:
     before = table_counts()
     preview = client.get(f"/api/contacts/{world['priya']['id']}/delete-preview").json()
     # Two activities on the contact, one on the deal they are the main contact on.
@@ -61,7 +79,7 @@ def test_deleting_a_contact_deletes_their_activities_and_their_deals(client, wor
     assert client.get(f"/api/deals/{world['pilot']['id']}").status_code == 200
 
 
-def test_deleting_an_organization_deletes_everything_under_it(client, world):
+def test_deleting_an_organization_deletes_everything_under_it(client: TestClient, world: dict[str, Json]) -> None:
     before = table_counts()
     preview = client.get(f"/api/organizations/{world['org']['id']}/delete-preview").json()
     assert preview == {"name": "Northwind Traders", "contacts": 2, "deals": 2, "activities": 5}
@@ -77,7 +95,9 @@ def test_deleting_an_organization_deletes_everything_under_it(client, world):
     assert client.get(f"/api/deals/{world['other_deal']['id']}").status_code == 200
 
 
-def test_an_organizations_delete_follows_a_contact_to_a_deal_elsewhere(client, world):
+def test_an_organizations_delete_follows_a_contact_to_a_deal_elsewhere(
+    client: TestClient, world: dict[str, Json]
+) -> None:
     """A contact who is the main contact on a deal at another organization takes that deal too."""
     with db.begin() as conn:
         conn.execute(
@@ -97,7 +117,9 @@ def test_an_organizations_delete_follows_a_contact_to_a_deal_elsewhere(client, w
 
 
 @pytest.mark.parametrize("kind,key", [("organizations", "org"), ("contacts", "priya"), ("deals", "renewal")])
-def test_the_previews_counts_equal_the_records_removed(client, world, kind, key):
+def test_the_previews_counts_equal_the_records_removed(
+    client: TestClient, world: dict[str, Json], kind: str, key: str
+) -> None:
     record = world[key]
     before = table_counts()
     preview = client.get(f"/api/{kind}/{record['id']}/delete-preview").json()
@@ -110,12 +132,14 @@ def test_the_previews_counts_equal_the_records_removed(client, world, kind, key)
     assert before["activities"] - after["activities"] == preview["activities"]
 
 
-def test_a_failed_delete_removes_nothing(client, world, monkeypatch):
+def test_a_failed_delete_removes_nothing(
+    client: TestClient, world: dict[str, Json], monkeypatch: pytest.MonkeyPatch
+) -> None:
     from backend.app.rules import deletes
 
     original = deletes._remove
 
-    def broken(conn, table, ids):
+    def broken(conn: Connection, table: Table, ids: set[int]) -> None:
         if table.name == "contacts":
             raise RuntimeError("the disk fell over")
         return original(conn, table, ids)
@@ -127,14 +151,14 @@ def test_a_failed_delete_removes_nothing(client, world, monkeypatch):
     assert table_counts() == before
 
 
-def test_a_missing_record_is_a_404(client):
+def test_a_missing_record_is_a_404(client: TestClient) -> None:
     for kind in ["organizations", "contacts", "deals"]:
         assert client.delete(f"/api/{kind}/999").status_code == 404
         assert client.get(f"/api/{kind}/999/delete-preview").status_code == 404
         assert client.get(f"/api/{kind}/999").status_code == 404
 
 
-def test_deleting_an_activity(client, world):
+def test_deleting_an_activity(client: TestClient, world: dict[str, Json]) -> None:
     activity = make_activity(client, deal_id=world["pilot"]["id"])
     assert client.delete(f"/api/activities/{activity['id']}").status_code == 204
     assert client.delete(f"/api/activities/{activity['id']}").status_code == 404

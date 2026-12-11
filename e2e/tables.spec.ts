@@ -1,6 +1,15 @@
 import { expect, test } from '@playwright/test'
 import {
-  choose, createViaApi, dialog, fetchList, firstColumn, isoDay, row, search, shownDay, watchConsole,
+  choose,
+  createViaApi,
+  dialog,
+  fetchList,
+  firstColumn,
+  isoDay,
+  row,
+  search,
+  shownDay,
+  watchConsole,
 } from './helpers'
 
 test.describe('Organizations table', () => {
@@ -45,7 +54,10 @@ test.describe('Organizations table', () => {
     const contact = await createViaApi(page, 'contacts', { name: 'Zed Linked', organization_id: org.id })
     await createViaApi(page, 'contacts', { name: 'Zoe Linked', organization_id: org.id })
     const deal = await createViaApi(page, 'deals', {
-      name: 'Zephyr linked deal', organization_id: org.id, contact_id: contact.id, value: 1000,
+      name: 'Zephyr linked deal',
+      organization_id: org.id,
+      contact_id: contact.id,
+      value: 1000,
       expected_close_date: '2030-01-01',
     })
     await createViaApi(page, 'activities', { type: 'Note', description: 'x', deal_id: deal.id })

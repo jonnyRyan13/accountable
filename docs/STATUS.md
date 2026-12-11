@@ -20,7 +20,8 @@ Then:
 | Command | Does |
 |---|---|
 | `npm run dev` | Starts the backend and the frontend together. Open http://localhost:5173. Ctrl+C stops both |
-| `npm test` | Runs every test: pytest, Vitest, then Playwright in Chrome. It starts its own copy of the app on ports 8001 and 5174 with its own database, so it never touches your data |
+| `npm run check` | Runs every check: formatting, the linters, the type checkers, then every test. `npm run check:quick` leaves out the Playwright tests, and `npm run format` fixes the formatting |
+| `npm test` | Runs only the tests: pytest, Vitest, then Playwright in Chrome. It starts its own copy of the app on ports 8001 and 5174 with its own database, so it never touches your data |
 | `npm run seed` | Resets the database to the sample data. It works while the app is running; refresh the browser afterwards |
 
 ## Done so far
@@ -45,6 +46,7 @@ The build:
 - Phase 8, polish and the walk-through: the finish checks and the walk-through below. `npm test` passes: 120 pytest tests, 61 Vitest tests and 46 Playwright tests.
 - After the build, the review: the seven findings below, fixed. `npm test` passes: 137 pytest tests, 64 Vitest tests and 47 Playwright tests.
 - After the review, the documents reorganized (11 December 2026): the MVP's intent and plan moved to `docs/changes/mvp/`, unchanged. `docs/spec.md` rewritten to stand alone: it opens with the problem and the product, no longer defers to an intent, and now states eight behaviours the build and the review added (listed under "Changes made during the build"). Its requirement IDs are unchanged. `AGENTS.md` and `docs/REVIEW.md` updated to match. No code changed, so the tests weren't re-run.
+- The checks (11 December 2026, on the `harness` branch): Ruff, mypy in strict mode and Prettier added, `strict` set in the tsconfig files, and oxlint made to fail on a warning. New commands: `npm run check`, `npm run check:quick` and `npm run format`, plus `format:check`, `lint` and `typecheck` for one step at a time. The whole repo was formatted, and what the checks found was fixed without switching off any rule or adding an ignore comment: type hints across the backend and its tests, sorted imports, two `zip` calls, the 12 oxlint warnings. `npm run check` passes: 137 pytest tests, 64 Vitest tests and 47 Playwright tests. No behaviour changed. What was noticed and left is in `docs/changes/harness/backlog.md`.
 
 ## The walk-through
 

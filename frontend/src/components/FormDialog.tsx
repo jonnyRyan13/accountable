@@ -3,8 +3,7 @@
 
 import * as Dialog from '@radix-ui/react-dialog'
 import * as Select from '@radix-ui/react-select'
-import { useId, useState, type FormEvent, type ReactNode } from 'react'
-import { ApiError } from '../api/client'
+import { useId, type FormEvent, type ReactNode } from 'react'
 
 type DialogProps = {
   title: string
@@ -18,7 +17,13 @@ type DialogProps = {
 }
 
 export function FormDialog({
-  title, submitLabel = 'Save', saving = false, formError, onSubmit, onClose, children,
+  title,
+  submitLabel = 'Save',
+  saving = false,
+  formError,
+  onSubmit,
+  onClose,
+  children,
 }: DialogProps) {
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -57,9 +62,7 @@ export function FormDialog({
 
 type FieldProps = { label: string; error?: string; hint?: string; optional?: boolean }
 
-function FieldFrame({
-  id, label, error, hint, optional, children,
-}: FieldProps & { id: string; children: ReactNode }) {
+function FieldFrame({ id, label, error, hint, optional, children }: FieldProps & { id: string; children: ReactNode }) {
   return (
     <div className={`field${error ? ' invalid' : ''}`}>
       <label htmlFor={id}>
@@ -90,7 +93,15 @@ type TextProps = FieldProps & {
 }
 
 export function TextField({
-  value, onChange, type = 'text', inputMode, disabled, placeholder, prefix, suffix, autoFocus,
+  value,
+  onChange,
+  type = 'text',
+  inputMode,
+  disabled,
+  placeholder,
+  prefix,
+  suffix,
+  autoFocus,
   ...frame
 }: TextProps) {
   const id = useId()
@@ -125,7 +136,10 @@ export function TextField({
 }
 
 export function TextAreaField({
-  value, onChange, rows = 3, ...frame
+  value,
+  onChange,
+  rows = 3,
+  ...frame
 }: FieldProps & { value: string; onChange: (value: string) => void; rows?: number }) {
   const id = useId()
   return (
@@ -159,7 +173,13 @@ type SelectProps = FieldProps & {
 }
 
 export function SelectField({
-  value, onChange, options, noneLabel, placeholder = 'Choose', disabled, ...frame
+  value,
+  onChange,
+  options,
+  noneLabel,
+  placeholder = 'Choose',
+  disabled,
+  ...frame
 }: SelectProps) {
   const id = useId()
   return (
@@ -199,52 +219,4 @@ export function SelectField({
       </Select.Root>
     </FieldFrame>
   )
-}
-
-// ---- Form state ----------------------------------------------------------------------------
-
-type Errors = Record<string, string>
-
-/** Holds a form's values and mistakes, and runs its checks before saving. */
-export function useForm<T extends Record<string, string>>(initial: T) {
-  const [values, setValues] = useState<T>(initial)
-  const [errors, setErrors] = useState<Errors>({})
-  const [formError, setFormError] = useState<string | null>(null)
-  const [saving, setSaving] = useState(false)
-
-  function set<K extends keyof T>(key: K, value: T[K]) {
-    setValues((current) => ({ ...current, [key]: value }))
-    setErrors((current) => {
-      if (!(key in current)) return current
-      const { [key as string]: _fixed, ...rest } = current
-      return rest
-    })
-  }
-
-  /** Check the form, then save. Returns true when it saved. Nothing is saved until the form is valid. */
-  async function submit(check: (values: T) => Errors, save: (values: T) => Promise<unknown>) {
-    const found = check(values)
-    setErrors(found)
-    setFormError(null)
-    if (Object.keys(found).length > 0) return false
-    setSaving(true)
-    try {
-      await save(values)
-      return true
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 422) {
-        setErrors(error.fieldErrors)
-        // A message for a field this form doesn't show still has to be seen.
-        const unseen = Object.entries(error.fieldErrors).filter(([field]) => !(field in values))
-        setFormError(unseen.length ? unseen.map(([, message]) => message).join(' ') : null)
-      } else {
-        setFormError(error instanceof Error ? error.message : 'Something went wrong.')
-      }
-      return false
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  return { values, set, errors, formError, saving, submit }
 }

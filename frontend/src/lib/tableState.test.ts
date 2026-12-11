@@ -6,7 +6,11 @@ const dealDefaults = { sort: 'close_date', filter: 'All' }
 
 test('an empty address gives the defaults', () => {
   expect(readTableState(new URLSearchParams(''), defaults)).toEqual({
-    q: '', sort: 'name', desc: false, filter: 'All', page: 1,
+    q: '',
+    sort: 'name',
+    desc: false,
+    filter: 'All',
+    page: 1,
   })
 })
 

@@ -4,8 +4,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
 import type {
-  Activity, Contact, ContactDetail, Deal, DealDetail, DeletePreview, MoveResult, Organization,
-  DashboardData, OrganizationDetail, PipelineData, RecordKind, Undo,
+  Activity,
+  Contact,
+  ContactDetail,
+  Deal,
+  DealDetail,
+  DeletePreview,
+  MoveResult,
+  Organization,
+  DashboardData,
+  OrganizationDetail,
+  PipelineData,
+  RecordKind,
+  Undo,
 } from './types'
 
 // ---- Reading -------------------------------------------------------------------------------
@@ -92,9 +103,7 @@ export function useDeleteRecord(kind: RecordKind | 'activities') {
 }
 
 export function useSetDone() {
-  return useChange(({ id, done }: { id: number; done: boolean }) =>
-    api.patch<Activity>(`/activities/${id}`, { done }),
-  )
+  return useChange(({ id, done }: { id: number; done: boolean }) => api.patch<Activity>(`/activities/${id}`, { done }))
 }
 
 export function moveDeal(id: number, stage: string, index: number) {

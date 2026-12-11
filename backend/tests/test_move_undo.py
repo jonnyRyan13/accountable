@@ -2,13 +2,24 @@
 
 from datetime import timedelta
 
-from backend.tests.conftest import TODAY
+from fastapi.testclient import TestClient
+from httpx2 import Response
+
+from backend.tests.conftest import TODAY, SetToday
 from backend.tests.helpers import (
-    column, days, get_deal, make_deal, make_org, move, patch_deal, stage_changes_of,
+    Json,
+    column,
+    days,
+    get_deal,
+    make_deal,
+    make_org,
+    move,
+    patch_deal,
+    stage_changes_of,
 )
 
 
-def test_a_move_applies_the_deal_rules_and_returns_an_undo(client):
+def test_a_move_applies_the_deal_rules_and_returns_an_undo(client: TestClient) -> None:
     org = make_org(client)["id"]
     make_deal(client, org, name="Other")
     deal = make_deal(client, org, name="Mover", expected_close_date=days(12))
@@ -29,7 +40,7 @@ def test_a_move_applies_the_deal_rules_and_returns_an_undo(client):
     assert undo["stage_change_id"] == stage_changes_of(deal["id"])[0]["id"]
 
 
-def test_a_move_within_a_column_writes_no_stage_change(client):
+def test_a_move_within_a_column_writes_no_stage_change(client: TestClient) -> None:
     org = make_org(client)["id"]
     make_deal(client, org, name="Other")
     deal = make_deal(client, org, name="Mover")
@@ -39,7 +50,7 @@ def test_a_move_within_a_column_writes_no_stage_change(client):
     assert result["deal"]["probability"] == 10
 
 
-def test_undo_restores_the_whole_record_and_removes_the_stage_change(client):
+def test_undo_restores_the_whole_record_and_removes_the_stage_change(client: TestClient) -> None:
     org = make_org(client)["id"]
     for name in ["A", "B"]:
         make_deal(client, org, name=name, stage="Negotiation")
@@ -63,7 +74,7 @@ def test_undo_restores_the_whole_record_and_removes_the_stage_change(client):
     assert stage_changes_of(deal["id"]) == []
 
 
-def test_undo_of_a_reopen_closes_it_again_as_it_was(client, set_today):
+def test_undo_of_a_reopen_closes_it_again_as_it_was(client: TestClient, set_today: SetToday) -> None:
     org = make_org(client)["id"]
     deal = make_deal(client, org, stage="Proposal")
     patch_deal(client, deal["id"], stage="Lost")
@@ -76,11 +87,11 @@ def test_undo_of_a_reopen_closes_it_again_as_it_was(client, set_today):
     assert len(stage_changes_of(deal["id"])) == 1
 
 
-def test_moving_a_missing_deal_is_a_404(client):
+def test_moving_a_missing_deal_is_a_404(client: TestClient) -> None:
     assert client.post("/api/deals/999/move", json={"stage": "Won", "index": 0}).status_code == 404
 
 
-def test_a_move_to_a_stage_that_does_not_exist_is_refused(client):
+def test_a_move_to_a_stage_that_does_not_exist_is_refused(client: TestClient) -> None:
     deal = make_deal(client, make_org(client)["id"])
     response = client.post(f"/api/deals/{deal['id']}/move", json={"stage": "Maybe", "index": 0})
     assert response.status_code == 422
@@ -89,11 +100,11 @@ def test_a_move_to_a_stage_that_does_not_exist_is_refused(client):
 # ---- The undo route keeps to the deal rules (review finding 2) ------------------------------
 
 
-def _undo(client, deal_id, undo):
+def _undo(client: TestClient, deal_id: int, undo: Json) -> Response:
     return client.post(f"/api/deals/{deal_id}/undo-move", json=undo)
 
 
-def test_undo_refuses_a_stage_that_does_not_exist(client):
+def test_undo_refuses_a_stage_that_does_not_exist(client: TestClient) -> None:
     deal = make_deal(client, make_org(client)["id"])
     undo = move(client, deal["id"], "Won")["undo"]
     assert _undo(client, deal["id"], {**undo, "stage": "Bogus"}).status_code == 422
@@ -103,23 +114,24 @@ def test_undo_refuses_a_stage_that_does_not_exist(client):
     assert client.get("/api/dashboard").status_code == 200
 
 
-def test_undo_refuses_values_no_deal_can_have(client):
+def test_undo_refuses_values_no_deal_can_have(client: TestClient) -> None:
     deal = make_deal(client, make_org(client)["id"])
     undo = move(client, deal["id"], "Won")["undo"]
-    for wrong in [
+    wrongs: list[Json] = [
         {"probability": 500},
         {"probability": -1},
         {"closed_on": days(-3)},  # an open deal has no closed-on date
         {"stage_before_close": "Proposal"},
         {"stage_before_close": "Won"},
-    ]:
+    ]
+    for wrong in wrongs:
         assert _undo(client, deal["id"], {**undo, **wrong}).status_code == 422, wrong
     reopened = move(client, deal["id"], "New")["undo"]
     assert _undo(client, deal["id"], {**reopened, "closed_on": None}).status_code == 422
     assert get_deal(client, deal["id"])["stage"] == "New"
 
 
-def test_undo_only_removes_the_stage_change_of_the_latest_move(client):
+def test_undo_only_removes_the_stage_change_of_the_latest_move(client: TestClient) -> None:
     deal = make_deal(client, make_org(client)["id"])
     first = move(client, deal["id"], "Qualified")["undo"]
     second = move(client, deal["id"], "Proposal")["undo"]
@@ -143,7 +155,7 @@ def test_undo_only_removes_the_stage_change_of_the_latest_move(client):
     assert get_deal(client, deal["id"])["stage"] == "New"
 
 
-def test_undo_of_a_move_within_a_column_still_works(client):
+def test_undo_of_a_move_within_a_column_still_works(client: TestClient) -> None:
     org = make_org(client)["id"]
     make_deal(client, org, name="Other")
     deal = make_deal(client, org, name="Mover")

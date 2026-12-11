@@ -7,11 +7,18 @@
   ],
   "scripts": {
     "dev": "concurrently -k -n api,web \"uv run uvicorn backend.app.main:app --reload --reload-dir backend --port 8000\" \"npm run dev -w frontend\"",
+    "check": "npm run check:quick && playwright test",
+    "check:quick": "npm run format:check && npm run lint && npm run typecheck && uv run pytest && npm run test -w frontend",
+    "format": "uv run ruff format && prettier --write .",
+    "format:check": "uv run ruff format --check && prettier --check .",
+    "lint": "uv run ruff check && npm run lint -w frontend",
+    "typecheck": "uv run mypy && npm run typecheck -w frontend",
     "test": "uv run pytest && npm run test -w frontend && playwright test",
     "seed": "uv run python -m backend.app.seed"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
-    "concurrently": "^10.1.0"
+    "concurrently": "^10.1.0",
+    "prettier": "^3.10.2"
   }
 }

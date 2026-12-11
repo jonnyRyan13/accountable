@@ -1,6 +1,7 @@
 import { useOrganizations, useSaveRecord } from '../api/hooks'
 import type { Contact } from '../api/types'
-import { FormDialog, SelectField, TextField, useForm } from '../components/FormDialog'
+import { FormDialog, SelectField, TextField } from '../components/FormDialog'
+import { useForm } from '../components/useForm'
 import { STATUSES } from '../lib/stages'
 
 type Props = {
@@ -53,12 +54,38 @@ export function ContactForm({ contact, organizationId, onClose }: Props) {
       onSubmit={submit}
       onClose={onClose}
     >
-      <TextField label="Name" value={form.values.name} onChange={(v) => form.set('name', v)} error={form.errors.name} autoFocus />
+      <TextField
+        label="Name"
+        value={form.values.name}
+        onChange={(v) => form.set('name', v)}
+        error={form.errors.name}
+        autoFocus
+      />
       <div className="field-row">
-        <TextField label="Email" optional type="email" value={form.values.email} onChange={(v) => form.set('email', v)} error={form.errors.email} />
-        <TextField label="Phone" optional type="tel" value={form.values.phone} onChange={(v) => form.set('phone', v)} error={form.errors.phone} />
+        <TextField
+          label="Email"
+          optional
+          type="email"
+          value={form.values.email}
+          onChange={(v) => form.set('email', v)}
+          error={form.errors.email}
+        />
+        <TextField
+          label="Phone"
+          optional
+          type="tel"
+          value={form.values.phone}
+          onChange={(v) => form.set('phone', v)}
+          error={form.errors.phone}
+        />
       </div>
-      <TextField label="Job title" optional value={form.values.job_title} onChange={(v) => form.set('job_title', v)} error={form.errors.job_title} />
+      <TextField
+        label="Job title"
+        optional
+        value={form.values.job_title}
+        onChange={(v) => form.set('job_title', v)}
+        error={form.errors.job_title}
+      />
       <div className="field-row">
         <SelectField
           label="Organization"

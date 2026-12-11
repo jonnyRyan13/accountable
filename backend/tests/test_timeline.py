@@ -2,26 +2,32 @@
 
 from datetime import datetime, timedelta
 
+import pytest
+from fastapi.testclient import TestClient
+
 from backend.tests.conftest import FIXED_NOW, TODAY
-from backend.tests.helpers import get_deal, make_activity, make_contact, make_deal, make_org, move, patch_deal
+from backend.tests.helpers import Json, get_deal, make_activity, make_contact, make_deal, make_org, move, patch_deal
 
 
 def at(hours_ago: float) -> str:
     return (FIXED_NOW - timedelta(hours=hours_ago)).isoformat()
 
 
-def contact_page(client, contact_id):
+def contact_page(client: TestClient, contact_id: int) -> Json:
     response = client.get(f"/api/contacts/{contact_id}")
     assert response.status_code == 200
-    return response.json()
+    body: Json = response.json()
+    return body
 
 
-def test_a_new_deal_has_an_empty_timeline(client):
+def test_a_new_deal_has_an_empty_timeline(client: TestClient) -> None:
     deal = make_deal(client, make_org(client)["id"])
     assert get_deal(client, deal["id"])["timeline"] == []
 
 
-def test_a_deals_timeline_mixes_activities_and_stage_changes_newest_first(client, monkeypatch):
+def test_a_deals_timeline_mixes_activities_and_stage_changes_newest_first(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from backend.app import clock
 
     deal = make_deal(client, make_org(client)["id"])
@@ -36,7 +42,11 @@ def test_a_deals_timeline_mixes_activities_and_stage_changes_newest_first(client
     timeline = get_deal(client, deal["id"])["timeline"]
     assert [entry["kind"] for entry in timeline] == ["activity", "stage_change", "activity", "stage_change", "activity"]
     assert [entry.get("description") or f"{entry['from_stage']}>{entry['to_stage']}" for entry in timeline] == [
-        "Newest email", "Qualified>Proposal", "Middle call", "New>Qualified", "Oldest note",
+        "Newest email",
+        "Qualified>Proposal",
+        "Middle call",
+        "New>Qualified",
+        "Oldest note",
     ]
     whens = [datetime.fromisoformat(entry["when"]) for entry in timeline]
     assert whens == sorted(whens, reverse=True)
@@ -44,14 +54,14 @@ def test_a_deals_timeline_mixes_activities_and_stage_changes_newest_first(client
     assert timeline[1]["deal_id"] == deal["id"]
 
 
-def test_entries_at_the_same_moment_keep_the_later_one_first(client):
+def test_entries_at_the_same_moment_keep_the_later_one_first(client: TestClient) -> None:
     deal = make_deal(client, make_org(client)["id"])
     first = make_activity(client, deal_id=deal["id"], description="First", happened_at=at(2))
     second = make_activity(client, deal_id=deal["id"], description="Second", happened_at=at(2))
     assert [e["id"] for e in get_deal(client, deal["id"])["timeline"]] == [second["id"], first["id"]]
 
 
-def test_a_deals_timeline_holds_only_its_own_entries(client):
+def test_a_deals_timeline_holds_only_its_own_entries(client: TestClient) -> None:
     org = make_org(client)["id"]
     contact = make_contact(client, organization_id=org)
     deal = make_deal(client, org, contact_id=contact["id"])
@@ -63,15 +73,19 @@ def test_a_deals_timeline_holds_only_its_own_entries(client):
     assert [e["description"] for e in get_deal(client, deal["id"])["timeline"]] == ["Mine"]
 
 
-def test_follow_ups_carry_their_state_in_the_timeline(client):
+def test_follow_ups_carry_their_state_in_the_timeline(client: TestClient) -> None:
     deal = make_deal(client, make_org(client)["id"])
-    make_activity(client, deal_id=deal["id"], description="Chase", follow_up_date=(TODAY - timedelta(days=1)).isoformat())
+    make_activity(
+        client, deal_id=deal["id"], description="Chase", follow_up_date=(TODAY - timedelta(days=1)).isoformat()
+    )
     entry = get_deal(client, deal["id"])["timeline"][0]
     assert entry["follow_up_state"] == "overdue"
     assert entry["done"] is False
 
 
-def test_a_contacts_timeline_adds_the_deals_they_are_main_contact_on(client, monkeypatch):
+def test_a_contacts_timeline_adds_the_deals_they_are_main_contact_on(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """CON-3."""
     from backend.app import clock
 
@@ -103,7 +117,7 @@ def test_a_contacts_timeline_adds_the_deals_they_are_main_contact_on(client, mon
     assert timeline[2]["contact_id"] == contact["id"]
 
 
-def test_a_deal_leaves_the_contacts_timeline_when_its_main_contact_changes(client):
+def test_a_deal_leaves_the_contacts_timeline_when_its_main_contact_changes(client: TestClient) -> None:
     org = make_org(client)["id"]
     contact = make_contact(client, organization_id=org)
     colleague = make_contact(client, name="Someone Else", organization_id=org)
@@ -115,7 +129,7 @@ def test_a_deal_leaves_the_contacts_timeline_when_its_main_contact_changes(clien
     assert len(contact_page(client, colleague["id"])["timeline"]) == 1
 
 
-def test_an_undone_move_leaves_no_entry(client):
+def test_an_undone_move_leaves_no_entry(client: TestClient) -> None:
     deal = make_deal(client, make_org(client)["id"])
     undo = move(client, deal["id"], "Won")["undo"]
     assert len(get_deal(client, deal["id"])["timeline"]) == 1
@@ -123,7 +137,7 @@ def test_an_undone_move_leaves_no_entry(client):
     assert get_deal(client, deal["id"])["timeline"] == []
 
 
-def test_editing_and_deleting_an_activity_shows_in_the_timeline(client):
+def test_editing_and_deleting_an_activity_shows_in_the_timeline(client: TestClient) -> None:
     deal = make_deal(client, make_org(client)["id"])
     activity = make_activity(client, deal_id=deal["id"], description="Before")
     client.patch(f"/api/activities/{activity['id']}", json={"description": "After", "type": "Call"})

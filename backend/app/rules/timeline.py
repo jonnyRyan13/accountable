@@ -32,15 +32,17 @@ def _timeline(conn: Connection, contact_id: int | None, deal_names: dict[int, st
             entries.append(entry)
     if deal_ids:
         for row in conn.execute(select(stage_changes).where(stage_changes.c.deal_id.in_(deal_ids))):
-            entries.append({
-                "kind": "stage_change",
-                "id": row.id,
-                "deal_id": row.deal_id,
-                "deal_name": deal_names[row.deal_id],
-                "from_stage": row.from_stage,
-                "to_stage": row.to_stage,
-                "when": row.changed_at,
-            })
+            entries.append(
+                {
+                    "kind": "stage_change",
+                    "id": row.id,
+                    "deal_id": row.deal_id,
+                    "deal_name": deal_names[row.deal_id],
+                    "from_stage": row.from_stage,
+                    "to_stage": row.to_stage,
+                    "when": row.changed_at,
+                }
+            )
     # Newest first; of two at the same moment, the one entered later.
     entries.sort(key=lambda entry: (entry["when"], entry["id"]), reverse=True)
     return entries

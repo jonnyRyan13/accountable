@@ -8,11 +8,16 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/changes/<branch name>/`: one folder per change, named for its branch, with that change's `intent.md` (what it is for) and `plan.md` (how to build it). Read only the folder for the branch you are on. The other folders are history and may disagree with the spec.
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
+- `docs/STANDARDS.md`: the coding standards. Read it before writing code, then the file in `docs/standards/` for the part of the stack you are changing.
 
 A change that alters what the product does updates `docs/spec.md` in the same change.
 
-## Tests
+## Checks
 
-`npm test`, from the repo root, runs every test: the backend's unit tests (pytest), the frontend's unit tests (Vitest) and the end-to-end tests (Playwright, in Chrome). It stops at the first suite with a failing test and exits with an error, so a clean exit means everything passed. Run it before you call a piece of work finished.
+`npm run check`, from the repo root, runs every check: the format check (Ruff, Prettier), the linters (Ruff, oxlint), the type checkers (mypy, `tsc`), the backend's unit tests (pytest), the frontend's unit tests (Vitest) and the end-to-end tests (Playwright, in Chrome). It stops at the first step that fails and exits with an error, so a clean exit means everything passed. Run it before you call a piece of work finished.
+
+`npm run check:quick` is the same without the end-to-end tests, for a fast answer while you work. `npm run format` fixes the formatting. `npm test` runs only the three test suites.
+
+If a check fails, fix the code. `docs/standards/tooling.md` has the rules for the tools.
 
 Update `docs/STATUS.md` when you finish a piece of work

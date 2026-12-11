@@ -1,8 +1,21 @@
 import { expect, test } from 'vitest'
-import { axisMoney, axisTicks, countChange, funnelBands, funnelSentence, moneyChange, monthRange, revenueSentence } from './dashboard'
+import {
+  axisMoney,
+  axisTicks,
+  countChange,
+  funnelBands,
+  funnelSentence,
+  moneyChange,
+  monthRange,
+  revenueSentence,
+} from './dashboard'
 
 test('the change in revenue from last month is a percentage', () => {
-  expect(moneyChange(118000, 203500, 'November')).toEqual({ direction: 'down', text: 'Down 42%', rest: 'from November' })
+  expect(moneyChange(118000, 203500, 'November')).toEqual({
+    direction: 'down',
+    text: 'Down 42%',
+    rest: 'from November',
+  })
   expect(moneyChange(150, 100, 'May')).toEqual({ direction: 'up', text: 'Up 50%', rest: 'from May' })
   expect(moneyChange(100, 100, 'May')).toEqual({ direction: 'same', text: 'Same', rest: 'as May' })
   expect(moneyChange(0, 0, 'May').direction).toBe('same')
@@ -48,7 +61,10 @@ test('each band of the funnel is as wide as its value and narrows to the next', 
 })
 
 test('a stage with very little value still shows, and an empty funnel still draws', () => {
-  const thin = funnelBands([{ stage: 'New', value: 1000000 }, { stage: 'Won', value: 1 }])
+  const thin = funnelBands([
+    { stage: 'New', value: 1000000 },
+    { stage: 'Won', value: 1 },
+  ])
   expect(widths(thin[1].points).top).toBe(20)
   const empty = funnelBands(funnel.map((band) => ({ ...band, value: 0 })))
   expect(empty).toHaveLength(5)
@@ -69,10 +85,18 @@ test('the sentences for screen readers say what the charts show', () => {
 })
 
 test('a range of months that crosses a new year names both years', () => {
-  expect(monthRange([{ month: '2026-07', name: 'July' }, { month: '2026-12', name: 'December' }])).toBe('from July to December 2026')
-  expect(monthRange([{ month: '2026-08', name: 'August' }, { month: '2027-01', name: 'January' }])).toBe(
-    'from August 2026 to January 2027',
-  )
+  expect(
+    monthRange([
+      { month: '2026-07', name: 'July' },
+      { month: '2026-12', name: 'December' },
+    ]),
+  ).toBe('from July to December 2026')
+  expect(
+    monthRange([
+      { month: '2026-08', name: 'August' },
+      { month: '2027-01', name: 'January' },
+    ]),
+  ).toBe('from August 2026 to January 2027')
 })
 
 test('the money axis climbs in round steps to just past the largest figure', () => {

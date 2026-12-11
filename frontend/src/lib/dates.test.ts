@@ -1,7 +1,5 @@
 import { expect, test } from 'vitest'
-import {
-  formatDate, formatDateTime, formatDayShort, monthLabel, monthName, nowLocalInput, todayIso,
-} from './dates'
+import { formatDate, formatDateTime, formatDayShort, monthLabel, monthName, nowLocalInput, todayIso } from './dates'
 
 test('a date reads as 7 Dec 2026', () => {
   expect(formatDate('2026-12-07')).toBe('7 Dec 2026')

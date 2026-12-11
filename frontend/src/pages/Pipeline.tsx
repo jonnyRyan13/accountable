@@ -2,12 +2,27 @@
 // Four open columns and a fifth holding the Won and Lost boxes. Dragging is dnd-kit's.
 
 import {
-  closestCorners, DndContext, DragOverlay, KeyboardSensor, PointerSensor, pointerWithin, useDroppable,
-  useSensor, useSensors, type CollisionDetection, type DragEndEvent, type DragOverEvent,
-  type DragStartEvent, type UniqueIdentifier,
+  closestCorners,
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  pointerWithin,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type CollisionDetection,
+  type DragEndEvent,
+  type DragOverEvent,
+  type DragStartEvent,
+  type UniqueIdentifier,
 } from '@dnd-kit/core'
 import {
-  arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy,
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useQueryClient } from '@tanstack/react-query'
@@ -17,10 +32,8 @@ import { moveDeal, undoMove, usePipeline } from '../api/hooks'
 import type { Deal, PipelineData, Undo } from '../api/types'
 import { BigMoney, Money } from '../components/Money'
 import { QueryState } from '../components/States'
-import { useToast } from '../components/Toast'
-import {
-  columnOf, emptyBoard, figures, openFigures, placeCard, settleCard, type Board,
-} from '../lib/board'
+import { useToast } from '../components/useToast'
+import { columnOf, emptyBoard, figures, openFigures, placeCard, settleCard, type Board } from '../lib/board'
 import { formatDate, todayIso } from '../lib/dates'
 import { formatMoney } from '../lib/money'
 import { CLOSED_STAGES, isOpenStage, OPEN_STAGES, STAGE_COLOR, STAGES, type Stage } from '../lib/stages'
@@ -58,6 +71,8 @@ export function Pipeline() {
   const [board, setBoardState] = useState<Board | null>(null)
   const boardRef = useRef<Board | null>(null)
   const [activeId, setActiveId] = useState<number | null>(null)
+  // The board as it was when the card in the air was picked up; null when none is.
+  const [boardAtPickUp, setBoardAtPickUp] = useState<Board | null>(null)
   const [overStage, setOverStage] = useState<Stage | null>(null)
   const [adding, setAdding] = useState<Stage | null>(null)
   /** Where the dragged card started, and the board as it was, to put it back. */
@@ -110,6 +125,7 @@ export function Pipeline() {
     origin.current = { stage, index: current[stage].findIndex((deal) => deal.id === id), snapshot: current }
     justDragged.current = true
     setActiveId(id)
+    setBoardAtPickUp(current)
   }
 
   /** While a card is over another column, it moves there, so the gap shows where it will land. */
@@ -143,6 +159,7 @@ export function Pipeline() {
 
   function endDrag() {
     setActiveId(null)
+    setBoardAtPickUp(null)
     setOverStage(null)
     // The click that ends a mouse drag shouldn't open the deal.
     setTimeout(() => (justDragged.current = false), 0)
@@ -233,24 +250,28 @@ export function Pipeline() {
 
   // What a screen reader hears during a keyboard move, in the deal's and the stage's own names.
   const nameOf = (id: UniqueIdentifier) =>
-    STAGES.flatMap((stage) => boardRef.current?.[stage] ?? []).find((deal) => deal.id === Number(id))?.name ?? 'The deal'
+    STAGES.flatMap((stage) => boardRef.current?.[stage] ?? []).find((deal) => deal.id === Number(id))?.name ??
+    'The deal'
   const placeOf = (id: UniqueIdentifier | undefined) => (id === undefined ? undefined : stageOf(id))
   const accessibility = {
     screenReaderInstructions: {
-      draggable: 'Press Space to pick this deal up. Use the arrow keys to move it, Space to drop it, Escape to put it back. Press Enter to open it.',
+      draggable:
+        'Press Space to pick this deal up. Use the arrow keys to move it, Space to drop it, Escape to put it back. Press Enter to open it.',
     },
     announcements: {
       onDragStart: ({ active }: DragStartEvent) => `Picked up ${nameOf(active.id)}.`,
       onDragOver: ({ active, over }: DragOverEvent) =>
         placeOf(over?.id) ? `${nameOf(active.id)} is over ${placeOf(over?.id)}.` : undefined,
       onDragEnd: ({ active, over }: DragEndEvent) =>
-        placeOf(over?.id) ? `${nameOf(active.id)} was dropped in ${placeOf(over?.id)}.` : `${nameOf(active.id)} was put back.`,
+        placeOf(over?.id)
+          ? `${nameOf(active.id)} was dropped in ${placeOf(over?.id)}.`
+          : `${nameOf(active.id)} was put back.`,
       onDragCancel: ({ active }: { active: { id: UniqueIdentifier } }) => `${nameOf(active.id)} was put back.`,
     },
   }
 
   // While a card is in the air the figures stay as they were: they change when it is dropped.
-  const counted = activeId !== null && origin.current ? origin.current.snapshot : board
+  const counted = boardAtPickUp ?? board
   const open = openFigures(counted)
   const active = activeId === null ? null : STAGES.flatMap((stage) => board[stage]).find((deal) => deal.id === activeId)
   const older = Object.fromEntries(query.data.closed.map((box) => [box.stage, box.older_count]))
@@ -285,7 +306,11 @@ export function Pipeline() {
             </div>
           </div>
         </div>
-        <div className="split" role="img" aria-label={`Open value by stage: ${OPEN_STAGES.map((stage) => `${stage} ${formatMoney(figures(counted[stage]).value)}`).join(', ')}`}>
+        <div
+          className="split"
+          role="img"
+          aria-label={`Open value by stage: ${OPEN_STAGES.map((stage) => `${stage} ${formatMoney(figures(counted[stage]).value)}`).join(', ')}`}
+        >
           {OPEN_STAGES.map((stage) => {
             const value = figures(counted[stage]).value
             return value > 0 ? <span key={stage} style={{ background: STAGE_COLOR[stage], flex: value }} /> : null
@@ -342,7 +367,9 @@ export function Pipeline() {
         </div>
         <DragOverlay dropAnimation={settle}>
           {active ? (
-            <div className="drag-ghost">{active.is_open ? <CardFace deal={active} /> : <ClosedFace deal={active} />}</div>
+            <div className="drag-ghost">
+              {active.is_open ? <CardFace deal={active} /> : <ClosedFace deal={active} />}
+            </div>
           ) : null}
         </DragOverlay>
       </DndContext>
@@ -404,7 +431,13 @@ function ClosedBox({ stage, deals, counted, older, over, justDragged, onAdd }: C
   const { setNodeRef } = useDroppable({ id: columnId(stage) })
   const totals = figures(counted)
   return (
-    <div className={`closed-box${over ? ' over' : ''}`} ref={setNodeRef} role="group" aria-label={stage} data-stage={stage}>
+    <div
+      className={`closed-box${over ? ' over' : ''}`}
+      ref={setNodeRef}
+      role="group"
+      aria-label={stage}
+      data-stage={stage}
+    >
       <div className="col-title">
         <span className="dot" style={{ background: STAGE_COLOR[stage] }} aria-hidden="true" />
         <h2>{stage}</h2>

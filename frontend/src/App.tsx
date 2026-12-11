@@ -19,7 +19,8 @@ function makeQueryClient() {
     defaultOptions: {
       queries: {
         // A missing record or a refused request won't get better by asking again.
-        retry: (failures, error) => failures < 1 && !(error instanceof ApiError && error.status < 500 && error.status > 0),
+        retry: (failures, error) =>
+          failures < 1 && !(error instanceof ApiError && error.status < 500 && error.status > 0),
         refetchOnWindowFocus: false,
       },
     },

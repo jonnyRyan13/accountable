@@ -1,0 +1,11 @@
+# Not this project's code: the course's own folders, and documents written by hand.
+course/
+community_contributions/
+assets/
+docs/
+.claude/
+*.md
+
+# Written by tools.
+package-lock.json
+uv.lock

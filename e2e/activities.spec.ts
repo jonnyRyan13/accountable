@@ -10,7 +10,11 @@ async function setUp(page: Page, tag: string) {
   const org = await createViaApi(page, 'organizations', { name: `${tag} Org` })
   const contact = await createViaApi(page, 'contacts', { name: `${tag} Contact`, organization_id: org.id })
   const deal = await createViaApi(page, 'deals', {
-    name: `${tag} deal`, organization_id: org.id, contact_id: contact.id, value: 5000, expected_close_date: isoDay(30),
+    name: `${tag} deal`,
+    organization_id: org.id,
+    contact_id: contact.id,
+    value: 5000,
+    expected_close_date: isoDay(30),
   })
   return { org, contact, deal }
 }
@@ -45,7 +49,9 @@ test('logging an activity on a deal puts it at the top of the timeline, and it s
   // One with its own time and a follow-up date.
   await logForm(page).getByLabel('What happened').fill('Sent the first draft')
   await pickType(page, 'Email')
-  await logForm(page).getByLabel('When').fill(`${isoDay(-3)}T09:15`)
+  await logForm(page)
+    .getByLabel('When')
+    .fill(`${isoDay(-3)}T09:15`)
   await logForm(page).getByLabel('Follow up on').fill(isoDay(5))
   await logForm(page).getByRole('button', { name: 'Log activity' }).click()
   await expect(entries(page)).toHaveCount(2)
@@ -63,7 +69,7 @@ test('logging an activity on a deal puts it at the top of the timeline, and it s
   expect(errors).toEqual([])
 })
 
-test('a stage change appears in the deal\'s timeline', async ({ page }) => {
+test("a stage change appears in the deal's timeline", async ({ page }) => {
   const { deal } = await setUp(page, 'Staging')
   await page.goto(`/deals/${deal.id}`)
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
@@ -81,9 +87,16 @@ test('a stage change appears in the deal\'s timeline', async ({ page }) => {
   await expect(entries(page).first()).toContainText('Moved from Proposal to Won')
 })
 
-test('a contact\'s timeline holds their own activities and their deal\'s entries, which link to the deal', async ({ page }) => {
+test("a contact's timeline holds their own activities and their deal's entries, which link to the deal", async ({
+  page,
+}) => {
   const { contact, deal } = await setUp(page, 'Sharing')
-  await createViaApi(page, 'activities', { type: 'Note', description: 'Logged on the deal', deal_id: deal.id, happened_at: `${isoDay(-2)}T10:00` })
+  await createViaApi(page, 'activities', {
+    type: 'Note',
+    description: 'Logged on the deal',
+    deal_id: deal.id,
+    happened_at: `${isoDay(-2)}T10:00`,
+  })
   await page.request.patch(`/api/deals/${deal.id}`, { data: { stage: 'Qualified' } })
 
   await page.goto(`/contacts/${contact.id}`)
@@ -95,8 +108,9 @@ test('a contact\'s timeline holds their own activities and their deal\'s entries
   await expect(entries(page)).toHaveCount(3)
   const own = entries(page).filter({ hasText: 'Met at the conference' })
   await expect(own.getByRole('link')).toHaveCount(0)
-  const saved = (await page.request.get(`/api/contacts/${contact.id}`).then((r) => r.json())).timeline
-    .find((entry: any) => entry.description === 'Met at the conference')
+  const saved = (await page.request.get(`/api/contacts/${contact.id}`).then((r) => r.json())).timeline.find(
+    (entry: any) => entry.description === 'Met at the conference',
+  )
   expect(saved).toMatchObject({ contact_id: contact.id, deal_id: null })
 
   const fromDeal = entries(page).filter({ hasText: 'Logged on the deal' })
@@ -115,7 +129,12 @@ test('an activity can be edited and deleted from its entry', async ({ page }) =>
   const errors = watchConsole(page)
   const { deal } = await setUp(page, 'Editing')
   await createViaApi(page, 'activities', { type: 'Note', description: 'First wording', deal_id: deal.id })
-  await createViaApi(page, 'activities', { type: 'Call', description: 'Keep this one', deal_id: deal.id, happened_at: `${isoDay(-1)}T08:00` })
+  await createViaApi(page, 'activities', {
+    type: 'Call',
+    description: 'Keep this one',
+    deal_id: deal.id,
+    happened_at: `${isoDay(-1)}T08:00`,
+  })
   await page.goto(`/deals/${deal.id}`)
   await expect(entries(page)).toHaveCount(2)
 
@@ -156,7 +175,10 @@ test('an activity can be edited and deleted from its entry', async ({ page }) =>
 test('a follow-up can be marked done, and undone', async ({ page }) => {
   const { deal } = await setUp(page, 'Following')
   const activity = await createViaApi(page, 'activities', {
-    type: 'Call', description: 'Chase the signature', deal_id: deal.id, follow_up_date: isoDay(-1),
+    type: 'Call',
+    description: 'Chase the signature',
+    deal_id: deal.id,
+    follow_up_date: isoDay(-1),
   })
   await page.goto(`/deals/${deal.id}`)
   const entry = entries(page).filter({ hasText: 'Chase the signature' })
@@ -168,7 +190,9 @@ test('a follow-up can be marked done, and undone', async ({ page }) => {
   await expect(box).toBeChecked()
   // Done is no longer overdue.
   await expect(entry.locator('.tag.overdue')).toHaveCount(0)
-  await expect.poll(async () => (await fetchTimeline(page, deal.id)).find((e: any) => e.id === activity.id).done).toBe(true)
+  await expect
+    .poll(async () => (await fetchTimeline(page, deal.id)).find((e: any) => e.id === activity.id).done)
+    .toBe(true)
   await page.reload()
   await expect(entries(page).getByRole('checkbox')).toBeChecked()
 

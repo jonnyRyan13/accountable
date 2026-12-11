@@ -1,9 +1,10 @@
 """Errors the API answers with: a 422 with a message per field, and a 404 for a missing record."""
 
+from typing import Any
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-
 
 SERVER_ERROR = "Something went wrong in Accountable. Try again."
 
@@ -20,7 +21,7 @@ class NotFound(Exception):
     """The record isn't there."""
 
 
-def _message(error: dict) -> str:
+def _message(error: dict[str, Any]) -> str:  # one of pydantic's error details: any shape
     kind = error["type"]
     if kind == "missing":
         return "This is required."

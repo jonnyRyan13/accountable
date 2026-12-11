@@ -51,7 +51,9 @@ def log_activity(body: ActivityFields) -> dict[str, Any]:
                 done=bool(data.get("done")) and data.get("follow_up_date") is not None,
             )
         )
-        return _get(conn, result.inserted_primary_key[0])
+        key = result.inserted_primary_key
+        assert key is not None  # an insert of one row always gives its key
+        return _get(conn, key[0])
 
 
 @router.patch("/{activity_id}")
@@ -59,11 +61,7 @@ def edit_activity(activity_id: int, body: ActivityFields) -> dict[str, Any]:
     """Edit an activity, or tick its follow-up done. What it relates to can't be changed."""
     data = body.given()
     refuse_emptied(data, {**NEEDED, "happened_at": "Enter when it happened."})
-    values = {
-        key: data[key]
-        for key in ("type", "description", "happened_at", "follow_up_date", "done")
-        if key in data
-    }
+    values = {key: data[key] for key in ("type", "description", "happened_at", "follow_up_date", "done") if key in data}
     with db.begin() as conn:
         current = _get(conn, activity_id)
         follow_up = values.get("follow_up_date", current["follow_up_date"])

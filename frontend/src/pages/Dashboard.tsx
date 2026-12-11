@@ -4,7 +4,16 @@
 
 import { Link } from 'react-router-dom'
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
 } from 'recharts'
 import { useDashboard } from '../api/hooks'
 import type { DashboardData, FollowUp, RecentEntry } from '../api/types'
@@ -12,7 +21,15 @@ import { DoneCheckbox } from '../components/DoneCheckbox'
 import { BigMoney } from '../components/Money'
 import { QueryState } from '../components/States'
 import {
-  axisMoney, axisTicks, countChange, funnelBands, funnelSentence, moneyChange, monthRange, revenueSentence, type Change,
+  axisMoney,
+  axisTicks,
+  countChange,
+  funnelBands,
+  funnelSentence,
+  moneyChange,
+  monthRange,
+  revenueSentence,
+  type Change,
 } from '../lib/dashboard'
 import { formatDate, formatDayShort, monthLabel, monthName } from '../lib/dates'
 import { formatMoney, formatMoneyShort } from '../lib/money'
@@ -104,14 +121,29 @@ function Figures({ data }: { data: DashboardData }) {
 
 // ---- Charts (DASH-2, DASH-3, DASH-8) --------------------------------------------------------
 
-type MonthRow = { month: string; label: string; name: string; revenue_won: number; deals_won: number; deals_lost: number }
+type MonthRow = {
+  month: string
+  label: string
+  name: string
+  revenue_won: number
+  deals_won: number
+  deals_lost: number
+}
 
 function monthRows(data: DashboardData): MonthRow[] {
   return data.months.map((month) => ({ ...month, label: monthLabel(month.month), name: monthName(month.month) }))
 }
 
 /** The tooltip both charts share: the month, then each figure in full. */
-function ChartTip({ active, payload, lines }: { active?: boolean; payload?: { payload: MonthRow }[]; lines: (row: MonthRow) => string[] }) {
+function ChartTip({
+  active,
+  payload,
+  lines,
+}: {
+  active?: boolean
+  payload?: { payload: MonthRow }[]
+  lines: (row: MonthRow) => string[]
+}) {
   const row = payload?.[0]?.payload
   if (!active || !row) return null
   return (
@@ -148,7 +180,14 @@ function RevenueChart({ data }: { data: DashboardData }) {
               </linearGradient>
             </defs>
             <CartesianGrid stroke={GRID} vertical={false} />
-            <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} tickMargin={10} padding={{ left: 24, right: 24 }} />
+            <XAxis
+              dataKey="label"
+              tick={AXIS}
+              tickLine={false}
+              axisLine={false}
+              tickMargin={10}
+              padding={{ left: 24, right: 24 }}
+            />
             <YAxis
               tick={AXIS}
               tickLine={false}
@@ -281,9 +320,14 @@ function Funnel({ data }: { data: DashboardData }) {
 // ---- Follow-ups (DASH-6) and recent activity (DASH-5) ---------------------------------------
 
 /** The contact or deal an entry belongs to, as a link. */
-function BelongsTo({ entry }: { entry: { contact_id: number | null; contact_name: string | null; deal_id: number | null; deal_name: string | null } }) {
+function BelongsTo({
+  entry,
+}: {
+  entry: { contact_id: number | null; contact_name: string | null; deal_id: number | null; deal_name: string | null }
+}) {
   if (entry.deal_id !== null && entry.deal_name) return <Link to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link>
-  if (entry.contact_id !== null && entry.contact_name) return <Link to={`/contacts/${entry.contact_id}`}>{entry.contact_name}</Link>
+  if (entry.contact_id !== null && entry.contact_name)
+    return <Link to={`/contacts/${entry.contact_id}`}>{entry.contact_name}</Link>
   return null
 }
 
@@ -340,7 +384,9 @@ function Recent({ entries, today }: { entries: RecentEntry[]; today: string }) {
               )}
               <div>
                 <div className="item-title">
-                  {entry.kind === 'activity' ? entry.description : `Moved from ${entry.from_stage} to ${entry.to_stage}`}
+                  {entry.kind === 'activity'
+                    ? entry.description
+                    : `Moved from ${entry.from_stage} to ${entry.to_stage}`}
                 </div>
                 <div className="item-meta">
                   <BelongsTo entry={entry} />

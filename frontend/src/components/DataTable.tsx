@@ -2,8 +2,15 @@
 // Its search, sort and page are held by the caller, who keeps them in the address.
 
 import {
-  columnFilteringFeature, createFilteredRowModel, createPaginatedRowModel, createSortedRowModel,
-  globalFilteringFeature, rowPaginationFeature, rowSortingFeature, tableFeatures, useTable,
+  columnFilteringFeature,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  globalFilteringFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  tableFeatures,
+  useTable,
 } from '@tanstack/react-table'
 import { useMemo, type ReactNode } from 'react'
 import { PAGE_SIZE, toggleSort, type TableState } from '../lib/tableState'
@@ -57,7 +64,16 @@ function compare(a: unknown, b: unknown): number {
 }
 
 export function DataTable<T>({
-  rows, total, columns, state, onStateChange, noun, rowKey, actions, toolbar, empty,
+  rows,
+  total,
+  columns,
+  state,
+  onStateChange,
+  noun,
+  rowKey,
+  actions,
+  toolbar,
+  empty,
 }: Props<T>) {
   const columnDefs = useMemo(
     () =>
@@ -87,7 +103,9 @@ export function DataTable<T>({
     },
     getColumnCanGlobalFilter: (column: any) => column.columnDef.enableGlobalFilter !== false,
     globalFilterFn: ((row: any, columnId: string, search: string) =>
-      String(row.getValue(columnId) ?? '').toLowerCase().includes(String(search).trim().toLowerCase())) as any,
+      String(row.getValue(columnId) ?? '')
+        .toLowerCase()
+        .includes(String(search).trim().toLowerCase())) as any,
     autoResetPageIndex: false,
     enableSortingRemoval: false,
   } as any)
@@ -124,9 +142,7 @@ export function DataTable<T>({
 
       {matching === 0 ? (
         <div className="state">
-          <p className="state-line">
-            {state.q ? `No ${noun} match "${state.q}".` : `No ${noun} match this filter.`}
-          </p>
+          <p className="state-line">{state.q ? `No ${noun} match "${state.q}".` : `No ${noun} match this filter.`}</p>
           <button
             type="button"
             className="btn"

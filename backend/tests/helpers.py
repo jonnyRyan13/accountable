@@ -1,30 +1,36 @@
 """Short ways to make records through the API, and to look into the database."""
 
 from datetime import timedelta
+from typing import Any
 
+from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 from backend.app import db, tables
 from backend.tests.conftest import TODAY
+
+Json = dict[str, Any]  # JSON from the API: any shape
 
 
 def days(n: int) -> str:
     return (TODAY + timedelta(days=n)).isoformat()
 
 
-def make_org(client, name="Northwind Traders", **fields) -> dict:
+def make_org(client: TestClient, name: str = "Northwind Traders", **fields: object) -> Json:
     response = client.post("/api/organizations", json={"name": name, **fields})
     assert response.status_code == 201, response.text
-    return response.json()
+    answer: Json = response.json()
+    return answer
 
 
-def make_contact(client, name="Priya Raman", **fields) -> dict:
+def make_contact(client: TestClient, name: str = "Priya Raman", **fields: object) -> Json:
     response = client.post("/api/contacts", json={"name": name, **fields})
     assert response.status_code == 201, response.text
-    return response.json()
+    answer: Json = response.json()
+    return answer
 
 
-def make_deal(client, organization_id, name="Northwind renewal", **fields) -> dict:
+def make_deal(client: TestClient, organization_id: int, name: str = "Northwind renewal", **fields: object) -> Json:
     body = {
         "name": name,
         "organization_id": organization_id,
@@ -34,35 +40,40 @@ def make_deal(client, organization_id, name="Northwind renewal", **fields) -> di
     }
     response = client.post("/api/deals", json=body)
     assert response.status_code == 201, response.text
-    return response.json()
+    answer: Json = response.json()
+    return answer
 
 
-def make_activity(client, **fields) -> dict:
+def make_activity(client: TestClient, **fields: object) -> Json:
     body = {"type": "Note", "description": "Spoke about pricing", **fields}
     response = client.post("/api/activities", json=body)
     assert response.status_code == 201, response.text
-    return response.json()
+    answer: Json = response.json()
+    return answer
 
 
-def patch_deal(client, deal_id, **fields) -> dict:
+def patch_deal(client: TestClient, deal_id: int, **fields: object) -> Json:
     response = client.patch(f"/api/deals/{deal_id}", json=fields)
     assert response.status_code == 200, response.text
-    return response.json()
+    answer: Json = response.json()
+    return answer
 
 
-def get_deal(client, deal_id) -> dict:
+def get_deal(client: TestClient, deal_id: int) -> Json:
     response = client.get(f"/api/deals/{deal_id}")
     assert response.status_code == 200, response.text
-    return response.json()
+    answer: Json = response.json()
+    return answer
 
 
-def move(client, deal_id, stage, index=0) -> dict:
+def move(client: TestClient, deal_id: int, stage: str, index: int = 0) -> Json:
     response = client.post(f"/api/deals/{deal_id}/move", json={"stage": stage, "index": index})
     assert response.status_code == 200, response.text
-    return response.json()
+    answer: Json = response.json()
+    return answer
 
 
-def column(client, stage) -> list[str]:
+def column(client: TestClient, stage: str) -> list[str]:
     """The names of the deals at a stage, in position order."""
     deals = [d for d in client.get("/api/deals").json() if d["stage"] == stage]
     return [d["name"] for d in sorted(deals, key=lambda d: d["position"])]
@@ -77,7 +88,7 @@ def table_counts() -> dict[str, int]:
         }
 
 
-def stage_changes_of(deal_id: int) -> list[dict]:
+def stage_changes_of(deal_id: int) -> list[dict[str, Any]]:  # table rows: a value of any column type
     with db.begin() as conn:
         rows = conn.execute(
             select(tables.stage_changes)

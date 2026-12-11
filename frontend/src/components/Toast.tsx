@@ -1,25 +1,10 @@
 // Short messages at the bottom of the screen, on Radix Toast. One may carry an action, such as Undo.
 
 import * as RadixToast from '@radix-ui/react-toast'
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
-
-export type ToastInput = {
-  message: string
-  /** An action button, such as Undo. */
-  actionLabel?: string
-  onAction?: () => void
-  /** How long it stays, in milliseconds. */
-  duration?: number
-  tone?: 'plain' | 'error'
-}
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ToastContext, type ToastInput } from './useToast'
 
 type ToastItem = ToastInput & { id: number; open: boolean }
-
-const ToastContext = createContext<(toast: ToastInput) => void>(() => {})
-
-export function useToast() {
-  return useContext(ToastContext)
-}
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([])

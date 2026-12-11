@@ -1,5 +1,6 @@
 """The Accountable API."""
 
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -9,7 +10,7 @@ from backend.app.routers import activities, contacts, dashboard, deals, organiza
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI):
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     # A new database is created and filled with the sample data.
     if not config.database_path().exists():
         seed.reset()

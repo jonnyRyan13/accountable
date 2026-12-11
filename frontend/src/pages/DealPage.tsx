@@ -7,7 +7,8 @@ import { Money } from '../components/Money'
 import { Details, Section, Trail } from '../components/RecordParts'
 import { StageTag } from '../components/StageTag'
 import { Timeline } from '../components/Timeline'
-import { isGone, QueryState } from '../components/States'
+import { QueryState } from '../components/States'
+import { isGone } from '../lib/isGone'
 import { DealForm } from './DealForm'
 
 /** DEALS-3: a deal's details, links to its organization and main contact, and its timeline. */
@@ -21,8 +22,7 @@ export function DealPage() {
   if (!deal || isGone(query)) return <QueryState query={query} backTo="/deals" backLabel="Deals" />
 
   // A main contact who has since moved to another organization is shown with it, so the mismatch is plain.
-  const contactElsewhere =
-    deal.contact_id !== null && deal.contact_organization_id !== deal.organization_id
+  const contactElsewhere = deal.contact_id !== null && deal.contact_organization_id !== deal.organization_id
 
   return (
     <>
@@ -43,19 +43,21 @@ export function DealPage() {
         <Section title="Details">
           <Details
             items={[
-              ['Stage', <StageTag stage={deal.stage} />],
-              ['Value', <Money value={deal.value} />],
-              ['Probability of close', <span className="num">{deal.probability}%</span>],
-              [deal.is_open ? 'Expected close date' : 'Closed on', <CloseDate deal={deal} />],
-              [
-                'Organization',
-                <Link className="link" to={`/organizations/${deal.organization_id}`}>
-                  {deal.organization_name}
-                </Link>,
-              ],
-              [
-                'Main contact',
-                deal.contact_id && (
+              { label: 'Stage', value: <StageTag stage={deal.stage} /> },
+              { label: 'Value', value: <Money value={deal.value} /> },
+              { label: 'Probability of close', value: <span className="num">{deal.probability}%</span> },
+              { label: deal.is_open ? 'Expected close date' : 'Closed on', value: <CloseDate deal={deal} /> },
+              {
+                label: 'Organization',
+                value: (
+                  <Link className="link" to={`/organizations/${deal.organization_id}`}>
+                    {deal.organization_name}
+                  </Link>
+                ),
+              },
+              {
+                label: 'Main contact',
+                value: deal.contact_id && (
                   <>
                     <Link className="link" to={`/contacts/${deal.contact_id}`}>
                       {deal.contact_name}
@@ -65,7 +67,7 @@ export function DealPage() {
                     )}
                   </>
                 ),
-              ],
+              },
             ]}
           />
         </Section>

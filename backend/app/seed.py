@@ -7,11 +7,14 @@ from clock.today(), so it always looks current. Running this module replaces the
 """
 
 from datetime import date, datetime, time, timedelta
+from typing import Any
 
 from sqlalchemy import insert
 
 from backend.app import clock, config, db, stages
-from backend.app.tables import activities, contacts, deals, organizations, stage_changes
+from backend.app.tables import activities, contacts, deals, metadata, organizations, stage_changes
+
+Row = dict[str, Any]  # a table row: column name to a value of that column's type
 
 # (name, short name used in deal names, industry, website)
 ORGANIZATIONS = [
@@ -49,16 +52,50 @@ ORGANIZATION_NOTES = [
 ]
 
 FIRST_NAMES = [
-    "Priya", "Marcus", "Dana", "Tomas", "Elena", "Jamal", "Sofia", "Henrik",
-    "Aiko", "Mateo", "Nadia", "Owen", "Lucia", "Ravi", "Grace", "Felix",
+    "Priya",
+    "Marcus",
+    "Dana",
+    "Tomas",
+    "Elena",
+    "Jamal",
+    "Sofia",
+    "Henrik",
+    "Aiko",
+    "Mateo",
+    "Nadia",
+    "Owen",
+    "Lucia",
+    "Ravi",
+    "Grace",
+    "Felix",
 ]
 LAST_NAMES = [
-    "Raman", "Oyelaran", "Whitlock", "Keller", "Marchetti", "Okafor", "Lindqvist", "Brandt",
-    "Tanaka", "Alvarez", "Haddad", "Gallagher", "Ferreira", "Menon", "Holloway", "Novak",
+    "Raman",
+    "Oyelaran",
+    "Whitlock",
+    "Keller",
+    "Marchetti",
+    "Okafor",
+    "Lindqvist",
+    "Brandt",
+    "Tanaka",
+    "Alvarez",
+    "Haddad",
+    "Gallagher",
+    "Ferreira",
+    "Menon",
+    "Holloway",
+    "Novak",
 ]
 JOB_TITLES = [
-    "Operations Director", "Head of Procurement", "Finance Manager", "Managing Director",
-    "IT Manager", "Office Manager", "Chief Operating Officer", "Purchasing Lead",
+    "Operations Director",
+    "Head of Procurement",
+    "Finance Manager",
+    "Managing Director",
+    "IT Manager",
+    "Office Manager",
+    "Chief Operating Officer",
+    "Purchasing Lead",
 ]
 # Three people at each of the first 18 organizations, two at each of the last three.
 PEOPLE_PER_ORGANIZATION = [3] * 18 + [2] * 3
@@ -88,12 +125,46 @@ OPEN_DEALS = [
 WON_PER_MONTH = [4, 6, 4, 5, 3, 4]
 LOST_PER_MONTH = [1, 2, 2, 1, 2, 2]
 CLOSED_DEAL_KINDS = [
-    "annual plan", "rollout", "seats", "support plan", "platform", "extension",
-    "training", "migration", "consulting", "add-on seats", "integration", "workshop",
+    "annual plan",
+    "rollout",
+    "seats",
+    "support plan",
+    "platform",
+    "extension",
+    "training",
+    "migration",
+    "consulting",
+    "add-on seats",
+    "integration",
+    "workshop",
 ]
 CLOSED_DEAL_VALUES = [
-    54000, 31000, 21000, 12000, 67000, 38000, 26500, 45000, 18000, 72000, 29000, 33500, 16000,
-    58000, 24000, 41000, 9500, 36000, 49500, 27000, 62000, 14500, 43000, 22000, 35000, 19000,
+    54000,
+    31000,
+    21000,
+    12000,
+    67000,
+    38000,
+    26500,
+    45000,
+    18000,
+    72000,
+    29000,
+    33500,
+    16000,
+    58000,
+    24000,
+    41000,
+    9500,
+    36000,
+    49500,
+    27000,
+    62000,
+    14500,
+    43000,
+    22000,
+    35000,
+    19000,
 ]
 # The open stage each lost deal was in when it was lost, in turn.
 LOST_FROM = ["Proposal", "Qualified", "Negotiation", "New", "Proposal", "Negotiation", "Qualified"]
@@ -182,7 +253,7 @@ def _at(day: date, hour: int, minute: int = 0) -> datetime:
     return min(datetime.combine(day, time(hour, minute)), clock.now())
 
 
-def _build() -> dict[str, list[dict]]:
+def _build() -> dict[str, list[Row]]:
     """Work out every row. Ids are given here so rows can point at each other."""
     today, now = clock.today(), clock.now()
 
@@ -201,11 +272,12 @@ def _build() -> dict[str, list[dict]]:
     # ---- Deals -----------------------------------------------------------------------------
     # Each plan is (name, organization index, final stage, value, probability, expected date,
     # closed_on, stage_before_close, when the last stage change happened).
-    plans = []
+    plans: list[tuple[str, int, str, int, int, date, date | None, str | None, datetime]] = []
+    closed_on: date | None
+    before: str | None
     for index, (name, org, stage, value, due_in, probability) in enumerate(OPEN_DEALS):
         last_change = _at(today - timedelta(days=2 + (index * 3) % 17), 10 + index % 6)
-        plans.append((name, org, stage, value, probability, today + timedelta(days=due_in),
-                      None, None, last_change))
+        plans.append((name, org, stage, value, probability, today + timedelta(days=due_in), None, None, last_change))
 
     closed_count = 0
     for stage, per_month in (("Won", WON_PER_MONTH), ("Lost", LOST_PER_MONTH)):
@@ -219,23 +291,25 @@ def _build() -> dict[str, list[dict]]:
                 if stage == "Lost":
                     before = LOST_FROM[lost_count % len(LOST_FROM)]
                     lost_count += 1
-                plans.append((
-                    f"{ORGANIZATIONS[org][1]} {kind}",
-                    org,
-                    stage,
-                    CLOSED_DEAL_VALUES[closed_count % len(CLOSED_DEAL_VALUES)],
-                    stages.USUAL_PROBABILITY[stage],
-                    closed_on + timedelta(days=(closed_count % 9) - 3),
-                    closed_on,
-                    before,
-                    _at(closed_on, 9 + closed_count % 8, (closed_count * 13) % 60),
-                ))
+                plans.append(
+                    (
+                        f"{ORGANIZATIONS[org][1]} {kind}",
+                        org,
+                        stage,
+                        CLOSED_DEAL_VALUES[closed_count % len(CLOSED_DEAL_VALUES)],
+                        stages.USUAL_PROBABILITY[stage],
+                        closed_on + timedelta(days=(closed_count % 9) - 3),
+                        closed_on,
+                        before,
+                        _at(closed_on, 9 + closed_count % 8, (closed_count * 13) % 60),
+                    )
+                )
                 closed_count += 1
 
     # ---- Contacts --------------------------------------------------------------------------
     won_organizations = {plan[1] for plan in plans if plan[2] == "Won"}
     open_organizations = {plan[1] for plan in plans if plan[6] is None}
-    contact_rows: list[dict] = []
+    contact_rows: list[Row] = []
     people_at: dict[int, list[int]] = {}
 
     def add_contact(org: int | None, slot: int) -> None:
@@ -255,16 +329,18 @@ def _build() -> dict[str, list[dict]]:
             else:
                 status = "Lead"
             people_at.setdefault(org, []).append(number + 1)
-        contact_rows.append({
-            "id": number + 1,
-            "name": f"{first} {last}",
-            "email": f"{first}.{last}@{domain}".lower(),
-            "phone": f"+1 202 555 01{number:02d}",
-            "job_title": JOB_TITLES[(number * 3) % len(JOB_TITLES)],
-            "organization_id": None if org is None else org + 1,
-            "status": status,
-            "created_at": _at(today - timedelta(days=380 - number * 5), 11),
-        })
+        contact_rows.append(
+            {
+                "id": number + 1,
+                "name": f"{first} {last}",
+                "email": f"{first}.{last}@{domain}".lower(),
+                "phone": f"+1 202 555 01{number:02d}",
+                "job_title": JOB_TITLES[(number * 3) % len(JOB_TITLES)],
+                "organization_id": None if org is None else org + 1,
+                "status": status,
+                "created_at": _at(today - timedelta(days=380 - number * 5), 11),
+            }
+        )
 
     for slot in range(3):
         for org, people in enumerate(PEOPLE_PER_ORGANIZATION):
@@ -274,12 +350,12 @@ def _build() -> dict[str, list[dict]]:
         add_contact(None, 0)
 
     # ---- Deal rows, with the stage changes that explain each one's stage --------------------
-    deal_rows: list[dict] = []
-    change_rows: list[dict] = []
+    deal_rows: list[Row] = []
+    change_rows: list[Row] = []
     for index, plan in enumerate(plans):
         name, org, stage, value, probability, expected, closed_on, before, last_change = plan
         deal_id = index + 1
-        reached = before if closed_on else stage
+        reached = before if closed_on and before else stage
         path = stages.OPEN_STAGES[: stages.OPEN_STAGES.index(reached) + 1]
         if closed_on:
             path = path + [stage]
@@ -290,29 +366,33 @@ def _build() -> dict[str, list[dict]]:
             steps.append((path[step - 1], path[step], when))
             when = when - timedelta(days=6 + (index + step) % 7, hours=(index + step) % 5)
         for from_stage, to_stage, changed_at in reversed(steps):
-            change_rows.append({
-                "id": len(change_rows) + 1,
-                "deal_id": deal_id,
-                "from_stage": from_stage,
-                "to_stage": to_stage,
-                "changed_at": changed_at,
-            })
-        people = people_at.get(org, [])
-        contact_id = None if index % 7 == 6 or not people else people[index % 2 % len(people)]
-        deal_rows.append({
-            "id": deal_id,
-            "name": name,
-            "organization_id": org + 1,
-            "contact_id": contact_id,
-            "stage": stage,
-            "value": value,
-            "probability": probability,
-            "expected_close_date": expected,
-            "closed_on": closed_on,
-            "stage_before_close": before,
-            "position": 0,
-            "created_at": when - timedelta(days=5 + index % 6),
-        })
+            change_rows.append(
+                {
+                    "id": len(change_rows) + 1,
+                    "deal_id": deal_id,
+                    "from_stage": from_stage,
+                    "to_stage": to_stage,
+                    "changed_at": changed_at,
+                }
+            )
+        people_here = people_at.get(org, [])
+        contact_id = None if index % 7 == 6 or not people_here else people_here[index % 2 % len(people_here)]
+        deal_rows.append(
+            {
+                "id": deal_id,
+                "name": name,
+                "organization_id": org + 1,
+                "contact_id": contact_id,
+                "stage": stage,
+                "value": value,
+                "probability": probability,
+                "expected_close_date": expected,
+                "closed_on": closed_on,
+                "stage_before_close": before,
+                "position": 0,
+                "created_at": when - timedelta(days=5 + index % 6),
+            }
+        )
 
     # Places in each column: open deals in the order above, closed deals newest first.
     for stage in stages.STAGES:
@@ -323,21 +403,30 @@ def _build() -> dict[str, list[dict]]:
             row["position"] = position
 
     # ---- Activities ------------------------------------------------------------------------
-    activity_rows: list[dict] = []
+    activity_rows: list[Row] = []
 
-    def add_activity(kind: str, description: str, happened_at: datetime, *, deal: int | None = None,
-                     contact: int | None = None, follow_up: date | None = None,
-                     done: bool = False) -> None:
-        activity_rows.append({
-            "id": len(activity_rows) + 1,
-            "type": kind,
-            "contact_id": contact,
-            "deal_id": deal,
-            "description": description,
-            "happened_at": happened_at,
-            "follow_up_date": follow_up,
-            "done": done,
-        })
+    def add_activity(
+        kind: str,
+        description: str,
+        happened_at: datetime,
+        *,
+        deal: int | None = None,
+        contact: int | None = None,
+        follow_up: date | None = None,
+        done: bool = False,
+    ) -> None:
+        activity_rows.append(
+            {
+                "id": len(activity_rows) + 1,
+                "type": kind,
+                "contact_id": contact,
+                "deal_id": deal,
+                "description": description,
+                "happened_at": happened_at,
+                "follow_up_date": follow_up,
+                "done": done,
+            }
+        )
 
     # Two on every deal, before its last stage change for closed deals, in the last weeks for open ones.
     for index, row in enumerate(deal_rows):
@@ -352,19 +441,19 @@ def _build() -> dict[str, list[dict]]:
         kind = TYPES[index % 3]
         texts = DESCRIPTIONS[kind]
         happened = _at(today - timedelta(days=(index * 5) % 120), 9 + index % 8, (index * 7) % 60)
-        add_activity(kind, texts[(index * 5 + 1) % len(texts)], happened,
-                     contact=contact_rows[(index * 2 + 3) % len(contact_rows)]["id"])
+        add_activity(
+            kind,
+            texts[(index * 5 + 1) % len(texts)],
+            happened,
+            contact=contact_rows[(index * 2 + 3) % len(contact_rows)]["id"],
+        )
 
     open_deal_ids = [row["id"] for row in deal_rows if row["closed_on"] is None]
     for index, (kind, description, on, which, due_in, done) in enumerate(FOLLOW_UPS):
         # Logged a few days before it is due, and never in the future.
         logged = _at(today + timedelta(days=min(due_in, 0) - 2 - index % 4), 10 + index % 7, 15)
-        target = (
-            {"deal": open_deal_ids[which]} if on == "deal"
-            else {"contact": contact_rows[which]["id"]}
-        )
-        add_activity(kind, description, logged, follow_up=today + timedelta(days=due_in),
-                     done=done, **target)
+        target = {"deal": open_deal_ids[which]} if on == "deal" else {"contact": contact_rows[which]["id"]}
+        add_activity(kind, description, logged, follow_up=today + timedelta(days=due_in), done=done, **target)
 
     return {
         "organizations": organization_rows,
@@ -380,8 +469,8 @@ def reset() -> dict[str, int]:
     rows = _build()
     engine = db.engine()
     with engine.begin() as conn:
-        db.tables.metadata.drop_all(conn)
-        db.tables.metadata.create_all(conn)
+        metadata.drop_all(conn)
+        metadata.create_all(conn)
         for table in (organizations, contacts, deals, stage_changes, activities):
             conn.execute(insert(table), rows[table.name])
     return {name: len(found) for name, found in rows.items()}

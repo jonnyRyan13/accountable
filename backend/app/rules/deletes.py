@@ -6,7 +6,7 @@ that set and the delete removes that set, so the dialog's counts can't differ fr
 
 from dataclasses import dataclass, field
 
-from sqlalchemy import Connection, Table, delete, or_, select
+from sqlalchemy import ColumnElement, Connection, Table, delete, or_, select
 
 from backend.app.errors import NotFound
 from backend.app.tables import activities, contacts, deals, organizations, stage_changes
@@ -26,7 +26,7 @@ class DeleteSet:
     stage_changes: set[int] = field(default_factory=set)
 
 
-def _ids(conn: Connection, table: Table, condition) -> set[int]:
+def _ids(conn: Connection, table: Table, condition: ColumnElement[bool]) -> set[int]:
     return set(conn.execute(select(table.c.id).where(condition)).scalars())
 
 
@@ -63,7 +63,7 @@ def collect(conn: Connection, kind: str, record_id: int) -> DeleteSet:
     return found
 
 
-def preview(conn: Connection, kind: str, record_id: int) -> dict:
+def preview(conn: Connection, kind: str, record_id: int) -> dict[str, str | int]:
     """The counts for the delete dialog: the linked records that go too, not the record itself."""
     found = collect(conn, kind, record_id)
     own = {"organizations": 0, "contacts": 0, "deals": 0}

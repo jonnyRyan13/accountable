@@ -26,9 +26,9 @@ async function openBoard(page: Page) {
 
 /** The deal ids in a column, top to bottom, as the page shows them. */
 async function shownIds(page: Page, stage: string): Promise<number[]> {
-  const ids = await column(page, stage).locator('[data-deal-id]').evaluateAll((cards) =>
-    cards.map((element) => Number(element.getAttribute('data-deal-id'))),
-  )
+  const ids = await column(page, stage)
+    .locator('[data-deal-id]')
+    .evaluateAll((cards) => cards.map((element) => Number(element.getAttribute('data-deal-id'))))
   return ids
 }
 
@@ -59,7 +59,11 @@ async function key(page: Page, name: string) {
 async function newDeal(page: Page, name: string, more: object = {}) {
   const org = (await fetchList(page, 'organizations'))[0]
   return createViaApi(page, 'deals', {
-    name, organization_id: org.id, value: 10000, expected_close_date: isoDay(30), ...more,
+    name,
+    organization_id: org.id,
+    value: 10000,
+    expected_close_date: isoDay(30),
+    ...more,
   })
 }
 
@@ -127,7 +131,9 @@ test('dragging a card to another column changes every figure at once, then saves
   await expect(column(page, 'Proposal').locator('.col-head')).toContainText(`${proposal.count + 1} deals`)
   await expect(column(page, 'Proposal').locator('.col-value')).toHaveText(usd(proposal.value + 20000))
   // The deal takes Proposal's usual 50%.
-  await expect(column(page, 'Proposal').locator('.col-exp')).toHaveText(`${usd(proposal.expected_revenue + 10000)} expected`)
+  await expect(column(page, 'Proposal').locator('.col-exp')).toHaveText(
+    `${usd(proposal.expected_revenue + 10000)} expected`,
+  )
   await expect(column(page, 'New').locator('.col-value')).toHaveText(usd(fresh.value - 20000))
   await expect(page.getByTestId('open-value')).toHaveText(usd(before.open.value))
   await expect(page.getByTestId('open-expected')).toHaveText(usd(before.open.expected_revenue + 8000))
@@ -154,19 +160,30 @@ test('Undo puts the card, its stage and its probability back, and removes the st
   const second = await newDeal(page, 'Undo neighbour')
   await openBoard(page)
   const before = await fetchBoard(page)
-  expect(stageOf(before, 'New').deals.slice(0, 2).map((d: any) => d.id)).toEqual([second.id, deal.id])
+  expect(
+    stageOf(before, 'New')
+      .deals.slice(0, 2)
+      .map((d: any) => d.id),
+  ).toEqual([second.id, deal.id])
 
   await drag(page, card(page, deal.id), column(page, 'Won'), 0.2)
   await expect(message(page, 'Undo test deal moved to Won')).toBeVisible()
   await expect(column(page, 'Won').locator(`[data-deal-id="${deal.id}"]`)).toContainText('Closed')
   await expect(page.getByTestId('open-count')).toHaveText(String(before.open.count - 1))
-  await expect.poll(async () => (await page.request.get(`/api/deals/${deal.id}`).then((r) => r.json())).stage).toBe('Won')
+  await expect
+    .poll(async () => (await page.request.get(`/api/deals/${deal.id}`).then((r) => r.json())).stage)
+    .toBe('Won')
 
   await undoButton(page).click()
   await expect(column(page, 'New').locator(`[data-deal-id="${deal.id}"]`)).toContainText('35%')
   await expect(page.getByTestId('open-count')).toHaveText(String(before.open.count))
   await expect(page.getByTestId('open-expected')).toHaveText(usd(before.open.expected_revenue))
-  await expect.poll(async () => stageOf(await fetchBoard(page), 'New').deals.slice(0, 2).map((d: any) => d.id))
+  await expect
+    .poll(async () =>
+      stageOf(await fetchBoard(page), 'New')
+        .deals.slice(0, 2)
+        .map((d: any) => d.id),
+    )
     .toEqual([second.id, deal.id])
   const saved = await page.request.get(`/api/deals/${deal.id}`).then((r) => r.json())
   expect(saved).toMatchObject({ stage: 'New', probability: 35, closed_on: null, expected_close_date: isoDay(30) })
@@ -186,7 +203,9 @@ test('a card can be put in a new place in its own column, with no message, and s
   await drag(page, card(page, first.id), card(page, before[2]), 0.8)
   const expected = [before[1], before[2], first.id, ...before.slice(3)]
   await expect.poll(() => shownIds(page, 'Qualified')).toEqual(expected)
-  await expect.poll(async () => stageOf(await fetchBoard(page), 'Qualified').deals.map((d: any) => d.id)).toEqual(expected)
+  await expect
+    .poll(async () => stageOf(await fetchBoard(page), 'Qualified').deals.map((d: any) => d.id))
+    .toEqual(expected)
   await expect(undoButton(page)).toHaveCount(0)
   await page.reload()
   await expect(column(page, 'Qualified')).toBeVisible()
@@ -203,7 +222,9 @@ test('a card dropped between two cards of another column lands there', async ({ 
   await drag(page, card(page, deal.id), card(page, target[1]), 0.2)
   const expected = [target[0], deal.id, ...target.slice(1)]
   await expect.poll(() => shownIds(page, 'Negotiation')).toEqual(expected)
-  await expect.poll(async () => stageOf(await fetchBoard(page), 'Negotiation').deals.map((d: any) => d.id)).toEqual(expected)
+  await expect
+    .poll(async () => stageOf(await fetchBoard(page), 'Negotiation').deals.map((d: any) => d.id))
+    .toEqual(expected)
   await expect(card(page, deal.id)).toContainText('75%')
 })
 
@@ -232,17 +253,21 @@ test('Won and Lost are separate places to drop, and each lights up under a card'
   await expect(column(page, 'Won').locator('.col-value')).toHaveText(usd(stageOf(before, 'Won').value + 9000))
   await expect(page.getByTestId('open-count')).toHaveText(String(before.open.count - 2))
 
-  await expect.poll(async () => {
-    const board = await fetchBoard(page)
-    return [stageOf(board, 'Won').deals[0].id, stageOf(board, 'Lost').deals[0].id]
-  }).toEqual([toWin.id, toLose.id])
+  await expect
+    .poll(async () => {
+      const board = await fetchBoard(page)
+      return [stageOf(board, 'Won').deals[0].id, stageOf(board, 'Lost').deals[0].id]
+    })
+    .toEqual([toWin.id, toLose.id])
   const won = await page.request.get(`/api/deals/${toWin.id}`).then((r) => r.json())
   expect(won).toMatchObject({ stage: 'Won', probability: 100, closed_on: isoDay(0), stage_before_close: 'New' })
 
   // A closed row can be dragged back out, which reopens the deal.
   await drag(page, card(page, toWin.id), column(page, 'Qualified').locator('[data-deal-id]').first(), 0.2)
   await expect(message(page, 'Won box deal moved to Qualified')).toBeVisible()
-  await expect.poll(async () => (await page.request.get(`/api/deals/${toWin.id}`).then((r) => r.json())).stage).toBe('Qualified')
+  await expect
+    .poll(async () => (await page.request.get(`/api/deals/${toWin.id}`).then((r) => r.json())).stage)
+    .toBe('Qualified')
   const reopened = await page.request.get(`/api/deals/${toWin.id}`).then((r) => r.json())
   expect(reopened).toMatchObject({ probability: 25, closed_on: null, expected_close_date: isoDay(30) })
 })
@@ -292,7 +317,9 @@ test('cards move with the keyboard: Space, arrows, Space; Escape puts one back',
   await key(page, 'Space')
   await expect(message(page, 'Keyboard test deal moved to Qualified')).toBeVisible()
   await expect(column(page, 'Qualified').locator(`[data-deal-id="${deal.id}"]`)).toBeVisible()
-  await expect.poll(async () => (await page.request.get(`/api/deals/${deal.id}`).then((r) => r.json())).stage).toBe('Qualified')
+  await expect
+    .poll(async () => (await page.request.get(`/api/deals/${deal.id}`).then((r) => r.json())).stage)
+    .toBe('Qualified')
 })
 
 test('clicking a card opens the deal, and so does Enter', async ({ page }) => {
@@ -325,7 +352,9 @@ test('Add deal in a column sets the stage, and the new card goes to the top', as
   await dialog(page).getByLabel('Expected close date').fill(isoDay(15))
   await dialog(page).getByRole('button', { name: 'Add deal' }).click()
   await expect(column(page, 'Negotiation').locator('[data-deal-id]').first()).toContainText('Column add deal')
-  await expect(column(page, 'Negotiation').locator('.col-value')).toHaveText(usd(stageOf(before, 'Negotiation').value + 4000))
+  await expect(column(page, 'Negotiation').locator('.col-value')).toHaveText(
+    usd(stageOf(before, 'Negotiation').value + 4000),
+  )
   await expect(page.getByTestId('open-value')).toHaveText(usd(before.open.value + 4000))
 
   // The Won box's button sets Won; the page button sets New.
@@ -340,7 +369,9 @@ test('the older-deals line opens the Deals table filtered to that stage', async 
   await openBoard(page)
   const deals = await fetchList(page, 'deals')
   const lost = deals.filter((deal) => deal.stage === 'Lost').length
-  await column(page, 'Lost').getByRole('link', { name: /older deals?$/ }).click()
+  await column(page, 'Lost')
+    .getByRole('link', { name: /older deals?$/ })
+    .click()
   await expect(page).toHaveURL(/\/deals\?filter=Lost$/)
   await expect(page.getByRole('status')).toHaveText(`${lost} of ${deals.length} deals`)
 })

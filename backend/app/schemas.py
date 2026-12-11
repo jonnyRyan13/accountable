@@ -6,7 +6,7 @@ which fields an add must have (see `require`).
 
 import re
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Self
 
 from pydantic import BaseModel, field_validator, model_validator
 
@@ -41,7 +41,7 @@ def _text(value: Any) -> Any:
     return value
 
 
-def _one_of(value: Any, choices: list[str], message: str) -> Any:
+def _one_of[T: str | None](value: T, choices: list[str], message: str) -> T:
     if value is not None and value not in choices:
         raise ValueError(message)
     return value
@@ -66,7 +66,7 @@ class OrganizationFields(Fields):
 
     @field_validator("website")
     @classmethod
-    def _website(cls, value):
+    def _website(cls, value: str | None) -> str | None:
         """A web address always starts with http:// or https://, so its link leaves the app."""
         if value is None:
             return value
@@ -82,7 +82,7 @@ class OrganizationFields(Fields):
 
     @field_validator("industry")
     @classmethod
-    def _industry(cls, value):
+    def _industry(cls, value: str | None) -> str | None:
         return _one_of(value, INDUSTRIES, "Choose an industry from the list.")
 
 
@@ -96,14 +96,14 @@ class ContactFields(Fields):
 
     @field_validator("email")
     @classmethod
-    def _email(cls, value):
+    def _email(cls, value: str | None) -> str | None:
         if value is not None and not _EMAIL.match(value):
             raise ValueError("Enter an email address, such as name@company.com.")
         return value
 
     @field_validator("status")
     @classmethod
-    def _status(cls, value):
+    def _status(cls, value: str | None) -> str | None:
         return _one_of(value, STATUSES, "Choose Lead, Qualified or Customer.")
 
 
@@ -118,19 +118,19 @@ class DealFields(Fields):
 
     @field_validator("stage")
     @classmethod
-    def _stage(cls, value):
+    def _stage(cls, value: str | None) -> str | None:
         return _one_of(value, stages.STAGES, "Choose a stage from the list.")
 
     @field_validator("value")
     @classmethod
-    def _value(cls, value):
+    def _value(cls, value: int | None) -> int | None:
         if value is not None and value < 0:
             raise ValueError("Enter zero or more.")
         return value
 
     @field_validator("probability")
     @classmethod
-    def _probability(cls, value):
+    def _probability(cls, value: int | None) -> int | None:
         if value is not None and not 0 <= value <= 100:
             raise ValueError("Enter a number from 0 to 100.")
         return value
@@ -147,7 +147,7 @@ class ActivityFields(Fields):
 
     @field_validator("type")
     @classmethod
-    def _type(cls, value):
+    def _type(cls, value: str | None) -> str | None:
         return _one_of(value, ACTIVITY_TYPES, "Choose Note, Call or Email.")
 
 
@@ -162,7 +162,7 @@ class Move(BaseModel):
 
     @field_validator("stage")
     @classmethod
-    def _stage(cls, value):
+    def _stage(cls, value: str) -> str:
         return _one_of(value, stages.STAGES, "Choose a stage from the list.")
 
 
@@ -179,23 +179,23 @@ class Undo(BaseModel):
 
     @field_validator("stage")
     @classmethod
-    def _stage(cls, value):
+    def _stage(cls, value: str) -> str:
         return _one_of(value, stages.STAGES, "Choose a stage from the list.")
 
     @field_validator("probability")
     @classmethod
-    def _probability(cls, value):
+    def _probability(cls, value: int) -> int:
         if not 0 <= value <= 100:
             raise ValueError("Enter a number from 0 to 100.")
         return value
 
     @field_validator("stage_before_close")
     @classmethod
-    def _stage_before_close(cls, value):
+    def _stage_before_close(cls, value: str | None) -> str | None:
         return _one_of(value, stages.OPEN_STAGES, "Choose an open stage.")
 
     @model_validator(mode="after")
-    def _dates_fit_the_stage(self):
+    def _dates_fit_the_stage(self) -> Self:
         """An open deal has no closed-on date; a Won or Lost one always has."""
         if stages.is_open(self.stage):
             if self.closed_on is not None or self.stage_before_close is not None:
@@ -214,8 +214,6 @@ def require(data: dict[str, Any], fields: dict[str, str]) -> None:
 
 def refuse_emptied(data: dict[str, Any], fields: dict[str, str]) -> None:
     """On an edit, refuse a required field that was sent empty."""
-    emptied = {
-        field: message for field, message in fields.items() if field in data and data[field] is None
-    }
+    emptied = {field: message for field, message in fields.items() if field in data and data[field] is None}
     if emptied:
         raise FieldErrors(emptied)

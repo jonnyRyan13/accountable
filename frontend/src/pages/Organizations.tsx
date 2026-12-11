@@ -88,10 +88,20 @@ export function Organizations() {
           empty={<EmptyState line="No organizations yet." action={add} />}
           actions={(org) => (
             <>
-              <button type="button" className="btn-text" aria-label={`Edit ${org.name}`} onClick={() => setForm({ organization: org })}>
+              <button
+                type="button"
+                className="btn-text"
+                aria-label={`Edit ${org.name}`}
+                onClick={() => setForm({ organization: org })}
+              >
                 Edit
               </button>
-              <button type="button" className="btn-text danger" aria-label={`Delete ${org.name}`} onClick={() => setDeleting(org)}>
+              <button
+                type="button"
+                className="btn-text danger"
+                aria-label={`Delete ${org.name}`}
+                onClick={() => setDeleting(org)}
+              >
                 Delete
               </button>
             </>

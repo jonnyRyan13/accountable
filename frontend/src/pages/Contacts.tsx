@@ -113,10 +113,20 @@ export function Contacts() {
           }
           actions={(contact) => (
             <>
-              <button type="button" className="btn-text" aria-label={`Edit ${contact.name}`} onClick={() => setForm({ contact })}>
+              <button
+                type="button"
+                className="btn-text"
+                aria-label={`Edit ${contact.name}`}
+                onClick={() => setForm({ contact })}
+              >
                 Edit
               </button>
-              <button type="button" className="btn-text danger" aria-label={`Delete ${contact.name}`} onClick={() => setDeleting(contact)}>
+              <button
+                type="button"
+                className="btn-text danger"
+                aria-label={`Delete ${contact.name}`}
+                onClick={() => setDeleting(contact)}
+              >
                 Delete
               </button>
             </>
@@ -126,7 +136,9 @@ export function Contacts() {
         <QueryState query={query} />
       )}
       {form && <ContactForm contact={form.contact} onClose={() => setForm(null)} />}
-      {deleting && <DeleteDialog kind="contacts" id={deleting.id} name={deleting.name} onClose={() => setDeleting(null)} />}
+      {deleting && (
+        <DeleteDialog kind="contacts" id={deleting.id} name={deleting.name} onClose={() => setDeleting(null)} />
+      )}
     </>
   )
 }
