@@ -20,4 +20,8 @@ A change that alters what the product does updates `docs/spec.md` in the same ch
 
 If a check fails, fix the code. `docs/standards/tooling.md` has the rules for the tools.
 
+Three hooks back this up, described in `docs/standards/tooling.md`: a pre-commit hook (format, lint, types, gitleaks), a stop hook that runs `npm run check:quick` when you finish a turn, and a hook that blocks edits to `.env` files.
+Do not edit `.env` or `.env.*` files by any route; the user edits them by hand. `.env.example` is fine.
+Do not bypass the pre-commit hook (`--no-verify`). Fix what it reports.
+
 Update `docs/STATUS.md` when you finish a piece of work

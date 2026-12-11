@@ -2,7 +2,7 @@
 
 This names the tool for each category that [`../STANDARDS.md`](../STANDARDS.md) requires, and says how they are run.
 
-**Status: the formatters, linters, type checkers and tests are set up.** The "In place" column shows what the repo has today. Everything marked "To add" is a proposal, and wiring it up is a separate change.
+**Status: the formatters, linters, type checkers, tests, the secret scanner, the pre-commit hook and the agent hooks are set up.** The "In place" column shows what the repo has today. Everything marked "To add" is a proposal, and wiring it up is a separate change.
 
 ## The tools
 
@@ -13,7 +13,7 @@ This names the tool for each category that [`../STANDARDS.md`](../STANDARDS.md) 
 | Type checker | mypy, strict mode | `tsc`, `strict` on | Yes |
 | Unit tests | pytest | Vitest | Yes |
 | End-to-end tests | Playwright, for the whole app | | Yes |
-| Secret scanner | gitleaks, for the whole repo | | To add |
+| Secret scanner | gitleaks, on the staged changes of every commit | | Yes, in the pre-commit hook |
 | Dependency scanner | pip-audit | `npm audit` | To add |
 | Commit message check | commitlint, for the whole repo | | To add |
 
@@ -23,7 +23,7 @@ Ruff and mypy check `backend/`, and their settings are in `pyproject.toml`. Pret
 
 ## One command
 
-`npm run check` runs every tool marked "Yes" above and fails if any of them fails. The scanners and the commit message check are not in it yet.
+`npm run check` runs the formatters, linters, type checkers and tests above and fails if any of them fails. gitleaks runs in the pre-commit hook only. The dependency scanners and the commit message check are not in place yet.
 
 | Command | Does |
 |---|---|
@@ -33,14 +33,42 @@ Ruff and mypy check `backend/`, and their settings are in `pyproject.toml`. Pret
 
 Each step can also be run alone: `npm run format:check`, `npm run lint`, `npm run typecheck` and `npm test` (the three test suites).
 
-Three callers use the same command, so a change that passes in one place passes in all of them:
+The callers use the same tools, so a change that passes in one place passes in all of them:
 
-| Caller | What it runs | When |
-|---|---|---|
-| The agent, or a person | `npm run check`, all of it | Before calling a piece of work finished |
-| Pre-commit hook | The fast checks: formatter, linter, type checker, secret scanner | On every commit |
-| Commit message hook | commitlint | On every commit |
-| CI | `npm run check`, all of it | On every push and pull request |
+| Caller | What it runs | When | In place |
+|---|---|---|---|
+| The agent, or a person | `npm run check`, all of it | Before calling a piece of work finished | Yes |
+| Pre-commit hook | The fast checks: formatter, linter, type checker, secret scanner | On every commit | Yes |
+| Agent stop hook | `npm run check:quick` | When the agent finishes a turn | Yes |
+| Commit message hook | commitlint | On every commit | To add |
+| CI | `npm run check`, all of it | On every push and pull request | To add |
+
+## The hooks
+
+There are three. One is a git hook, run by [lefthook](https://lefthook.dev). Two are Claude Code hooks, which only run inside that agent.
+
+**The pre-commit hook** is in `lefthook.yml`. It works on the staged files and runs no tests, so a commit takes a few seconds.
+
+1. It formats the staged files with Ruff and Prettier, and stages what the formatter changed. If the formatter fails, nothing else runs.
+2. It then runs these together: `ruff check` and oxlint on the staged files, mypy and `tsc` on the whole project, and gitleaks on the staged changes.
+
+mypy and `tsc` only run when a file they cover is staged. A commit that only deletes files does not start them; `npm run check:quick` still catches that.
+
+**The stop hook** is `.claude/hooks/stop-check.mjs`. When the agent finishes a turn it runs `npm run check:quick`. If that fails, the agent is kept working and is given the failing step and the end of the output. It blocks once a turn: the agent's next stop goes through without the checks being run again, so it can't loop. It runs for the main agent only, not for subagents, and not when a turn is interrupted.
+
+**The `.env` hook** is `.claude/hooks/block-env.mjs`. It refuses any edit by the agent to a file named `.env` or `.env.*`, in any folder. `.env.example` can be edited. The Edit and Write tools are checked exactly. Shell commands are checked as well as they can be: a plain write such as `echo X >> .env` is caught, but a script that opens the file itself is not. A deny rule in `.claude/settings.json` backs the hook up. Reading a `.env` file is not blocked.
+
+Both agent hooks are wired up in `.claude/settings.json`.
+
+### On a new clone
+
+- `npm install` puts the pre-commit hook in place: the root `prepare` script runs `lefthook install`.
+- gitleaks is not an npm package, so install it yourself. On Windows: `winget install Gitleaks.Gitleaks`. On macOS: `brew install gitleaks`. Other systems: see https://github.com/gitleaks/gitleaks. Then open a new terminal. Without gitleaks the hook fails the commit and says so; it never skips the scan.
+- The agent hooks need nothing but Node.js. Claude Code reads them from `.claude/settings.json`.
+
+### When a hook fails
+
+Fix the code and commit again. Do not skip the hook with `git commit --no-verify`.
 
 ## Rules for using the tools
 
@@ -51,10 +79,10 @@ Three callers use the same command, so a change that passes in one place passes 
 
 ## To set this up
 
-Done: Ruff, Prettier, mypy in strict mode, `strict` set in the tsconfig files, and `npm run check`.
+Done: Ruff, Prettier, mypy in strict mode, `strict` set in the tsconfig files, `npm run check`, the pre-commit hook with gitleaks in it, and the two agent hooks.
 
 This is the follow-up work that remains:
 
-1. Add gitleaks, pip-audit and `npm audit` to `npm run check`.
-2. Add the pre-commit and commit message hooks.
+1. Add pip-audit and `npm audit` to `npm run check`.
+2. Add the commit message hook (commitlint).
 3. Add a CI workflow that runs `npm run check`.

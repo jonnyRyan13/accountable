@@ -1,0 +1,63 @@
+# Git hooks, run by lefthook (https://lefthook.dev). `npm install` puts them in place.
+#
+# pre-commit formats the staged files, then runs lint, types and gitleaks.
+# The tests are left to `npm run check:quick`, so that a commit stays quick.
+
+pre-commit:
+  # One step at a time, and stop at the first that fails: nothing is checked until it has been formatted.
+  piped: true
+  jobs:
+    - name: format
+      group:
+        jobs:
+          - name: ruff format
+            glob: 'backend/**/*.py'
+            run: uv run ruff format {staged_files}
+            stage_fixed: true
+
+          # Prettier decides which of the files are its own: it skips the ones it does not know
+          # and the ones in .prettierignore.
+          - name: prettier
+            run: npx prettier --write --ignore-unknown --no-error-on-unmatched-pattern {staged_files}
+            stage_fixed: true
+
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: ruff check
+            glob: 'backend/**/*.py'
+            run: uv run ruff check {staged_files}
+
+          - name: oxlint
+            root: frontend
+            glob: '*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}'
+            run: npx oxlint --deny-warnings {staged_files}
+
+          # Types are checked for the whole project: one file's change can break another file.
+          - name: mypy
+            glob:
+              - 'backend/**/*.py'
+              - 'pyproject.toml'
+              - 'uv.lock'
+            run: uv run mypy
+
+          - name: tsc
+            glob:
+              - 'frontend/**/*.{ts,tsx,mts,cts}'
+              - 'frontend/**/*.json'
+              - 'package-lock.json'
+            run: npm run typecheck -w frontend
+
+          # Looks for secrets in the staged changes only. A missing gitleaks fails the commit.
+          # The second place to look is where winget puts it, for a terminal opened before the install.
+          - name: gitleaks
+            run: |
+              gitleaks=$(command -v gitleaks || ls "$LOCALAPPDATA"/Microsoft/WinGet/Packages/Gitleaks.Gitleaks_*/gitleaks.exe 2>/dev/null | head -n 1)
+              if [ -z "$gitleaks" ]; then
+                echo "gitleaks is not installed, so the staged changes cannot be checked for secrets."
+                echo "Install it (Windows: winget install Gitleaks.Gitleaks), open a new terminal and commit again."
+                exit 1
+              fi
+              "$gitleaks" git --pre-commit --staged --redact --verbose --no-banner
+            fail_text: 'gitleaks is missing or it found a secret in the staged changes.'

@@ -14,11 +14,13 @@
     "lint": "uv run ruff check && npm run lint -w frontend",
     "typecheck": "uv run mypy && npm run typecheck -w frontend",
     "test": "uv run pytest && npm run test -w frontend && playwright test",
-    "seed": "uv run python -m backend.app.seed"
+    "seed": "uv run python -m backend.app.seed",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "concurrently": "^10.1.0",
+    "lefthook": "^2.3.2",
     "prettier": "^3.10.2"
   }
 }
