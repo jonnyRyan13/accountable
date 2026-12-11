@@ -1,6 +1,8 @@
 # Status
 
-The MVP is built: all nine phases of `docs/plan.md` (0 to 8) are done and committed on the `mvp` branch, one commit a phase. Nothing has been pushed.
+The MVP is built: all nine phases of `docs/changes/mvp/plan.md` (0 to 8) are done and committed on the `mvp` branch, one commit a phase. Nothing has been pushed.
+
+The documents are laid out for further changes: `docs/spec.md` describes the whole product as it stands and is the first thing to read, and each change has a folder, `docs/changes/<branch name>/`, with its own `intent.md` and `plan.md`. The MVP's are in `docs/changes/mvp/`.
 
 ## How to run
 
@@ -25,10 +27,10 @@ Then:
 
 Before the build:
 
-- `docs/intent.md`: what the MVP is, with the open behaviours settled.
-- `docs/spec.md`: the requirements and the design. Section 8 lists concerns and recommendations, all accepted for the MVP. The three additions beyond the intent (table pages, the stage filter on Deals, Undo after a pipeline move) are agreed.
+- `docs/changes/mvp/intent.md`: what the MVP is, with the open behaviours settled.
+- `docs/spec.md`: the requirements and the design. Section 8 lists concerns and recommendations, all accepted for the MVP. The three additions to what the intent asked for (table pages, the stage filter on Deals, Undo after a pipeline move) are agreed.
 - `docs/mockups/`: the chosen looks are `final-dashboard.html` (dashboard A, with a vertical funnel) and `final-pipeline.html` (pipeline C, with B's summary panel), linked to each other through the sidebar, each with a screenshot. The other mockups there are the options that weren't chosen.
-- `docs/plan.md`: how to build it, in nine phases (0 to 8), with risks, the tests that prove it, and a table tracing every spec requirement to a phase and a test.
+- `docs/changes/mvp/plan.md`: how to build it, in nine phases (0 to 8), with risks, the tests that prove it, and a table tracing every spec requirement to a phase and a test.
 
 The build:
 
@@ -42,6 +44,7 @@ The build:
 - Phase 7, the dashboard: `GET /api/dashboard` returns every figure; the page shows the four figures, the revenue line chart and the won-and-lost bar chart (Recharts), the hand-drawn funnel, follow-ups with a Done checkbox, and the latest six entries. 120 pytest tests, 61 Vitest tests and 46 Playwright tests.
 - Phase 8, polish and the walk-through: the finish checks and the walk-through below. `npm test` passes: 120 pytest tests, 61 Vitest tests and 46 Playwright tests.
 - After the build, the review: the seven findings below, fixed. `npm test` passes: 137 pytest tests, 64 Vitest tests and 47 Playwright tests.
+- After the review, the documents reorganized (11 December 2026): the MVP's intent and plan moved to `docs/changes/mvp/`, unchanged. `docs/spec.md` rewritten to stand alone: it opens with the problem and the product, no longer defers to an intent, and now states eight behaviours the build and the review added (listed under "Changes made during the build"). Its requirement IDs are unchanged. `AGENTS.md` and `docs/REVIEW.md` updated to match. No code changed, so the tests weren't re-run.
 
 ## The walk-through
 
