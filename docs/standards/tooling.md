@@ -2,7 +2,7 @@
 
 This names the tool for each category that [`../STANDARDS.md`](../STANDARDS.md) requires, and says how they are run.
 
-**Status: the formatters, linters, type checkers, tests, the secret scanner, the pre-commit hook and the agent hooks are set up.** The "In place" column shows what the repo has today. Everything marked "To add" is a proposal, and wiring it up is a separate change.
+**Status: the formatters, linters, type checkers, tests, the secret scanner, the pre-commit hook, the agent hooks and CI are set up.** The "In place" column shows what the repo has today. Everything marked "To add" is a proposal, and wiring it up is a separate change.
 
 ## The tools
 
@@ -41,7 +41,7 @@ The callers use the same tools, so a change that passes in one place passes in a
 | Pre-commit hook | The fast checks: formatter, linter, type checker, secret scanner | On every commit | Yes |
 | Agent stop hook | `npm run check:quick` | When the agent finishes a turn | Yes |
 | Commit message hook | commitlint | On every commit | To add |
-| CI | `npm run check`, all of it | On every push and pull request | To add |
+| CI | gitleaks across the whole history, then `npm run check`, all of it (`.github/workflows/ci.yml`) | On every push to any branch | Yes |
 
 ## The hooks
 
@@ -79,10 +79,9 @@ Fix the code and commit again. Do not skip the hook with `git commit --no-verify
 
 ## To set this up
 
-Done: Ruff, Prettier, mypy in strict mode, `strict` set in the tsconfig files, `npm run check`, the pre-commit hook with gitleaks in it, and the two agent hooks.
+Done: Ruff, Prettier, mypy in strict mode, `strict` set in the tsconfig files, `npm run check`, the pre-commit hook with gitleaks in it, the two agent hooks, and the CI workflow.
 
 This is the follow-up work that remains:
 
 1. Add pip-audit and `npm audit` to `npm run check`.
 2. Add the commit message hook (commitlint).
-3. Add a CI workflow that runs `npm run check`.
