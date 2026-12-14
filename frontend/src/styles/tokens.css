@@ -1,5 +1,9 @@
-/* The brand tokens, from docs/spec.md section 4 and the brand skill. */
+/* The brand tokens, from docs/spec.md section 4 and the brand skill. Every color in the app is
+   named here and nowhere else: light mode first, then the ones dark mode changes. */
 :root {
+  /* The browser's own parts (scrollbars, date pickers) follow the mode too. */
+  color-scheme: light;
+
   --page: #f0f4f5;
   --panel: #ffffff;
   --ink: #073b4c;
@@ -29,6 +33,30 @@
   --raspberry-tint: #fde3ea;
   --slate-tint: #e3eaec;
 
+  /* Surfaces that sit above a panel: dialogs, inputs and secondary buttons. */
+  --raised: #ffffff;
+  /* Backgrounds that stay dark in both modes, and the white text on them. */
+  --sidebar: #073b4c;
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --message: #073b4c;
+  --message-error: #c72c52;
+  --white: #ffffff;
+  /* Text on Sea Green, in both modes. */
+  --midnight: #073b4c;
+
+  --focus: #118ab2;
+  --green-hover: #05c493;
+  --raspberry-hover: #e63862;
+  --row-hover: #f7fafa;
+  --wash: rgba(7, 59, 76, 0.05);
+  --scrim: rgba(7, 59, 76, 0.45);
+  --drop-target: #f4fafc;
+  --chart-dot: #ffffff;
+  /* The outline of the bar a chart tooltip points at. In light mode it is the chart library's own grey. */
+  --chart-cursor-edge: #cccccc;
+  /* Outlines of inputs and secondary buttons, and other fine lines stronger than --line. */
+  --border: #cdd8db;
+
   --sans: 'Instrument Sans', system-ui, sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -37,5 +65,53 @@
   --radius-small: 8px;
   --shadow: 0 1px 2px rgba(7, 59, 76, 0.05), 0 4px 16px rgba(7, 59, 76, 0.04);
   --shadow-raised: 0 4px 12px rgba(7, 59, 76, 0.12), 0 16px 40px rgba(7, 59, 76, 0.16);
+  --shadow-hover: 0 1px 2px rgba(7, 59, 76, 0.08), 0 6px 20px rgba(7, 59, 76, 0.09);
   --move: 150ms;
+}
+
+/* Dark mode (THEME-1 to THEME-4): green surfaces, each step up a lighter green. The mode is set on
+   the root element by the script in index.html and by lib/mode.ts. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --page: #061f17;
+  --panel: #0c2e22;
+  --ink: #cdd8db;
+  --ink-soft: #8fb5a5;
+  --line: #24503f;
+  --slate: #8fb0bc;
+
+  /* Lighter versions for text on dark backgrounds. */
+  --green-text: #06d6a0;
+  --marigold-text: #ffc145;
+  --coral-text: #f78c6b;
+  --cerulean-text: #5cc4e6;
+  --raspberry-text: #ff8fa8;
+  --slate-text: #b4ccd4;
+
+  --green-tint: #0f4534;
+  --marigold-tint: #4a3a10;
+  --coral-tint: #55291c;
+  --cerulean-tint: #0e3f52;
+  --raspberry-tint: #5a1c2c;
+  --slate-tint: #2a4038;
+
+  --raised: #143d2e;
+  --sidebar: #03140e;
+  /* Lighter than --raised, so a button on a message can still be seen. */
+  --message: #1d5441;
+
+  --focus: #5cc4e6;
+  --row-hover: #113528;
+  --wash: rgba(205, 216, 219, 0.06);
+  --scrim: rgba(0, 0, 0, 0.6);
+  --drop-target: #123a44;
+  --chart-dot: #0c2e22;
+  --chart-cursor-edge: #3f7460;
+  --border: #3f7460;
+
+  /* No shadows: a surface stands out by being a lighter green than the one below it. */
+  --shadow: none;
+  --shadow-raised: none;
+  --shadow-hover: none;
 }

@@ -199,11 +199,12 @@ Light mode is the default. Dark mode is green: a dark green page, with the sideb
 | Page | `#F0F4F5` | `#061F17` | Page background |
 | Panel | `#FFFFFF` | `#0C2E22` | Panels and cards |
 | Raised | `#FFFFFF` | `#143D2E` | Dialogs, inputs, secondary buttons |
-| Message | `#073B4C` | `#143D2E` | Messages and chart tooltips, with white text |
+| Message | `#073B4C` | `#1D5441` | Messages and chart tooltips, with white text |
 | Sidebar | `#073B4C` | `#03140E` | Sidebar background |
 | Ink | `#073B4C` | `#CDD8DB` | Text |
 | Ink soft | `#52727D` | `#8FB5A5` | Secondary text, axis labels |
-| Line | `#DDE5E7` | `#24503F` | Row dividers inside a panel, input borders |
+| Line | `#DDE5E7` | `#24503F` | Row dividers inside a panel |
+| Border | `#CDD8DB` | `#3F7460` | Outlines of inputs and secondary buttons |
 | Sea Green | `#06D6A0` | `#06D6A0` | Primary buttons (Midnight text), Won, success |
 | Marigold | `#FFC145` | `#FFC145` | Second series, Qualified |
 | Coral | `#F78C6B` | `#F78C6B` | Third series, Proposal |

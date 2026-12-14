@@ -25,7 +25,7 @@ Use Sea Green, Marigold and Coral when three things sit side by side, such as pi
 ## Surfaces
 
 - **Light mode**: page background `#F0F4F5`, white panels and cards
-- **Dark mode**: page background `#04232E`, black panels and cards
+- **Dark mode**: shades of dark green, each surface lighter than the one below it. Page background `#061F17`, panels and cards `#0C2E22`, dialogs and inputs `#143D2E`, sidebar `#03140E`
 
 Panels are rounded with no outline. Sea Green and Marigold are too bright for small text, so darken them for headings and body copy on light backgrounds and lighten them on dark ones.
 

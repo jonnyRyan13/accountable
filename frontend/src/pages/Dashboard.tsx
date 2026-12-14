@@ -35,10 +35,10 @@ import { formatDate, formatDayShort, monthLabel, monthName } from '../lib/dates'
 import { formatMoney, formatMoneyShort } from '../lib/money'
 import { STAGE_COLOR, type Stage } from '../lib/stages'
 
-const GREEN = '#06D6A0'
-const RASPBERRY = '#EF476F'
-const GRID = '#DDE5E7'
-const AXIS = { fontFamily: 'var(--mono)', fontSize: 11, fill: '#52727D' }
+const GREEN = 'var(--green)'
+const RASPBERRY = 'var(--raspberry)'
+const GRID = 'var(--line)'
+const AXIS = { fontFamily: 'var(--mono)', fontSize: 11, fill: 'var(--ink-soft)' }
 
 export function Dashboard() {
   const query = useDashboard()
@@ -198,7 +198,7 @@ function RevenueChart({ data }: { data: DashboardData }) {
               domain={[0, ticks[ticks.length - 1]]}
             />
             <Tooltip
-              cursor={{ stroke: '#CDD8DB' }}
+              cursor={{ stroke: 'var(--border)' }}
               content={<ChartTip lines={(row) => [`${formatMoney(row.revenue_won)} won`]} />}
             />
             <Area
@@ -208,8 +208,8 @@ function RevenueChart({ data }: { data: DashboardData }) {
               stroke={GREEN}
               strokeWidth={3}
               fill="url(#revenue-fade)"
-              dot={{ r: 4.5, fill: '#fff', stroke: GREEN, strokeWidth: 3 }}
-              activeDot={{ r: 6, fill: '#fff', stroke: GREEN, strokeWidth: 3 }}
+              dot={{ r: 4.5, fill: 'var(--chart-dot)', stroke: GREEN, strokeWidth: 3 }}
+              activeDot={{ r: 6, fill: 'var(--chart-dot)', stroke: GREEN, strokeWidth: 3 }}
               isAnimationActive={false}
             >
               {/* The best month carries its figure, as in the mockup. */}
@@ -258,7 +258,7 @@ function WonLostChart({ data }: { data: DashboardData }) {
             <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} tickMargin={10} />
             <YAxis tick={AXIS} tickLine={false} axisLine={false} allowDecimals={false} width={28} />
             <Tooltip
-              cursor={{ fill: 'rgba(7, 59, 76, 0.05)' }}
+              cursor={{ fill: 'var(--wash)', stroke: 'var(--chart-cursor-edge)' }}
               content={<ChartTip lines={(row) => [`${row.deals_won} won`, `${row.deals_lost} lost`]} />}
             />
             <Bar dataKey="deals_won" name="Won" fill={GREEN} radius={4} barSize={20} isAnimationActive={false} />

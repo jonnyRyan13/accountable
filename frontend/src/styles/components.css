@@ -3,8 +3,8 @@
 /* Inputs: a full thin border, since panels themselves have no outline. */
 .input {
   width: 100%;
-  background: var(--panel);
-  border: 1px solid var(--mist);
+  background: var(--raised);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 9px 12px;
   line-height: 1.4;
@@ -85,7 +85,7 @@ textarea.input {
   transition: background var(--move);
 }
 .table tbody tr:hover {
-  background: #f7fafa;
+  background: var(--row-hover);
 }
 .table .right {
   text-align: right;
@@ -135,7 +135,7 @@ th[aria-sort='descending'] .th-button {
 .link.strong {
   font-weight: 600;
   color: var(--ink);
-  text-decoration-color: var(--mist);
+  text-decoration-color: var(--border);
 }
 .link.strong:hover {
   text-decoration-color: var(--ink);
@@ -200,7 +200,7 @@ th[aria-sort='descending'] .th-button {
 }
 .pill-sep {
   width: 1px;
-  background: var(--mist);
+  background: var(--border);
   margin: 4px 4px;
 }
 
@@ -208,7 +208,7 @@ th[aria-sort='descending'] .th-button {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(7, 59, 76, 0.45);
+  background: var(--scrim);
   z-index: 40;
   animation: fade-in var(--move) ease-out;
 }
@@ -222,7 +222,7 @@ th[aria-sort='descending'] .th-button {
   max-width: calc(100vw - 48px);
   max-height: calc(100vh - 48px);
   overflow-y: auto;
-  background: var(--panel);
+  background: var(--raised);
   border-radius: var(--radius);
   box-shadow: var(--shadow-raised);
   padding: 28px;
@@ -308,7 +308,7 @@ th[aria-sort='descending'] .th-button {
   align-items: center;
   padding: 0 12px;
   background: var(--page);
-  border: 1px solid var(--mist);
+  border: 1px solid var(--border);
   color: var(--ink-soft);
   font-size: 13px;
 }
@@ -350,7 +350,7 @@ th[aria-sort='descending'] .th-button {
 }
 .select-content {
   z-index: 60;
-  background: var(--panel);
+  background: var(--raised);
   border-radius: 10px;
   box-shadow: var(--shadow-raised);
   width: var(--radix-select-trigger-width);
@@ -393,8 +393,8 @@ th[aria-sort='descending'] .th-button {
   display: flex;
   align-items: center;
   gap: 16px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--message);
+  color: var(--white);
   border-radius: 10px;
   padding: 12px 12px 12px 18px;
   box-shadow: var(--shadow-raised);
@@ -402,7 +402,7 @@ th[aria-sort='descending'] .th-button {
   animation: toast-in var(--move) ease-out;
 }
 .toast.error {
-  background: var(--raspberry-text);
+  background: var(--message-error);
 }
 .toast-message {
   flex: 1;
@@ -421,10 +421,10 @@ th[aria-sort='descending'] .th-button {
   border-radius: 6px;
 }
 .toast-close:hover {
-  color: #fff;
+  color: var(--white);
 }
 .toast :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--white);
 }
 @keyframes toast-in {
   from {
@@ -437,7 +437,7 @@ th[aria-sort='descending'] .th-button {
   display: inline-block;
   width: 20px;
   height: 20px;
-  border: 2px solid var(--mist);
+  border: 2px solid var(--border);
   border-top-color: var(--ink-soft);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -594,7 +594,7 @@ th[aria-sort='descending'] .th-button {
   place-items: center;
   border: 1.5px solid var(--ink-soft);
   border-radius: 5px;
-  background: var(--panel);
+  background: var(--raised);
   font-size: 13px;
   font-weight: 700;
   line-height: 1;
@@ -608,5 +608,6 @@ th[aria-sort='descending'] .th-button {
 }
 .checkbox[data-state='checked'] {
   background: var(--green);
+  color: var(--midnight);
   border-color: var(--green);
 }

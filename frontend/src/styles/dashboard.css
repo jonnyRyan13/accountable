@@ -22,9 +22,7 @@ a.panel {
   transition: box-shadow var(--move);
 }
 a.panel:hover {
-  box-shadow:
-    0 1px 2px rgba(7, 59, 76, 0.08),
-    0 6px 20px rgba(7, 59, 76, 0.09);
+  box-shadow: var(--shadow-hover);
 }
 .kpi-link {
   color: var(--cerulean-text);
@@ -66,8 +64,8 @@ a.panel:hover {
   fill: var(--ink);
 }
 .chart-tip {
-  background: var(--ink);
-  color: #fff;
+  background: var(--message);
+  color: var(--white);
   border-radius: var(--radius-small);
   padding: 8px 12px;
   font-size: 13px;
@@ -119,7 +117,7 @@ a.panel:hover {
 }
 .count.overdue {
   background: var(--raspberry);
-  color: #fff;
+  color: var(--white);
   font-size: 14px;
   font-weight: 700;
 }
