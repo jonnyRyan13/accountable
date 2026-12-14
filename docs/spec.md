@@ -198,7 +198,8 @@ Light mode is the default. Dark mode is green: a dark green page, with the sideb
 |---|---|---|---|
 | Page | `#F0F4F5` | `#061F17` | Page background |
 | Panel | `#FFFFFF` | `#0C2E22` | Panels and cards |
-| Raised | `#FFFFFF` | `#143D2E` | Dialogs, inputs, secondary buttons, tooltips |
+| Raised | `#FFFFFF` | `#143D2E` | Dialogs, inputs, secondary buttons |
+| Message | `#073B4C` | `#143D2E` | Messages and chart tooltips, with white text |
 | Sidebar | `#073B4C` | `#03140E` | Sidebar background |
 | Ink | `#073B4C` | `#CDD8DB` | Text |
 | Ink soft | `#52727D` | `#8FB5A5` | Secondary text, axis labels |
