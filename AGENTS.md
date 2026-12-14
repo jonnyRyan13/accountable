@@ -25,3 +25,5 @@ Do not edit `.env` or `.env.*` files by any route; the user edits them by hand. 
 Do not bypass the pre-commit hook (`--no-verify`). Fix what it reports.
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
