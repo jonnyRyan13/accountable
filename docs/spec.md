@@ -4,7 +4,7 @@ This describes the whole of Accountable as it stands today: what it does and how
 
 Requirements have IDs (such as **PIPE-3**) so that plans and tests can point to them. An ID keeps its number for good.
 
-The dashboard and the pipeline follow two chosen mockups, `docs/mockups/final-dashboard.html` and `docs/mockups/final-pipeline.html`, each with a screenshot beside it. They settle the layout; the requirements below settle the behaviour. The other files in `docs/mockups/` are options that weren't chosen.
+The dashboard and the pipeline follow two chosen mockups, `docs/mockups/final-dashboard.html` and `docs/mockups/final-pipeline.html`, each with a screenshot beside it. They settle the layout; the requirements below settle the behaviour. The mockups show light mode only. The other files in `docs/mockups/` are options that weren't chosen.
 
 ## The problem and the product
 
@@ -27,11 +27,11 @@ These hold for every change:
 ## 1. Rules that apply everywhere
 
 - **GEN-1** One user, no sign-in. The app opens on the Dashboard.
-- **GEN-2** Every change is saved to the database as it is made. It is there after a refresh and after a restart.
+- **GEN-2** Every change is saved to the database as it is made. It is there after a refresh and after a restart. The one thing kept elsewhere is the choice of light or dark mode, which stays in the browser (THEME-2).
 - **GEN-3** The app needs no internet connection. Fonts and every other asset are served from the app itself.
 - **GEN-4** Money is whole US dollars, shown as `USD 48,000`. Where space is tight (chart axes, pipeline cards) it is shortened to `USD 48K` or `USD 1.2M`, with the full figure on hover.
 - **GEN-5** Dates are shown as `7 Dec 2026`. "Today" is the date on the user's computer.
-- **GEN-6** Light mode only, designed for a window 1280 px wide or more. Below that the page scrolls sideways; nothing overlaps or is cut off. The page's minimum width is 1264 px, so a 1280 px window with a scrollbar doesn't scroll sideways.
+- **GEN-6** A light mode and a dark mode (THEME-1 to THEME-4), both designed for a window 1280 px wide or more. Below that the page scrolls sideways; nothing overlaps or is cut off. The page's minimum width is 1264 px, so a 1280 px window with a scrollbar doesn't scroll sideways.
 - **GEN-7** Every screen has a loading state, an empty state with a way to add the first record, and a plain message when something fails: "Accountable can't reach its backend. Check that it is still running, then try again." when the backend isn't answering, and "Something went wrong in Accountable. Try again." when the backend fails. Opening a record that no longer exists shows "This record was deleted" with a link back to its table.
 - **GEN-8** A form says what is wrong next to the field, in words, when it is saved with a mistake. Nothing is saved until the form is valid.
 
@@ -105,9 +105,16 @@ These hold for every change:
 
 ### Shell
 
-- **NAV-1** A sidebar on the left holds the Accountable name and five links: Dashboard, Organizations, Contacts, Deals, Pipeline. The current section is marked.
+- **NAV-1** A sidebar on the left holds the Accountable name, five links (Dashboard, Organizations, Contacts, Deals, Pipeline) and, at its foot, the switch between light and dark mode (THEME-1). The current section is marked.
 - **NAV-2** Every screen has its own address, so refresh, back and forward work, and a record's page can be bookmarked: `/`, `/organizations`, `/organizations/12`, `/contacts`, `/contacts/7`, `/deals`, `/deals/31`, `/pipeline`.
 - **NAV-3** Record pages show where they are, such as "Deals / Northwind renewal", with the first part a link back to the table.
+
+### Light and dark mode
+
+- **THEME-1** A button at the foot of the sidebar, so on every screen, switches between light and dark mode. It reads "Dark mode" in light mode and "Light mode" in dark mode. The whole app changes at once, without a reload, and nothing else on the screen changes: the address, any open form and any search stay as they were. The button works with the keyboard like any other.
+- **THEME-2** The app opens in light mode the first time. After that it opens in the mode last chosen, after a refresh and after a restart, and it is in that mode from the first thing it shows, without showing the other mode first. The choice is kept in the browser's local storage, not in the database: `npm run seed` doesn't reset it, and another browser starts in light mode. The app doesn't follow the computer's own light or dark setting.
+- **THEME-3** Everything follows the mode: every screen, the sidebar, tables, forms, dialogs, messages, tags, a card while it is dragged, and the charts with their axes, legends and tooltips.
+- **THEME-4** In dark mode, text is at least 4.5:1 against its background. Bold text at 14 px or more may be 3:1.
 
 ### Tables (Organizations, Contacts, Deals)
 
@@ -185,20 +192,34 @@ The fonts are installed as npm packages and served by the app (GEN-3), not loade
 
 ### Color
 
-| Token | Value | Use |
-|---|---|---|
-| Page | `#F0F4F5` | Page background |
-| Panel | `#FFFFFF` | Panels, cards, dialogs |
-| Ink | `#073B4C` | Text, sidebar background |
-| Ink soft | `#52727D` | Secondary text, axis labels |
-| Line | `#DDE5E7` | Row dividers inside a panel, input borders |
-| Sea Green | `#06D6A0` | Primary buttons (Midnight text), Won, success |
-| Marigold | `#FFC145` | Second series, Qualified |
-| Coral | `#F78C6B` | Third series, Proposal |
-| Cerulean | `#118AB2` | New, information; links use its darker version, underlined |
-| Raspberry | `#EF476F` | Late, overdue, Lost, Delete |
+Light mode is the default. Dark mode is green: a dark green page, with the sidebar, panels and dialogs in different shades of green. The brand colors mean the same in both modes.
 
-Darker versions for text on light backgrounds, each about 5:1 against white: Sea Green `#047A5C`, Marigold `#8A5A00`, Coral `#B5482A`, Cerulean `#0E7396`, Raspberry `#C72C52`.
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| Page | `#F0F4F5` | `#061F17` | Page background |
+| Panel | `#FFFFFF` | `#0C2E22` | Panels and cards |
+| Raised | `#FFFFFF` | `#143D2E` | Dialogs, inputs, secondary buttons, tooltips |
+| Sidebar | `#073B4C` | `#03140E` | Sidebar background |
+| Ink | `#073B4C` | `#CDD8DB` | Text |
+| Ink soft | `#52727D` | `#8FB5A5` | Secondary text, axis labels |
+| Line | `#DDE5E7` | `#24503F` | Row dividers inside a panel, input borders |
+| Sea Green | `#06D6A0` | `#06D6A0` | Primary buttons (Midnight text), Won, success |
+| Marigold | `#FFC145` | `#FFC145` | Second series, Qualified |
+| Coral | `#F78C6B` | `#F78C6B` | Third series, Proposal |
+| Cerulean | `#118AB2` | `#118AB2` | New, information; links use its text version, underlined |
+| Raspberry | `#EF476F` | `#EF476F` | Late, overdue, Lost, Delete |
+
+Each brand color has a text version for small text, tags and links, because the color itself is too bright or too dim to read at that size:
+
+| Color | Text version in light mode | Text version in dark mode |
+|---|---|---|
+| Sea Green | `#047A5C` | `#06D6A0` |
+| Marigold | `#8A5A00` | `#FFC145` |
+| Coral | `#B5482A` | `#F78C6B` |
+| Cerulean | `#0E7396` | `#5CC4E6` |
+| Raspberry | `#C72C52` | `#FF8FA8` |
+
+The light versions are each about 5:1 against white. The dark versions are each at least 5:1 against Page, Panel and Raised. A tag's background is a pale tint of its color in light mode and a deep tint of it in dark mode. In dark mode the text version is at least 4.5:1 against that tint (THEME-4).
 
 Stage colors, used on column headings, probability bars, stage tags and the funnel:
 
@@ -207,7 +228,7 @@ Stage colors, used on column headings, probability bars, stage tags and the funn
 | New | Cerulean |
 | Qualified | Marigold |
 | Proposal | Coral |
-| Negotiation | Slate `#4F7482`, a tint of Midnight |
+| Negotiation | Slate, a tint of Midnight: `#4F7482` in light mode, `#8FB0BC` in dark mode |
 | Won | Sea Green |
 | Lost | Raspberry |
 
@@ -217,12 +238,12 @@ Chart series follow the brand's order: Sea Green first, Marigold second, Coral t
 
 ### Shape and layout
 
-- Panels and cards are white, with 12 px rounded corners, no outline and a faint shadow. No panel has a border on one edge, and there is no line across the top of the page.
+- Panels and cards are the Panel color (white in light mode), with 12 px rounded corners and no outline. In light mode they have a faint shadow. In dark mode they have none: a panel stands out by being a lighter green than the page, and a dialog by being lighter again. No panel has a border on one edge, and there is no line across the top of the page.
 - Flat fills. The one allowed gradient is a soft fade under the revenue line.
-- The sidebar is Midnight with Sea Mist text; the current section is marked with a Sea Green pill behind its label.
+- The sidebar is Midnight in light mode and the darkest green in dark mode, with Sea Mist text in both; the current section is marked with a Sea Green pill behind its label, in Midnight text.
 - Spacing is in steps of 4 px; panels have 24 px of padding and 24 px between them.
-- Buttons: primary is Sea Green with Midnight text; secondary is white with Midnight text; Delete is Raspberry with white text, in bold at 14 px or more.
-- Every control shows a visible focus ring (2 px Cerulean) when reached by keyboard.
+- Buttons: primary is Sea Green with Midnight text; secondary is the Raised color with Ink text (white with Midnight in light mode); Delete is Raspberry with white text, in bold at 14 px or more.
+- Every control shows a visible focus ring when reached by keyboard: 2 px, Cerulean in light mode and its lighter text version in dark mode.
 - Movement is short (150 ms) and is switched off when the computer asks for reduced motion.
 
 ### Words
@@ -237,6 +258,7 @@ Plain business English. Buttons say what they do: "Add deal", "Log activity", "D
 - `backend/`: FastAPI. Serves a JSON API under `/api`. In development Vite passes `/api` requests on to it.
 - One SQLite file, `backend/data/accountable.db`, ignored by git. An environment variable points the tests at a database of their own.
 - All rules that change data (DEAL-1 to DEAL-7, DEL-1 to DEL-3, PIPE-2) live in the backend, so the table, the form and the board can't disagree. The frontend shows the result at once and corrects itself if the server says otherwise.
+- Every color is a token, defined once for light mode and once for dark mode in `frontend/src/styles/tokens.css`. Styles and charts use the tokens and never a color of their own, so switching mode changes one set of values. The mode is the one thing the frontend keeps in the browser's local storage; the backend doesn't know about it.
 
 ### Libraries
 
@@ -298,12 +320,12 @@ Searching, sorting and paging happen in the browser: the data for one salesperso
 
 - Backend unit tests (pytest) for every rule in section 2: probabilities, close dates, reopening, each delete rule and its counts, the dashboard's figures and the funnel.
 - Frontend unit tests (Vitest) for money and date formatting, late and overdue checks, and the totals the board shows while a card moves.
-- End-to-end tests (Playwright) for what a salesperson does in each section: add, search, sort, edit and delete in each table; the status filter; a drag between columns and within one, checked again after a refresh; a move to Won and back; logging an activity and marking a follow-up done; the dashboard after a deal is won.
-- Before a change is called done, someone uses what it touched in a real browser, the way a salesperson would, checks each screen by eye against section 4, and sees no errors in the console. Passing tests is necessary, but it isn't enough.
+- End-to-end tests (Playwright) for what a salesperson does in each section: add, search, sort, edit and delete in each table; the status filter; a drag between columns and within one, checked again after a refresh; a move to Won and back; logging an activity and marking a follow-up done; the dashboard after a deal is won; switching to dark mode and back, with the choice still there after a reload.
+- Before a change is called done, someone uses what it touched in a real browser, the way a salesperson would, checks each screen by eye against section 4, in light mode and in dark mode, and sees no errors in the console. Passing tests is necessary, but it isn't enough.
 
 ## 7. Not built
 
-Sign-in, user accounts and several users; a record of who did what; use from beyond the computer it runs on; dark mode; a layout for phones; AI features; email, calendar and phone integrations; currencies other than US dollars; reports beyond the dashboard; tags and custom fields; changing the pipeline stages; import and export; a search across all records; undo for deletes; warnings about duplicate contacts.
+Sign-in, user accounts and several users; a record of who did what; use from beyond the computer it runs on; following the computer's own light or dark setting; a layout for phones; AI features; email, calendar and phone integrations; currencies other than US dollars; reports beyond the dashboard; tags and custom fields; changing the pipeline stages; import and export; a search across all records; undo for deletes; warnings about duplicate contacts.
 
 ## 8. Known limits and open decisions
 
@@ -336,3 +358,10 @@ These are known and accepted as the product stands. Each is a candidate for a la
 17. **Follow-ups more than seven days out are invisible** except in the timeline they were logged on.
 18. **Deletes can't be undone**, and one click can remove an organization, its contacts, deals and history. The counts and the focus on Cancel (DEL-5) are the only guard. Typing the name to confirm, for an organization with deals, would be a cheap extra.
 19. **No check for duplicate contacts or organizations.** Worth a warning later.
+
+### Light and dark mode
+
+20. **The mode belongs to the browser, not to the data.** It is the one choice that isn't in the database (THEME-2), so it doesn't follow the user to another browser, and clearing the browser's site data puts the app back in light mode. A settings table would fix both when there is more than one setting to keep.
+21. **The app ignores the computer's own dark setting.** Someone whose computer is in dark mode still gets light mode until they switch. Following the computer the first time, and the user's choice after that, is a small later change.
+22. **Three brand colors are dim as fills on dark green.** Against a dark panel Cerulean is about 3.7:1, Raspberry about 4.1:1 and the light-mode Slate about 2.9:1. Cerulean and Raspberry are clear enough for a bar, a band or a button, but not for small text, which is why each has a lighter text version in dark mode. Slate is lightened for dark mode altogether.
+23. **The mockups are light mode only.** Dark mode has no mockup; the screenshots in `docs/changes/dark-mode/` are the record of how it looks.
