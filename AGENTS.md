@@ -18,6 +18,8 @@ A change that alters what the product does updates `docs/spec.md` in the same ch
 
 `npm run check:quick` is the same without the end-to-end tests, for a fast answer while you work. `npm run format` fixes the formatting. `npm test` runs only the three test suites.
 
+The end-to-end tests start their own servers on ports 8001 and 5174, and fail if either port is taken. If you started servers of your own on those ports, stop them and check the ports are free before `npm run check`. On Windows, stopping a Vite task can leave its `node` process holding the port.
+
 If a check fails, fix the code. `docs/standards/tooling.md` has the rules for the tools.
 
 Three hooks back this up, described in `docs/standards/tooling.md`: a pre-commit hook (format, lint, types, gitleaks), a stop hook that runs `npm run check:quick` when you finish a turn, and a hook that blocks edits to `.env` files.
