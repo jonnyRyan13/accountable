@@ -11,8 +11,7 @@ export default defineConfig({
   // A test.only left in by mistake would quietly skip the rest, so it fails the run.
   forbidOnly: true,
   fullyParallel: false,
-  // CI also writes the HTML report to playwright-report/, which the workflow uploads when a run fails.
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  reporter: 'list',
   use: {
     baseURL: WEB,
     channel: 'chrome',

@@ -41,7 +41,7 @@ The callers use the same tools, so a change that passes in one place passes in a
 | Pre-commit hook | The fast checks: formatter, linter, type checker, secret scanner | On every commit | Yes |
 | Agent stop hook | `npm run check:quick` | When the agent finishes a turn | Yes |
 | Commit message hook | commitlint | On every commit | To add |
-| CI | gitleaks across the whole history, then `npm run check`, all of it (`.github/workflows/ci.yml`) | On every push to any branch | Yes |
+| CI | gitleaks across the whole history, then `npm run check:quick`, so everything except the end-to-end tests (`.github/workflows/ci.yml`) | On every push to any branch | Yes |
 
 ## The hooks
 
