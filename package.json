@@ -5,8 +5,12 @@
   "workspaces": [
     "frontend"
   ],
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
-    "dev": "concurrently -k -n api,web \"uv run uvicorn backend.app.main:app --reload --reload-dir backend --port 8000\" \"npm run dev -w frontend\"",
+    "dev": "concurrently -k -n api,web \"uv run uvicorn backend.app.local:app --reload --reload-dir backend --port 8000 --no-access-log\" \"npm run dev -w frontend\"",
+    "start": "npm run build -w frontend && uv run uvicorn backend.app.local:app --port 8000 --no-access-log",
     "check": "npm run check:quick && playwright test",
     "check:quick": "npm run format:check && npm run lint && npm run typecheck && uv run pytest && npm run test -w frontend",
     "format": "uv run ruff format && prettier --write .",
@@ -14,7 +18,7 @@
     "lint": "uv run ruff check && npm run lint -w frontend",
     "typecheck": "uv run mypy && npm run typecheck -w frontend",
     "test": "uv run pytest && npm run test -w frontend && playwright test",
-    "seed": "uv run python -m backend.app.seed",
+    "seed": "uv run python -m backend.app.local",
     "prepare": "lefthook install"
   },
   "devDependencies": {

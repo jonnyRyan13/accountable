@@ -2,7 +2,8 @@
 
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import type { Contact, Deal } from '../api/types'
+import type { Contact, Deal, Who } from '../api/types'
+import { addedBy } from '../lib/who'
 import { CloseDate } from './CloseDate'
 import { Money } from './Money'
 import { StageTag, StatusTag } from './StageTag'
@@ -30,6 +31,11 @@ export function Details({ items }: { items: { label: string; value: ReactNode }[
       ))}
     </dl>
   )
+}
+
+/** Who added the record and who last changed it, under its details (REC-2). */
+export function AddedBy({ record }: { record: Who }) {
+  return <p className="added-by">{addedBy(record)}</p>
 }
 
 export function Section({

@@ -1,0 +1,100 @@
+/* The menu button and its menu (MENU-1, MENU-2), from docs/changes/multi-user/mockups/final.html.
+   Tokens only, so it follows the theme. Radix places the menu under the button, at its right edge. */
+
+/* The Sea Green circle with the person's initials. */
+.user-button {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--midnight);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+/* The plain figure the button shows when the person's details can't be loaded. */
+.user-button-unknown {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+/* The ring stays on the button while its menu is open. */
+.user-button[data-state='open'] {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The menu: a raised surface over the page. */
+.user-menu {
+  z-index: 5;
+  width: 248px;
+  background: var(--raised);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-raised);
+  padding: 8px;
+}
+/* Dark mode has no shadows, so a fine line all the way round sets the menu off from the page. */
+:root[data-theme='dark'] .user-menu {
+  outline: 1px solid var(--line);
+}
+.user-menu-who {
+  padding: 8px 10px 10px;
+}
+.user-menu-sub {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.user-menu-person {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.user-menu-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 8px 10px 4px;
+}
+.user-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-small);
+  font-weight: 500;
+  cursor: pointer;
+  /* The row the mouse is on is marked by its fill alone. */
+  outline: none;
+}
+/* The row the arrow keys are on has the focus ring as well, drawn inside the row so the menu's
+   edge does not clip it. UserMenu marks the menu while the keyboard is in use. */
+.user-menu[data-keys] .user-menu-row:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+/* The current theme. */
+.user-menu-row[data-state='checked'] {
+  background: var(--wash);
+}
+/* The row the mouse or the arrow keys are on, marked as a search result is. */
+.user-menu-row[data-highlighted] {
+  background: var(--cerulean-tint);
+}
+.user-menu-tick {
+  width: 16px;
+  text-align: center;
+  color: var(--green-text);
+  font-weight: 700;
+}
+.user-menu-gap {
+  height: 8px;
+}

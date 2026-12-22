@@ -18,8 +18,8 @@ Edit only these. If the work needs another file, stop and say so.
 
 ## Done when
 
-- [ ] Every test listed under `lib/theme.test.ts` in the plan's Proof is written and passes
-- [ ] The local storage key is still `accountable-mode`
-- [ ] `frontend/src/lib/mode.ts` is not edited: the old button keeps working
-- [ ] The page is in the right mode from its first paint, on System too
-- [ ] Frontend side: `npm run lint -w frontend`, `npm run typecheck -w frontend` and `npm run test -w frontend` pass
+- [x] Every test listed under `lib/theme.test.ts` in the plan's Proof is written and passes
+- [x] The local storage key is still `accountable-mode`
+- [x] `frontend/src/lib/mode.ts` is not edited: the old button keeps working
+- [x] The page is in the right mode from its first paint, on System too (the script was checked against nine cases outside the browser; the end-to-end check for a dark device comes with 3B)
+- [x] Frontend side: `npm run lint -w frontend`, `npm run typecheck -w frontend` and `npm run test -w frontend` pass

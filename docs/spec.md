@@ -21,7 +21,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 These hold for every change:
 
-- It runs on the developer's computer with one documented command that works on Mac, Linux and Windows. The team's copy runs on the web, on Render.
+- It runs on the developer's computer with one documented command that works on Mac, Linux and Windows, once `.env.example` has been copied to `.env`. The team's copy runs on the web, on Render.
 - The team's data and sign-in are on Supabase, so using them needs an internet connection. The tests need none, and neither does running on the local SQLite file.
 - Every change the user makes is kept: it's there after a browser refresh and every time the app starts.
 - One documented command resets the data to the sample data. It can't replace the team's data by accident (SEED-5).
@@ -43,7 +43,7 @@ Read this file first, then only the area files a change touches.
 | Pipeline | `docs/specs/pipeline.md` | PIPE |
 | Dashboard | `docs/specs/dashboard.md` | DASH |
 | Light and dark mode, type, color, shape, words | `docs/specs/look-and-feel.md` | THEME |
-| Technical design: shape, libraries, database tables, API, sample data, commands, settings, deploying | `docs/specs/technical.md` | SEED |
+| Technical design: shape, libraries, database tables, API, sample data, commands, the built app, settings, deploying | `docs/specs/technical.md` | SEED |
 | Testing | `docs/specs/testing.md` | |
 | Known limits and open decisions | `docs/specs/known-limits.md` | |
 
@@ -51,4 +51,4 @@ Similar names: DEAL is a rule about the deal record; DEALS is a rule about the D
 
 ## Not built
 
-Roles and permissions (everyone can do everything); a sign-up page; signing in with Google or a magic link; a password reset; a record of who deleted what; a warning when two people edit the same record; other people's changes appearing without a reload; a page of search results; search beyond names; a layout for phones; AI features; email, calendar and phone integrations; currencies other than US dollars; reports beyond the dashboard; tags and custom fields; changing the pipeline stages; import and export; undo for deletes; warnings about duplicate contacts.
+Roles and permissions (everyone can do everything); a sign-up page; signing in with Google or a magic link; a password reset; a way to set a person's name in the app; a record of who deleted what; a warning when two people edit the same record; other people's changes appearing without a reload; a page of search results; search beyond names; a layout for phones; AI features; email, calendar and phone integrations; currencies other than US dollars; reports beyond the dashboard; tags and custom fields; changing the pipeline stages; import and export; undo for deletes; warnings about duplicate contacts.

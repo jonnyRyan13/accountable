@@ -23,10 +23,10 @@ Edit only these. If the work needs another file, stop and say so.
 
 ## Done when
 
-- [ ] Every test listed under `test_migrations.py` and `test_seed.py` in the plan's Proof is written and passes
-- [ ] The existing tests in `test_seed.py` pass unchanged
-- [ ] An SQLite file from before this change is brought up to date and keeps its rows
-- [ ] On Postgres, migration 2 turns row level security on for every table, `alembic_version` included
-- [ ] The seed leaves `people` alone and, on Postgres, moves each id counter past the sample rows
-- [ ] Nothing in this part connects to Supabase
-- [ ] Backend side: `uv run ruff format --check`, `uv run ruff check`, `uv run mypy` and `uv run pytest` pass
+- [x] Every test listed under `test_migrations.py` and `test_seed.py` in the plan's Proof is written and passes
+- [x] The existing tests in `test_seed.py` pass unchanged
+- [x] An SQLite file from before this change is brought up to date and keeps its rows
+- [x] On Postgres, migration 2 turns row level security on for every table, `alembic_version` included (written, and skipped on SQLite; first run on Supabase 2026-12-22: all 7 tables have it on)
+- [x] The seed leaves `people` alone and, on Postgres, moves each id counter past the sample rows (`people` is tested; the id counters are written, and after the first seed on Supabase, 2026-12-22, each counter sits at its table's highest id)
+- [x] Nothing in this part connects to Supabase
+- [x] Backend side: `uv run ruff format --check`, `uv run ruff check`, `uv run mypy` and `uv run pytest` pass

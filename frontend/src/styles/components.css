@@ -148,6 +148,11 @@ th[aria-sort='descending'] .th-button {
 .table.compact td:last-child {
   padding-right: 0;
 }
+/* A record page's short tables sit in a narrow column. A long name wraps there, so the table
+   stays inside its panel and a 1280 px window does not scroll sideways (GEN-6). */
+.table.compact td .link.strong {
+  white-space: normal;
+}
 
 .pager {
   display: flex;
@@ -490,6 +495,15 @@ th[aria-sort='descending'] .th-button {
 .details .none {
   color: var(--ink-soft);
 }
+/* Who added the record and who last changed it, under its details (REC-2). */
+.added-by {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
 .empty-line {
   font-family: var(--serif);
   font-size: 18px;
@@ -543,6 +557,12 @@ th[aria-sort='descending'] .th-button {
   align-items: center;
   gap: 10px;
   min-height: 24px;
+}
+/* Who logged the activity, beside when (TIME-1). */
+.entry-who {
+  font-size: 13px;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
 }
 .entry-actions {
   margin-left: auto;

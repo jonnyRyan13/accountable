@@ -1,0 +1,118 @@
+/* The top bar (NAV-4) and its search box and list (SEARCH-1 to SEARCH-6), from
+   docs/changes/multi-user/mockups/final.html. Tokens only, so it follows the theme. The bar sits on
+   the page's background: no fill of its own and no line across the page. */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.topbar-end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* The search box. The list hangs from it, so it is the list's anchor. */
+.top-search {
+  position: relative;
+  width: 440px;
+}
+.top-search input {
+  width: 100%;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--raised);
+  padding: 0 12px 0 38px;
+  transition: border-color var(--move);
+}
+.top-search input:hover {
+  border-color: var(--ink-soft);
+}
+.top-search input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+/* The ring shows whenever the box has focus, by mouse as well as by keyboard, as in the mockup. */
+.top-search input:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.top-search svg {
+  position: absolute;
+  left: 12px;
+  top: 11px;
+  width: 18px;
+  height: 18px;
+  stroke: var(--ink-soft);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* The list under the box: a raised surface over the page. */
+.top-search-list {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  top: 46px;
+  width: 100%;
+  background: var(--raised);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-raised);
+  padding: 8px;
+  /* On a short window the list scrolls inside itself and the box stays in view. */
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+/* Dark mode has no shadows, so a fine line all the way round sets the list off from the page. */
+:root[data-theme='dark'] .top-search-list {
+  outline: 1px solid var(--line);
+}
+.top-search-kind {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 10px 10px 4px;
+}
+.top-search-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--radius-small);
+  font-weight: 500;
+  cursor: pointer;
+}
+.top-search-result[aria-selected='true'] {
+  background: var(--cerulean-tint);
+}
+/* A "New" stage tag has the marked row's own fill, so a fine line keeps its shape there. */
+.top-search-result[aria-selected='true'] .tag.new {
+  box-shadow: inset 0 0 0 1px var(--cerulean-text);
+}
+.top-search-result b {
+  font-weight: 700;
+  color: var(--cerulean-text);
+}
+.top-search-detail {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+/* On the mark's fill the soft ink falls under 4.5:1 in light mode; this one clears it in both modes. */
+.top-search-result[aria-selected='true'] .top-search-detail {
+  color: var(--slate-text);
+}
+.top-search-note {
+  padding: 8px 10px;
+  color: var(--ink-soft);
+}

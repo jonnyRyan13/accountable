@@ -1,4 +1,4 @@
-"""Errors the API answers with: a 422 with a message per field, and a 404 for a missing record."""
+"""Errors the API answers with: a 422 with a message per field, a 404 for a missing record, a 401 with no sign-in."""
 
 from typing import Any
 
@@ -7,6 +7,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 SERVER_ERROR = "Something went wrong in Accountable. Try again."
+NOT_SIGNED_IN = "Sign in to carry on."
+CANNOT_CHECK_SIGN_IN = "Accountable can't check your sign-in. Try again in a moment."
 
 
 class FieldErrors(Exception):
@@ -19,6 +21,14 @@ class FieldErrors(Exception):
 
 class NotFound(Exception):
     """The record isn't there."""
+
+
+class NotSignedIn(Exception):
+    """The request has no sign-in, or one that isn't valid (AUTH-1)."""
+
+
+class CannotCheckSignIn(Exception):
+    """The keys that check a sign-in couldn't be fetched, so nobody can be let in or refused."""
 
 
 def _message(error: dict[str, Any]) -> str:  # one of pydantic's error details: any shape
@@ -58,6 +68,14 @@ def install(app: FastAPI) -> None:
     @app.exception_handler(NotFound)
     async def _not_found(_request: Request, _exc: NotFound) -> JSONResponse:
         return JSONResponse(status_code=404, content={"detail": "This record was deleted."})
+
+    @app.exception_handler(NotSignedIn)
+    async def _not_signed_in(_request: Request, _exc: NotSignedIn) -> JSONResponse:
+        return JSONResponse(status_code=401, content={"detail": NOT_SIGNED_IN}, headers={"WWW-Authenticate": "Bearer"})
+
+    @app.exception_handler(CannotCheckSignIn)
+    async def _cannot_check_sign_in(_request: Request, _exc: CannotCheckSignIn) -> JSONResponse:
+        return JSONResponse(status_code=503, content={"detail": CANNOT_CHECK_SIGN_IN})
 
     @app.exception_handler(Exception)
     async def _server_error(_request: Request, _exc: Exception) -> JSONResponse:

@@ -28,7 +28,7 @@ You read. You never change anything: no file, no branch, no commit, no stash, no
 
 1. Find what to review. Unless you are told otherwise, the branch is the one checked out and the base is `main`. Run `git log --oneline main..HEAD` and `git diff main...HEAD --stat`, then read the diff itself. If `git status` shows uncommitted changes, review them too (`git diff HEAD`) and say that you did.
 2. Read `docs/REVIEW.md` and follow it. It names the passes to make, what makes a finding Important, and the limit on nits. If it disagrees with these instructions, it wins.
-3. Read what the passes measure against: `docs/spec.md`, `docs/changes/<branch name>/intent.md` and `plan.md`, `AGENTS.md`, `docs/STANDARDS.md`, and the files in `docs/standards/` for the parts of the stack the change touches.
+3. Read what the passes measure against. The spec is in two parts: `docs/spec.md`, a short summary with an index, and one file per area in `docs/specs/`, where the requirement IDs are. Read `docs/spec.md` first, then every area file the change touches, such as `docs/specs/sign-in.md` for a change to sign-in. Then read `docs/changes/<branch name>/intent.md` and `plan.md`, `AGENTS.md`, `docs/STANDARDS.md`, and the files in `docs/standards/` for the parts of the stack the change touches.
 4. Make each pass in `docs/REVIEW.md` separately, over the whole change. Read the changed files in full where the diff alone doesn't show enough, and follow a changed function to the places that call it.
 5. Check each finding before you report it: open the file, read the lines, and be sure the problem is real. Leave out anything you can't point to.
 

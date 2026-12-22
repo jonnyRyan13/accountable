@@ -20,12 +20,12 @@ This file holds the rules for the whole app (GEN), the shell (NAV), the menu (ME
 - **NAV-1** A sidebar on the left holds the Accountable name and five links (Dashboard, Organizations, Contacts, Deals, Pipeline). The current section is marked.
 - **NAV-2** Every screen has its own address, so refresh, back and forward work, and a record's page can be bookmarked: `/`, `/organizations`, `/organizations/12`, `/contacts`, `/contacts/7`, `/deals`, `/deals/31`, `/pipeline`.
 - **NAV-3** Record pages show where they are, such as "Deals / Northwind renewal", with the first part a link back to the table.
-- **NAV-4** A top bar on every screen, above the page's title, holds the search box (SEARCH-1) at its left end and the menu button (MENU-1) at its right end. It sits on the page's background, with no fill of its own and, as the brand asks, no line across the page. Its layout is `docs/changes/multi-user/mockups/final.html`.
+- **NAV-4** A top bar on every screen, above the page's title, holds the search box (SEARCH-1) at its left end and the menu button (MENU-1) at its right end. It sits on the page's background, with no fill of its own and, as the brand asks, no line across the page. It starts 20 px from the top of the window. Its layout is `docs/changes/multi-user/mockups/final.html`.
 
 ## The menu
 
-- **MENU-1** The menu button is a Sea Green circle with the signed-in person's initials (WHO-4). Opening it shows "Signed in as" with the person's name, or their email when they have no name; then, under the heading "Theme", three rows, Light, Dark and System, with a tick on the current one (THEME-1); then "Sign out" (AUTH-6).
-- **MENU-2** The menu works with the keyboard like any other: Enter or Space opens it, the arrow keys move through it, and Escape closes it.
+- **MENU-1** The menu button is a Sea Green circle with the signed-in person's initials (WHO-4). A screen reader calls it "Menu". Opening it shows "Signed in as" with the person's name, or their email when they have no name; then, under the heading "Theme", three rows, Light, Dark and System, with a tick on the current one (THEME-1); then "Sign out" (AUTH-6). Choosing a theme closes the menu. While the person's details are on their way, the circle is empty and the menu reads "Loading your details…". When the person's details can't be loaded, the button shows a plain figure of a person in place of the initials and the menu reads "Couldn't load your details." in place of the name; the theme rows and "Sign out" still work.
+- **MENU-2** The menu works with the keyboard like any other: Enter or Space opens it, the arrow keys move through it, and Escape closes it. The row the arrow keys are on shows the 2 px focus ring, drawn inside the row. A row the mouse is over is tinted and has no ring.
 
 ## Tables (Organizations, Contacts, Deals)
 
@@ -42,6 +42,7 @@ Each table's columns and default order are in its own file: `organizations.md`, 
 
 - **REC-1** Record pages have Edit and Delete. After deleting, the app goes back to the table.
 - **REC-2** A record's page shows who added the record and when and, once it has been edited, who last changed it and when (WHO-2, WHO-3).
+- **REC-3** A long name or email wraps inside the short tables on a record's page, so the page doesn't scroll sideways at 1280 px (GEN-6).
 
 ## Deleting
 

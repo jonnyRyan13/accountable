@@ -21,12 +21,13 @@ Edit only these. If the work needs another file, stop and say so.
 
 ## Done when
 
-- [ ] Every test listed under `e2e/sign-in.spec.ts` and `e2e/who.spec.ts` in the plan's Proof is written and passes
-- [ ] The existing end-to-end tests pass unchanged
-- [ ] `ui-check` has looked at the sign-in screen and one record page, in both modes
-- [ ] **Jon's word first:** `npm run dev` against Supabase makes the tables, and `npm run seed -- --replace-team-data` loads the sample data
-- [ ] With a real sign-in, every screen opens and one record of each kind can be added
-- [ ] The first real token's header says `ES256`, and every table in Supabase has row level security on (read only)
-- [ ] `docs/STATUS.md` has its line for phase 1
-- [ ] `npm run check` passes
-- [ ] The `reviewer` agent has reviewed phase 1
+- [x] Every test listed under `e2e/sign-in.spec.ts` and `e2e/who.spec.ts` in the plan's Proof is written and passes
+- [x] The existing end-to-end tests pass unchanged
+- [x] `ui-check` has looked at the sign-in screen and one record page, in both modes (`.claude/agents/ui-check.md` is updated; the orchestrator runs the agent)
+- [x] **Jon's word first:** `npm run dev` against Supabase makes the tables, and `npm run seed -- --replace-team-data` loads the sample data
+- [ ] With a real sign-in, every screen opens and one record of each kind can be added (2026-12-22: a real sign-in worked, and an organization, a contact and a deal were added and carry who added them; an activity was not added)
+- [x] The first real token's header says `ES256`, and every table in Supabase has row level security on (read only)
+- [x] New sign-ups are switched off in Supabase (`GET <project>/auth/v1/settings` shows `disable_signup: true`)
+- [x] `docs/STATUS.md` has its line for phase 1
+- [x] `npm run check` passes
+- [x] The `reviewer` agent has reviewed phase 1

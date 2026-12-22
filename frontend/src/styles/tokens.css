@@ -70,7 +70,7 @@
 }
 
 /* Dark mode (THEME-1 to THEME-4): green surfaces, each step up a lighter green. The mode is set on
-   the root element by the script in index.html and by lib/mode.ts. */
+   the root element by the script in index.html and by lib/theme.ts. */
 :root[data-theme='dark'] {
   color-scheme: dark;
 

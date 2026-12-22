@@ -27,9 +27,9 @@ Edit only these. If the work needs another file, stop and say so.
 
 ## Done when
 
-- [ ] Every test listed under `auth/session.test.ts`, `SignIn.test.tsx` and `AuthGate.test.tsx` in the plan's Proof is written and passes
-- [ ] The screen matches `docs/changes/multi-user/mockups/final.html` in light and dark mode, with the brand skill loaded
-- [ ] The three messages read exactly as AUTH-3 says
-- [ ] `@supabase/supabase-js` is loaded only when the stand-in is off
-- [ ] `signin.css` names no color of its own: tokens only
-- [ ] Frontend side: `npm run lint -w frontend`, `npm run typecheck -w frontend` and `npm run test -w frontend` pass
+- [x] Every test listed under `auth/session.test.ts`, `SignIn.test.tsx` and `AuthGate.test.tsx` in the plan's Proof is written and passes
+- [x] The screen matches `docs/changes/multi-user/mockups/final.html` in light and dark mode, with the brand skill loaded
+- [x] The three messages read exactly as AUTH-3 says
+- [x] `@supabase/supabase-js` is loaded only when the stand-in is off
+- [x] `signin.css` names no color of its own: tokens only
+- [x] Frontend side: `npm run lint -w frontend`, `npm run typecheck -w frontend` and `npm run test -w frontend` pass

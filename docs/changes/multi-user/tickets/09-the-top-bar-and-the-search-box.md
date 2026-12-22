@@ -26,11 +26,11 @@ Edit only these. If the work needs another file, stop and say so.
 
 ## Done when
 
-- [ ] Every test listed under `lib/search.test.ts`, `SearchBox.test.tsx` and `e2e/search.spec.ts` in the plan's Proof is written and passes
-- [ ] The end-to-end tests are written once 2A is in; until then the part is built against the agreed answer shape
-- [ ] The bar and the list match `docs/changes/multi-user/mockups/final.html` in both modes, with the brand skill loaded
-- [ ] The bar has no fill of its own and no line across the page (NAV-4)
-- [ ] The sidebar's theme button still works: it goes in 3B
-- [ ] `docs/STATUS.md` has its line for phase 2
-- [ ] `npm run check` passes
-- [ ] The `reviewer` agent has reviewed phase 2
+- [x] Every test listed under `lib/search.test.ts`, `SearchBox.test.tsx` and `e2e/search.spec.ts` in the plan's Proof is written and passes
+- [x] The end-to-end tests are written once 2A is in; until then the part is built against the agreed answer shape
+- [x] The bar and the list match `docs/changes/multi-user/mockups/final.html` in both modes, with the brand skill loaded
+- [x] The bar has no fill of its own and no line across the page (NAV-4)
+- [x] The sidebar's theme button still works: it goes in 3B
+- [x] `docs/STATUS.md` has its line for phase 2
+- [x] `npm run check` passes
+- [x] The `reviewer` agent has reviewed phase 2 (it ran, and what it found was fixed)

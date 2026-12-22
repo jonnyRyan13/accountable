@@ -1,0 +1,85 @@
+/* The sign-in screen (AUTH-2), from docs/changes/multi-user/mockups/final.html: the name on a
+   dark half in the sidebar's color, the form on the other. Tokens only, so it follows the theme. */
+
+.signin {
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: 44% 1fr;
+}
+
+/* The dark half. It stays dark in both modes, as the sidebar does. */
+.signin-name {
+  background: var(--sidebar);
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 64px;
+}
+.signin-mark-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.signin-mark-row .brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+}
+.signin-tagline {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 28px;
+  color: var(--mist);
+  margin-top: 12px;
+}
+
+/* The form half. */
+.signin-form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 400px;
+  margin: 0 auto;
+}
+.signin-form h1 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.signin-form .field {
+  margin-top: 16px;
+}
+.signin-form .input {
+  height: 44px;
+  font-size: 15px;
+}
+.signin-form .btn {
+  width: 100%;
+  height: 44px;
+  margin-top: 24px;
+  font-size: 15px;
+}
+.signin-help {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* The stand-in's buttons, one per person (AUTH-9). */
+.signin-people {
+  display: grid;
+}
+.signin-people .btn + .btn {
+  margin-top: 12px;
+}
+
+/* While the app finds out how to sign in, or when it can't. */
+.signin-wait {
+  min-height: 100%;
+  display: grid;
+  place-content: center;
+}

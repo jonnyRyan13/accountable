@@ -24,8 +24,8 @@ Edit only these. If the work needs another file, stop and say so.
 
 ## Done when
 
-- [ ] Every test listed under `test_who.py` in the plan's Proof is written and passes
-- [ ] A move counts for the deal moved, not for the cards that shifted (WHO-1)
-- [ ] The lists the tables use carry no names (WHO-2)
-- [ ] The existing tests pass unchanged
-- [ ] Backend side: `uv run ruff format --check`, `uv run ruff check`, `uv run mypy` and `uv run pytest` pass
+- [x] Every test listed under `test_who.py` in the plan's Proof is written and passes
+- [x] A move counts for the deal moved, not for the cards that shifted (WHO-1)
+- [x] The lists the tables use carry no names (WHO-2)
+- [ ] The existing tests pass unchanged. Not so: one needed a change, `test_undo_of_a_reopen_closes_it_again_as_it_was` in `backend/tests/test_move_undo.py`. It expects an undo to put the whole deal back, and the plan says an undo counts as a change, so `updated_at` moves on. The test now compares everything but `updated_at`.
+- [x] Backend side: `uv run ruff format --check`, `uv run ruff check`, `uv run mypy` and `uv run pytest` pass (211 passed)

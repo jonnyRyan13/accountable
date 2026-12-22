@@ -1,0 +1,30 @@
+# The team's copy of Accountable on Render: one web service, FastAPI serving the built frontend and the API.
+# Field names are from https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    # Must be written: with no plan, Render picks a paid one.
+    plan: free
+    region: oregon
+    branch: main
+    # Deploy on every push to `main`.
+    autoDeployTrigger: commit
+    # Python's version comes from `.python-version`, Node's from `engines.node` in `package.json`.
+    # Render adds uv because the repo has a `uv.lock`.
+    # `--ignore-scripts` skips the `prepare` script, which sets up git hooks for developers.
+    buildCommand: uv sync --locked --no-dev && npm ci --include=dev --ignore-scripts && npm run build -w frontend
+    # The app runs the migrations as it starts. `backend.app.main` never reads a `.env` file.
+    # No access log: a search's address holds what was typed, which can be a person's name.
+    startCommand: uv run --locked --no-dev uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT --no-access-log
+    healthCheckPath: /api/health
+    envVars:
+      # `sync: false` keeps the value out of this file. Render asks for each one when the service is made.
+      # ACCOUNTABLE_STAND_IN is never set here: it lets anyone in with no password.
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

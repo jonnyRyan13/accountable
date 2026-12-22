@@ -1,4 +1,6 @@
-"""The five tables in the spec's section 5."""
+"""The tables in `docs/specs/technical.md`."""
+
+from typing import Any
 
 from sqlalchemy import (
     Boolean,
@@ -14,7 +16,34 @@ from sqlalchemy import (
     Text,
 )
 
-metadata = MetaData()
+# Every primary key, foreign key and index gets a name worked out from its table and column, so a
+# migration can name it on Postgres and on SQLite alike. Check constraints are named where they are written.
+NAMING_RULE = {
+    "pk": "pk_%(table_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "ix": "ix_%(column_0_label)s",
+}
+
+metadata = MetaData(naming_convention=NAMING_RULE)
+
+# Everyone who has signed in (WHO-5). The id is the person's id in Supabase, or the stand-in's.
+people = Table(
+    "people",
+    metadata,
+    Column("id", String, primary_key=True),
+    Column("name", String),
+    Column("email", String, nullable=False),
+)
+
+
+def _who_columns() -> list[Column[Any]]:  # Any: the columns hold different types
+    """Who added a record, and who last changed it and when. All empty on the sample data (WHO-3, WHO-4)."""
+    return [
+        Column("created_by", ForeignKey("people.id")),
+        Column("updated_at", DateTime),
+        Column("updated_by", ForeignKey("people.id")),
+    ]
+
 
 organizations = Table(
     "organizations",
@@ -25,6 +54,7 @@ organizations = Table(
     Column("industry", String),
     Column("notes", Text),
     Column("created_at", DateTime, nullable=False),
+    *_who_columns(),
 )
 
 contacts = Table(
@@ -38,6 +68,7 @@ contacts = Table(
     Column("organization_id", ForeignKey("organizations.id"), index=True),
     Column("status", String, nullable=False),
     Column("created_at", DateTime, nullable=False),
+    *_who_columns(),
 )
 
 deals = Table(
@@ -59,6 +90,7 @@ deals = Table(
     # The deal's place in its stage's column, 0 at the top.
     Column("position", Integer, nullable=False),
     Column("created_at", DateTime, nullable=False),
+    *_who_columns(),
 )
 
 activities = Table(
@@ -76,6 +108,7 @@ activities = Table(
         "(contact_id IS NOT NULL AND deal_id IS NULL) OR (contact_id IS NULL AND deal_id IS NOT NULL)",
         name="activity_on_exactly_one",
     ),
+    *_who_columns(),
 )
 
 stage_changes = Table(
@@ -86,4 +119,5 @@ stage_changes = Table(
     Column("from_stage", String, nullable=False),
     Column("to_stage", String, nullable=False),
     Column("changed_at", DateTime, nullable=False),
+    Column("changed_by", ForeignKey("people.id")),
 )

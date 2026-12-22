@@ -3,22 +3,25 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
-from backend.app import config, db, errors, seed
-from backend.app.routers import activities, contacts, dashboard, deals, organizations, pipeline
+from backend.app import auth, built_frontend, config, db, errors
+from backend.app.routers import activities, contacts, dashboard, deals, organizations, pipeline, search, session
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    # A new database is created and filled with the sample data.
-    if not config.database_path().exists():
-        seed.reset()
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    config.check()
+    db.prepare()
+    # The keys that check a real sign-in. The stand-in needs none.
+    app.state.signing_keys = None if config.stand_in_on() else auth.supabase_keys()
     yield
     db.dispose()
 
 
-app = FastAPI(title="Accountable", lifespan=lifespan)
+# FastAPI's own pages (/docs, /redoc, /openapi.json) are switched off: they need no sign-in, and /docs loads scripts
+# from another site.
+app = FastAPI(title="Accountable", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 errors.install(app)
 
 
@@ -27,5 +30,12 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-for module in (organizations, contacts, deals, activities, pipeline, dashboard):
-    app.include_router(module.router)
+# Open to all, with the health check (AUTH-1).
+app.include_router(session.open_router)
+
+# Everything else needs a valid sign-in.
+for module in (session, organizations, contacts, deals, activities, pipeline, dashboard, search):
+    app.include_router(module.router, dependencies=[Depends(auth.current_person)])
+
+# Last, because it answers every address the routes above do not.
+built_frontend.install(app, built_frontend.DIST)

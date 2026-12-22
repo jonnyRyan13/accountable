@@ -9,7 +9,9 @@ from typing import Any
 from sqlalchemy import ColumnElement, Connection, Select, delete, insert, select, update
 
 from backend.app import clock, stages
+from backend.app.auth import Person
 from backend.app.errors import FieldErrors, NotFound
+from backend.app.rules import who
 from backend.app.schemas import CANT_UNDO
 from backend.app.tables import contacts, deals, organizations, stage_changes
 
@@ -126,9 +128,11 @@ def _stage_fields(deal: dict[str, Any], new_stage: str) -> dict[str, Any]:
     return fields
 
 
-def _record_stage_change(conn: Connection, deal_id: int, from_stage: str, to_stage: str) -> int:
+def _record_stage_change(conn: Connection, deal_id: int, from_stage: str, to_stage: str, person: Person) -> int:
     result = conn.execute(
-        insert(stage_changes).values(deal_id=deal_id, from_stage=from_stage, to_stage=to_stage, changed_at=clock.now())
+        insert(stage_changes).values(
+            deal_id=deal_id, from_stage=from_stage, to_stage=to_stage, changed_at=clock.now(), changed_by=person.id
+        )
     )
     key = result.inserted_primary_key
     assert key is not None  # an insert of one row always gives its key
@@ -139,7 +143,7 @@ def _record_stage_change(conn: Connection, deal_id: int, from_stage: str, to_sta
 # ---- Add and edit --------------------------------------------------------------------------
 
 
-def create_deal(conn: Connection, data: dict[str, Any]) -> int:
+def create_deal(conn: Connection, data: dict[str, Any], person: Person) -> int:
     stage = data.get("stage") or "New"
     _check_organization(conn, data["organization_id"])
     _check_contact(conn, data.get("contact_id"), data["organization_id"])
@@ -163,6 +167,7 @@ def create_deal(conn: Connection, data: dict[str, Any]) -> int:
             stage_before_close=None,
             position=0,
             created_at=clock.now(),
+            **who.added_by(person),
         )
     )
     key = result.inserted_primary_key
@@ -171,7 +176,7 @@ def create_deal(conn: Connection, data: dict[str, Any]) -> int:
     return deal_id
 
 
-def update_deal(conn: Connection, deal_id: int, changes: dict[str, Any]) -> None:
+def update_deal(conn: Connection, deal_id: int, changes: dict[str, Any], person: Person) -> None:
     deal = get_deal(conn, deal_id)
     values: dict[str, Any] = {}
 
@@ -206,9 +211,9 @@ def update_deal(conn: Connection, deal_id: int, changes: dict[str, Any]) -> None
         values["probability"] = changes["probability"]
 
     if values:
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
+        conn.execute(update(deals).where(deals.c.id == deal_id).values(**values, **who.changed_by(person)))
     if stage_changed:
-        _record_stage_change(conn, deal_id, deal["stage"], new_stage)
+        _record_stage_change(conn, deal_id, deal["stage"], new_stage, person)
         # A deal that changes stage anywhere but the board goes to the top of its new stage.
         _renumber(conn, _column(conn, deal["stage"]))
         _place(conn, deal_id, new_stage, 0)
@@ -217,8 +222,11 @@ def update_deal(conn: Connection, deal_id: int, changes: dict[str, Any]) -> None
 # ---- Move and undo (PIPE-3, PIPE-9) --------------------------------------------------------
 
 
-def move_deal(conn: Connection, deal_id: int, stage: str, index: int) -> dict[str, Any]:
-    """A drop on the board. Returns what it changed, so the move can be undone."""
+def move_deal(conn: Connection, deal_id: int, stage: str, index: int, person: Person) -> dict[str, Any]:
+    """A drop on the board. Returns what it changed, so the move can be undone.
+
+    The move counts as a change to this deal only, not to the cards that shift to make room (WHO-1).
+    """
     deal = get_deal(conn, deal_id)
     undo = {
         "stage": deal["stage"],
@@ -229,9 +237,10 @@ def move_deal(conn: Connection, deal_id: int, stage: str, index: int) -> dict[st
         "stage_before_close": deal["stage_before_close"],
         "stage_change_id": None,
     }
+    stage_fields = _stage_fields(deal, stage) if stage != deal["stage"] else {}
+    conn.execute(update(deals).where(deals.c.id == deal_id).values(**stage_fields, **who.changed_by(person)))
     if stage != deal["stage"]:
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(**_stage_fields(deal, stage)))
-        undo["stage_change_id"] = _record_stage_change(conn, deal_id, deal["stage"], stage)
+        undo["stage_change_id"] = _record_stage_change(conn, deal_id, deal["stage"], stage, person)
         _renumber(conn, _column(conn, deal["stage"]))
     _place(conn, deal_id, stage, index)
     return undo
@@ -264,8 +273,11 @@ def _check_undo(conn: Connection, deal: dict[str, Any], undo: dict[str, Any]) ->
         raise refused
 
 
-def undo_move(conn: Connection, deal_id: int, undo: dict[str, Any]) -> None:
-    """Put back everything a move changed, and remove the stage-change row it wrote."""
+def undo_move(conn: Connection, deal_id: int, undo: dict[str, Any], person: Person) -> None:
+    """Put back everything a move changed, and remove the stage-change row it wrote.
+
+    Who last changed the deal is not put back: the undo is itself a change, by whoever made it (WHO-1).
+    """
     deal = get_deal(conn, deal_id)
     _check_undo(conn, deal, undo)
     conn.execute(
@@ -277,6 +289,7 @@ def undo_move(conn: Connection, deal_id: int, undo: dict[str, Any]) -> None:
             expected_close_date=undo["expected_close_date"],
             closed_on=undo["closed_on"],
             stage_before_close=undo["stage_before_close"],
+            **who.changed_by(person),
         )
     )
     if undo.get("stage_change_id") is not None:

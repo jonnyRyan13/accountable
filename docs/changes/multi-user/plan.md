@@ -281,7 +281,7 @@ No part writes to Supabase except through the app's migrations and the guarded s
 2. `e2e/sign-in.spec.ts` and `e2e/who.spec.ts`.
 3. `ui-check.md`. Run `ui-check` on the sign-in screen and one record page, in both modes.
 4. **Jon's word.** With Jon's `.env` holding the three Supabase settings, run `npm run dev`. The migrations make the tables in Supabase. Then `npm run seed -- --replace-team-data`. Jon signs in with a real account, and every screen is opened once. This is the first time the code meets Postgres: see Risks 2.
-5. Read the first real token's header: `alg` should be `ES256`. Check through the read-only Supabase connection that every table has row level security on.
+5. Read the first real token's header: `alg` should be `ES256`. Check through the read-only Supabase connection that every table has row level security on. Check that new sign-ups are switched off in Supabase (`GET <project>/auth/v1/settings` shows `disable_signup: true`).
 
 ### Phase 2: search
 

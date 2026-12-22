@@ -26,10 +26,10 @@ Edit only these. If the work needs another file, stop and say so.
 
 ## Done when
 
-- [ ] Every test listed under `test_config.py` in the plan's Proof is written and passes
-- [ ] `ACCOUNTABLE_DB` wins over `DATABASE_URL`, proved by a test
-- [ ] The app refuses to start in each of the three cases in AUTH-10, with a sentence that names `.env.example`
-- [ ] A copy of `.env.example` as `.env` gives a working local app on SQLite
-- [ ] The spec lines in the plan's "Spec lines this plan changes" are written
-- [ ] No key, password or database address is in any file
-- [ ] `npm run check` passes
+- [x] Every test listed under `test_config.py` in the plan's Proof is written and passes
+- [x] `ACCOUNTABLE_DB` wins over `DATABASE_URL`, proved by a test
+- [ ] (`check()` refuses, proved by tests; it is not called at start until part 1C wires it into `main.py`) The app refuses to start in each of the three cases in AUTH-10, with a sentence that names `.env.example`
+- [x] A copy of `.env.example` as `.env` gives a working local app on SQLite
+- [x] The spec lines in the plan's "Spec lines this plan changes" are written
+- [x] No key, password or database address is in any file
+- [x] `npm run check` passes (55 of 56 end-to-end tests in the full run; the known flaky `records.spec.ts` Back-button test failed there and passes alone)

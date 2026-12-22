@@ -180,3 +180,38 @@ test('a deleted record reached with the Back button says it was deleted', async 
   await expect(page.getByText('This record was deleted')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Back to Organizations' })).toBeVisible()
 })
+
+test.describe('on a 1280 px window', () => {
+  // What a 1280 px window has left once its scrollbar is taken off: the page's own minimum width.
+  test.use({ viewport: { width: 1264, height: 800 } })
+
+  test('an organization with long deal names and a late deal does not scroll sideways', async ({ page }) => {
+    const errors = watchConsole(page)
+    const org = await createViaApi(page, 'organizations', { name: 'Widewater Freight Lines', industry: 'Logistics' })
+    await createViaApi(page, 'contacts', {
+      name: 'Bartholomew Featherstonehaugh',
+      organization_id: org.id,
+      job_title: 'Head of Procurement',
+      email: 'bartholomew.featherstonehaugh@widewaterfreightlines.example',
+      status: 'Customer',
+    })
+    await createViaApi(page, 'deals', {
+      name: 'Widewater Freight Lines add-on seats and support',
+      organization_id: org.id,
+      stage: 'Negotiation',
+      value: 96000,
+      expected_close_date: isoDay(-3),
+    })
+
+    await page.goto(`/organizations/${org.id}`)
+    const deals = page.getByRole('region', { name: 'Deals' })
+    await expect(deals).toContainText('Late')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+    // Each panel ends where the page's own margin begins, 36 px from the window's edge.
+    for (const name of ['Contacts', 'Deals']) {
+      const box = (await page.getByRole('region', { name }).boundingBox())!
+      expect(box.x + box.width).toBeLessThanOrEqual(1264 - 36)
+    }
+    expect(errors).toEqual([])
+  })
+})

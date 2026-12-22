@@ -6,12 +6,13 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import insert, select
 
 from backend.app import clock, db, seed, stages, tables
 from backend.app.rules.activities import follow_up_state
 from backend.app.rules.deals import is_late
 from backend.tests.conftest import TODAY, SetToday
+from backend.tests.helpers import bearer
 
 Rows = dict[str, list[seed.Row]]  # every table's rows, by table name
 
@@ -170,6 +171,48 @@ def test_a_new_database_fills_itself_on_startup(tmp_path: Path, monkeypatch: pyt
 
     db.dispose()
     monkeypatch.setenv("ACCOUNTABLE_DB", str(tmp_path / "brand-new.db"))
-    with TestClient(app) as fresh:
+    with TestClient(app, headers=bearer("stand-in:dana")) as fresh:
         assert len(fresh.get("/api/organizations").json()) >= 18
         assert len(fresh.get("/api/deals").json()) >= 45
+
+
+def test_the_sample_rows_have_nobody_as_who_added_them(data: Rows) -> None:
+    for name in ["organizations", "contacts", "deals", "activities"]:
+        assert all(
+            (row["created_by"], row["updated_at"], row["updated_by"]) == (None, None, None) for row in data[name]
+        ), name
+    assert all(change["changed_by"] is None for change in data["stage_changes"])
+
+
+def test_seeding_leaves_the_people_as_they_were(app_env: None) -> None:
+    dana = {"id": "dana", "name": "Dana Okafor", "email": "dana@accountable.example"}
+    with db.begin() as conn:
+        conn.execute(insert(tables.people), [dana])
+    seed.reset()
+    seed.reset()
+    assert dump()["people"] == [dana]
+
+
+def test_seeding_is_refused_on_supabase_without_the_extra_word(
+    client: TestClient, data: Rows, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client.post("/api/organizations", json={"name": "Added by hand"})
+    with monkeypatch.context() as on_supabase:
+        on_supabase.delenv("ACCOUNTABLE_DB")
+        # Nothing listens at this address, so a seed that got as far as the database would fail another way.
+        on_supabase.setenv("DATABASE_URL", "postgresql://nobody@127.0.0.1:1/nothing")
+        with pytest.raises(seed.Refused, match="--replace-team-data"):
+            seed.reset()
+    assert len(client.get("/api/organizations").json()) == len(data["organizations"]) + 1
+
+
+def test_starting_fills_a_new_local_file_and_leaves_one_that_is_there(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db.prepare()  # the tests' own database is there already, and empty
+    assert dump()["organizations"] == []
+
+    db.dispose()
+    monkeypatch.setenv("ACCOUNTABLE_DB", str(tmp_path / "brand-new.db"))
+    db.prepare()
+    assert len(dump()["organizations"]) >= 18

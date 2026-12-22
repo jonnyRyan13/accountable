@@ -89,6 +89,7 @@ def test_deleting_an_organization_deletes_everything_under_it(client: TestClient
         "contacts": before["contacts"] - 2,
         "deals": before["deals"] - 2,
         "activities": before["activities"] - 5,
+        "people": before["people"],
         "stage_changes": before["stage_changes"] - 2,
     }
     # The other organization is untouched.

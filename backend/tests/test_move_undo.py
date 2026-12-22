@@ -83,7 +83,10 @@ def test_undo_of_a_reopen_closes_it_again_as_it_was(client: TestClient, set_toda
     result = move(client, deal["id"], "Qualified", 0)
     assert result["deal"]["closed_on"] is None
     client.post(f"/api/deals/{deal['id']}/undo-move", json=result["undo"])
-    assert get_deal(client, deal["id"]) == closed
+    undone = get_deal(client, deal["id"])
+    # The undo is itself a change, so "last changed" moves on; everything else is as it was.
+    assert undone.pop("updated_at") != closed.pop("updated_at")
+    assert undone == closed
     assert len(stage_changes_of(deal["id"])) == 1
 
 

@@ -1,4 +1,7 @@
-// A small wrapper round fetch: JSON in and out, and one kind of error for everything that goes wrong.
+// A small wrapper round fetch: JSON in and out, the sign-in's token on every request, and one
+// kind of error for everything that goes wrong.
+
+import { currentToken, renewToken, signOut } from '../auth/session'
 
 export class ApiError extends Error {
   /** The HTTP status; 0 when the backend couldn't be reached at all. */
@@ -20,16 +23,32 @@ export class ApiError extends Error {
 
 export const UNREACHABLE = "Accountable can't reach its backend. Check that it is still running, then try again."
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  let response: Response
+/** One request to the backend, with this token. */
+async function send(method: string, path: string, body: unknown, token: string | null): Promise<Response> {
+  const headers: Record<string, string> = {}
+  if (token) headers.Authorization = `Bearer ${token}`
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
   try {
-    response = await fetch(`/api${path}`, {
+    return await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, UNREACHABLE)
+  }
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  let token = currentToken()
+  let response = await send(method, path, body, token)
+  if (response.status === 401 && token !== null) {
+    // The token may have run out while the sign-in itself is still good: one refresh, one more try.
+    const renewed = await renewToken(token)
+    if (renewed !== null && renewed !== token) {
+      token = renewed
+      response = await send(method, path, body, token)
+    }
   }
   if (response.status === 204) return undefined as T
   let data: unknown = null
@@ -38,6 +57,9 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   } catch {
     // An empty or non-JSON answer, such as the dev server's when the backend is down.
   }
+  // The sign-in ran out (AUTH-5), and a refresh didn't help. An answer to a token that has since been
+  // replaced doesn't count.
+  if (response.status === 401 && token !== null && token === currentToken()) void signOut()
   if (!response.ok) {
     const info = (data ?? {}) as { detail?: unknown; errors?: Record<string, string> }
     const said = typeof info.detail === 'string' ? info.detail : null

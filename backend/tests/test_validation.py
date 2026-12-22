@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from httpx2 import Response
 
 from backend.tests.conftest import FIXED_NOW
-from backend.tests.helpers import Json, days, make_contact, make_deal, make_org
+from backend.tests.helpers import Json, bearer, days, make_contact, make_deal, make_org
 
 
 def errors(response: Response) -> dict[str, str]:
@@ -189,7 +189,7 @@ def test_a_fault_in_the_backend_answers_in_json(app_env: None, monkeypatch: pyte
         raise RuntimeError("boom")
 
     monkeypatch.setattr(pipeline_rules, "board", broken)
-    with TestClient(app, raise_server_exceptions=False) as quiet:
+    with TestClient(app, raise_server_exceptions=False, headers=bearer("stand-in:dana")) as quiet:
         response = quiet.get("/api/pipeline")
     assert response.status_code == 500
     assert response.json() == {"detail": "Something went wrong in Accountable. Try again."}

@@ -37,7 +37,7 @@ A small team shares one Accountable on the web. Everyone signs in and works on t
 - Each organization, contact, deal and activity records who added it and who last changed it. A stage change records who made it.
 - It shows on record pages and on timeline entries, such as "Added by Dana on 7 Dec 2026, last changed by Sam on 9 Dec 2026" and "Moved from Proposal to Negotiation by Dana". It doesn't show in the tables, on the Dashboard or on Pipeline cards.
 - "Last changed" shows only after a record's first edit.
-- A person is shown by the name typed into their details in Supabase, or by their email when there is no name. The initials on the menu come from the same text. The sample data shows "Sample data" as who added it.
+- A person is shown by the name in their sign-in token when it carries one, or by their email when it doesn't. Supabase's dashboard has no box to type a name into (`research.md`, section 2), so until a way to set one is chosen, everyone shows by their email. The initials on the menu come from the same text. The sample data shows "Sample data" as who added it.
 - The initials are the first letters of the first and last words of a name, or the first two letters of an email.
 - Any saved change counts as "last changed", including a "Done" tick on a follow-up and a move on the pipeline. A stage change from the sample data names nobody.
 - Accountable keeps its own list of people, refreshed each time someone signs in, so a record still shows a person's name after they are removed from Supabase.
@@ -80,7 +80,9 @@ A small team shares one Accountable on the web. Everyone signs in and works on t
 ## Still to find out
 
 - Which kind of key the Supabase project signs tokens with. Checking a token with public keys needs the newer kind; if the project is on the old kind, Jon switches it in Supabase's dashboard. Checked at the start of the plan.
+  - Answer: the project publishes one public key of the newer kind, ES256, and the backend checks tokens with it (`research.md`, section 1). Still open: whether that key is the one signing now. The first real sign-in settles it, and no real token has been read yet.
 - Where a name typed in Supabase's dashboard ends up, and whether it reaches the token. Tested on the project during the build. The email is the fallback either way.
+  - Answer: the dashboard has no box for a name. A name kept under `name` in the person's details (`user_metadata`) reaches the token, and the backend reads it there (`research.md`, section 2). It was not tested on the project during the build, because nobody there has a name yet. Still open: how a name gets set at all.
 
 ## Success criteria
 

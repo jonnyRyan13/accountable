@@ -6,13 +6,13 @@ The documents are laid out for further changes: `docs/spec.md` describes the who
 
 The spec is split by product area (22 December 2026): `docs/spec.md` is now a short summary with an index, and the detail is in one file per area in `docs/specs/`. Nothing it says changed and every requirement ID is the same.
 
-**The spec is ahead of the code (22 December 2026).** `docs/spec.md` and the area files now describe the product with the multi-user change (`docs/changes/multi-user/intent.md`): sign-in, who did what, search, the menu, Supabase and Render. None of that is built yet. The new area files are `docs/specs/sign-in.md` and `docs/specs/search.md`. The mockup is chosen: `docs/changes/multi-user/mockups/final.html` (option A's bar, search list and menu, with option B's sign-in screen, from `top-bar-options.html`). Still to come for this change: the plan and the build. Still open: how a person gets a name (known limit 31); the mockup shows people by email.
+**The multi-user change is built and has run on Supabase, and not yet on Render (22 December 2026).** On the `multi-user` branch the app has sign-in, who did what, search across all records, a user menu with the theme, and everything needed to deploy: `docs/changes/multi-user/intent.md` says what it is for and `plan.md` how it was built. The spec and the code agree again. All of it has been proved on the local SQLite file with the stand-in sign-in. On 22 December 2026 it also ran on Supabase: the first start made the tables with row level security on all seven, the sample data loaded, and Jon signed in with a real account in both `npm run dev` and the built app (`npm run start`) and added an organization, a contact and a deal. One thing waits for Jon: the service on Render. What is left is listed under "Multi-user: not done yet" below. The area files the change added are `docs/specs/sign-in.md` and `docs/specs/search.md`, and the chosen mockup is `docs/changes/multi-user/mockups/final.html`.
 
 Where an older note below says "section 4" or "section 8" of the spec, that is now `docs/specs/look-and-feel.md` or `docs/specs/known-limits.md`.
 
 ## How to run
 
-You need Node.js 24 or later (with npm) and [uv](https://docs.astral.sh/uv/). uv fetches Python 3.12 by itself. The tests also need Google Chrome installed.
+You need Node.js 26 (with npm) and [uv](https://docs.astral.sh/uv/). uv fetches Python 3.12 by itself. The tests also need Google Chrome installed.
 
 Once, from the repo root:
 
@@ -21,14 +21,34 @@ npm install
 uv sync
 ```
 
+Then copy `.env.example` to `.env`. The copy works as it is: it switches on the stand-in sign-in, so the app runs on the local SQLite file, `backend/data/accountable.db`, and the sign-in screen shows two buttons, "Sign in as Dana Okafor" and "Sign in as Sam Rivera", with no password. With no `.env`, the app refuses to start and says why.
+
+To use the team's data and the real sign-in instead, take the stand-in line out of `.env` and fill in the three Supabase settings, as the file's own comments say. Use one way or the other: the app refuses to start with both.
+
 Then:
 
 | Command | Does |
 |---|---|
 | `npm run dev` | Starts the backend and the frontend together. Open http://localhost:5173. Ctrl+C stops both |
+| `npm run start` | Builds the frontend, then runs the built app as Render does: one server for the frontend and the API. Open http://localhost:8000 |
 | `npm run check` | Runs every check: formatting, the linters, the type checkers, then every test. `npm run check:quick` leaves out the Playwright tests, and `npm run format` fixes the formatting |
-| `npm test` | Runs only the tests: pytest, Vitest, then Playwright in Chrome. It starts its own copy of the app on ports 8001 and 5174 with its own database, so it never touches your data |
-| `npm run seed` | Resets the database to the sample data. It works while the app is running; refresh the browser afterwards |
+| `npm test` | Runs only the tests: pytest, Vitest, then Playwright in Chrome. It starts its own copy of the app on ports 8001 and 5174 with its own database and the stand-in sign-in. It never reads `.env`, so it never touches your data or Supabase |
+| `npm run seed` | Resets the database to the sample data. It works while the app is running; refresh the browser afterwards. When `.env` points at Supabase it refuses, unless it is run as `npm run seed -- --replace-team-data`, which replaces the team's data |
+
+`npm run dev`, `npm run start` and `npm run seed` follow `.env`. Check which database it names before running `npm run seed`.
+
+## How to deploy
+
+The team's copy runs on Render's free plan as one web service, described by `render.yaml`. Steps 1 to 4 were done on 22 December 2026; steps 5 and 6 have not been done yet.
+
+1. In Supabase, switch off "Allow new users to sign up", and add each person with an email and a password.
+2. With `.env` holding the three Supabase settings, run `npm run dev` once. The app makes the tables as it starts. It never loads the sample data there by itself.
+3. For sample data, run `npm run seed -- --replace-team-data`. It replaces every record in the team's database.
+4. Run `npm run start` and sign in, to see the built app working against Supabase on this computer.
+5. In Render, make a new Blueprint from the repo. Render reads `render.yaml` and asks for `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. `DATABASE_URL` is the session pooler's address, on port 5432. Never set `ACCOUNTABLE_STAND_IN` there.
+6. Merge to `main`. Render builds and deploys on every push to `main`, and checks the app at `/api/health`.
+
+In the first build's log, check that Node is version 26 and that the app starts. Known limit 41 in `docs/specs/known-limits.md` has the fallback for each. On the free plan the app sleeps after 15 minutes with no visits, and the next visit waits about a minute.
 
 ## Done so far
 
@@ -59,6 +79,11 @@ The build:
 - CI without the end-to-end tests (15 December 2026, on the `subagents` branch): the workflow now runs `npm run check:quick` in place of `npm run check`, so CI runs the format check, the linters, the type checkers, pytest and Vitest, and no longer runs Playwright. The step that uploaded the Playwright report is gone, and `playwright.config.ts` no longer writes an HTML report when `CI` is set, since nothing read it. The end-to-end tests now run only where someone runs `npm run check`. `docs/STANDARDS.md` still says "CI runs everything"; it was left for the user to change.
 - Hooks for the subagents (15 December 2026, on the `subagents` branch): `reviewer` has a read-only hook on Bash (`.claude/hooks/reviewer-read-only.mjs`) and `ui-check` has a hook that keeps saved files in `.playwright-mcp/` (`.claude/hooks/ui-check-screenshots.mjs`). Each is wired up in its agent file and described in `docs/standards/tooling.md`. Both were tested by feeding the scripts allowed and refused inputs, and then through the real subagents in a new Claude Code session, where each blocked what it should and let the rest through. A session that was open before the hooks were added does not pick them up.
 - Subagents (15 December 2026, on the `subagents` branch): two project subagents added in `.claude/agents/`, both on Sonnet. `reviewer` reviews a branch against `docs/REVIEW.md` and reports by severity; it has the read tools and Bash, and is told to run only commands that read. `ui-check` opens each page of the running app with the Playwright MCP server in both modes, saves screenshots in `.playwright-mcp/`, and checks them against the brand skill and `docs/spec.md`; it has no tool that edits files or runs commands. Both were run once on 15 December: `reviewer` on commit `0f4beeb`, and `ui-check` on the dashboard and the pipeline in both modes. Neither changed a file other than the screenshots.
+- Multi-user, phase 1 (22 December 2026, on the `multi-user` branch): sign-in and who did what are built, parts 1A to 1G of `docs/changes/multi-user/plan.md`. The app runs on SQLite with the stand-in sign-in (`ACCOUNTABLE_STAND_IN=1`), and the end-to-end tests sign in with it: every test starts signed in as Dana, and `e2e/sign-in.spec.ts` and `e2e/who.spec.ts` prove sign-in and who did what in a real browser. The first run on Supabase (plan steps 1F.4 and 1F.5) was done later the same day: tables made, sample data loaded, a real sign-in, an `ES256` signing key, row level security on every table and sign-ups off. Phases 2 to 4 are not finished.
+- Multi-user, phase 2 (22 December 2026, on the `multi-user` branch): search is built, parts 2A and 2B of `docs/changes/multi-user/plan.md`. `GET /api/search?q=` finds organizations, contacts and deals by part of a name, and a top bar on every screen holds the search box, with its list grouped by kind and worked by mouse or keyboard; `e2e/search.spec.ts` proves it in a real browser. The right end of the bar is empty and the sidebar's "Dark mode" button stays until the menu, in phase 3.
+- Multi-user, phase 3 (22 December 2026, on the `multi-user` branch): the user menu is built, parts 3A and 3B of `docs/changes/multi-user/plan.md`. A Sea Green circle with the person's initials sits at the right end of the top bar; its menu shows who is signed in, the theme (Light, Dark or System) and "Sign out". A new browser starts on System, which follows the device, and a choice made with the old sidebar button is kept; that button is gone. `e2e/menu.spec.ts` proves it in a real browser, and `e2e/mode.spec.ts` now chooses the theme through the menu.
+- Multi-user, phase 4 (22 December 2026, on the `multi-user` branch): deploying and the record, parts 4A and 4B of `docs/changes/multi-user/plan.md`. The backend serves the built frontend when `frontend/dist` is there, so the whole app is one web service; `npm run start` builds and runs it that way, and `render.yaml` describes the service for Render's free plan with no value for any Supabase setting. The spec was read against the code and corrected where the build ended up different, with known limits 33 to 41 added; `docs/TECH_STACK.md` now says where the data, the sign-in and the team's copy live; the `reviewer` agent reads the area files in `docs/specs/`; and what was noticed and left is in `docs/changes/multi-user/backlog.md`. After the final review's fixes, `npm run check` passes: 291 pytest tests, 217 Vitest tests and 86 Playwright tests. One Playwright test (`e2e/menu.spec.ts`, "the menu opens, moves and closes with the keyboard") failed once before that; the cause was the test's timing and it is fixed in the test; see the backlog.
+- Multi-user, the whole change (22 December 2026): what was built across the four phases. Everyone signs in, with Supabase Auth or, on the local SQLite file, the stand-in's two people. Every route but the health check and `GET /api/sign-in` refuses a request with no valid sign-in. Each organization, contact, deal and activity records who added it and who last changed it, and each stage change who made it; record pages and timelines show the names. A top bar on every screen holds a search box that finds organizations, contacts and deals by part of a name, and a menu under the person's initials with the theme (Light, Dark or System) and "Sign out". The data can live in Postgres on Supabase, with the tables made by migrations and locked to the browser's key, or in the local SQLite file. Five libraries were added: psycopg, Alembic, PyJWT with cryptography, `@supabase/supabase-js` and `@radix-ui/react-dropdown-menu`. The `reviewer` agent ran on all four phases and `ui-check` ran twice, and what they found was fixed.
 
 ## The walk-through
 
@@ -76,6 +101,43 @@ Done on 9 December 2026 in Chrome, driven through the Playwright MCP server the 
 | 8. Used end to end in a real browser, clean console | This walk-through |
 
 Finish checks: every control shows a 2 px focus ring (white in the sidebar, Cerulean elsewhere); movement is 150 ms and stops under reduced motion; at 1280 px no page scrolls sideways and no heading, figure, button or tag is cut off, and the board scrolls sideways inside its own area.
+
+## Multi-user: the walk-through
+
+Done on 22 December 2026 in Chrome, at 1280 px wide, with a script that clicks, types and drags the way a person would, once in light mode and once in dark. The app ran on a new SQLite file in a temporary folder with the stand-in sign-in; it was not started with `npm run dev`, and nothing touched Supabase. The screenshots were looked at one by one against `docs/specs/look-and-feel.md` and the brand skill.
+
+| What | Result |
+|---|---|
+| Sign in | Seen. Opening `/deals` signed out showed only the sign-in screen, in two halves, with the two stand-in buttons and the help line. Signing in as Dana Okafor landed on `/deals` |
+| Every screen | Seen in both modes: Dashboard, Organizations, Contacts, Deals, Pipeline, a page for each kind of record, the not-found page and "This record was deleted". No page scrolled sideways |
+| Add, edit and delete | Seen for an organization, a contact, a deal and an activity. A form saved empty said what was wrong beside the field. Each page read "Added by Dana Okafor on 22 Dec 2026", then ", last changed by Dana Okafor on 22 Dec 2026" after its first edit |
+| Activities | Seen. A call logged on a deal showed in its timeline with "Dana Okafor" beside the time; it was edited, its follow-up ticked Done, and deleted |
+| Move and undo | Seen. A card dragged from New to Qualified showed "moved to Qualified" with Undo; Undo put it back. Moved again, the deal's timeline read "Moved from New to Qualified by Dana Okafor" |
+| Search | Seen. "walk" listed one organization, one contact and one deal under their headings, with the match picked out. A search with no match read "No matches." A click opened the record and cleared the box, and the arrow keys with Enter opened one too |
+| The three themes | Seen. System followed the device both ways, Dark and Light held against it, the tick moved, and the choice was still there after a reload. The menu opened, moved and closed with the keyboard |
+| Sign out, sign in as Sam | Seen. "Sign out" showed the sign-in screen and Back did not bring the app back. As Sam Rivera the button read SR and the menu "Signed in as Sam Rivera". A sample record Sam edited read "Sample data, last changed by Sam Rivera on 22 Dec 2026" |
+| Console and requests | Clean. No error, no warning and no failed request in either mode, and no request to any address but the app's own. The one line in the console was the browser's own note for the 404 that opening a deleted record is meant to get |
+
+Two things seen once earlier in the build were watched for and not seen: the Dashboard and the first load of the Pipeline disagreeing (both read USD 434,250 expected revenue, in both modes), and an "Invalid hook call" from the menu.
+
+The intent's six success criteria, against the table in the plan's Proof:
+
+| | Criterion | Result |
+|---|---|---|
+| 1 | `npm run check` passes and never touches Supabase | Passes. The tests never read `.env`, and `test_config.py` proves `ACCOUNTABLE_DB` wins over `DATABASE_URL`. The run was made with `.env` as it is on this computer; it was not repeated with a different `.env`, because agents don't edit that file |
+| 2 | Signed out, nothing shows and every route refuses | `test_auth.py` and `e2e/sign-in.spec.ts` pass; seen in the walk-through |
+| 3 | Every record and activity shows who added it | `test_who.py` and `e2e/who.spec.ts` pass; seen in the walk-through |
+| 4 | Search finds each kind by part of a name, in any case | `test_search.py` and `e2e/search.spec.ts` pass; seen in the walk-through |
+| 5 | The theme is remembered, System follows the device, a new browser starts on System | `theme.test.ts` and `e2e/menu.spec.ts` pass; seen in the walk-through |
+| 6 | The built app runs here as on Render, against Supabase | **Not done.** It waits for Jon's word |
+
+## Multi-user: not done yet
+
+Done on 22 December 2026: the first run on Supabase, the three checks there (an `ES256` signing key, row level security on all seven tables, sign-ups off) and the built app signed in against Supabase, which is success criterion 6. What is left:
+
+- **Render.** Making the service from `render.yaml`, entering the three settings and merging to `main`. Two things are unproved until the first deploy: that Render honours the Node version pinned in `package.json`, and that `uv` is found when the app starts (known limit 41). This waits for Jon.
+- **A name for each person.** Supabase's dashboard has no box for one, so on the real sign-in everyone shows by their email until a way is chosen (known limit 31).
+- **An activity added on Supabase.** An organization, a contact and a deal were added with a real sign-in; an activity was not tried.
 
 ## Review findings
 
@@ -97,7 +159,7 @@ The `mvp` branch was reviewed against `docs/REVIEW.md` on 9 December 2026 (bugs,
 - An address that doesn't exist shows a bare "Page not found" heading.
 - The walk-through was in Chrome only, at 1280, 1440 and 1600 px wide.
 - The backend's restart-on-edit in `npm run dev` (for someone changing the code) wasn't tried in this session; starting, stopping and starting again were.
-- The limits the spec's section 8 already lists stand: one user, no sign-in, US dollars only.
+- The limits in `docs/specs/known-limits.md` stand. Since the multi-user change the app has sign-in and is shared by a team; it is still US dollars only.
 
 ## Changes made during the build
 
@@ -125,3 +187,19 @@ The `mvp` branch was reviewed against `docs/REVIEW.md` on 9 December 2026 (bugs,
 - Dark mode: `frontend/index.html` also has a three-line style that sets the browser's own dark page (`color-scheme`) for dark mode. In `npm run dev` the app's styles arrive with its script, so without it a dark-mode page was white for a moment. It names no color.
 - Dark mode: the end-to-end test for "dark from the first paint" holds the app's script back and checks the page is already marked dark and using the browser's dark page. It can't check the green background at that moment, because in `npm run dev` the tokens arrive with the script.
 - Dark mode: `tokens.test.ts` reads the style files from the disk, because Vitest hands CSS files to a test empty. It asks for Node's types in its first lines; no config file changed.
+- Multi-user: four existing backend test files needed an edit, where the plan expected only `conftest.py` to change. `test_seed.py` and `test_validation.py` each build their own client, which now signs in; `test_deletes.py` expects the list of people to be left alone; and `test_move_undo.py` compares everything but `updated_at`, because an undo counts as a change.
+- Multi-user: tests were added outside the plan's lists, in `frontend/src/auth/SignIn.test.tsx`, `frontend/src/lib/theme.test.ts`, `e2e/records.spec.ts` and `e2e/pipeline.spec.ts`.
+- Multi-user: the app refuses to start in two more cases than the plan named: with some but not all of the three Supabase settings, and with a `DATABASE_URL` that is not a Postgres address. The connection to Supabase asks for `sslmode=require` unless the address sets it. AUTH-10 and `docs/specs/technical.md` now say so.
+- Multi-user: a token with no email is refused, the two clocks may differ by 30 seconds, and a refused request gets one fresh token and one more try before the sign-in screen shows. AUTH-5 and AUTH-8 now say so.
+- Multi-user: a third sign-in message, "Accountable couldn't sign you in. Try again in a moment.", for a refusal that is neither a wrong password nor a service that can't be reached. The stand-in's sign-in screen has a help line.
+- Multi-user: the search matches and sorts in Python, not in the database, so SQLite and Postgres give the same list. An accent has to be typed to match. SEARCH-2, SEARCH-3 and SEARCH-7 say how.
+- Multi-user: the names of who added and last changed a record are sent on every answer that holds one record, not only when a page is opened. The lists carry the ids alone.
+- Multi-user: sample data that someone later edits reads "Sample data, last changed by" and the name. WHO-4 now says so.
+- Multi-user: Accountable's list of people is kept up to date on any request whose token carries a changed name or email, not only at sign-in. WHO-5 now says so.
+- Multi-user: the menu button's name for a screen reader is "Menu"; choosing a theme closes the menu; the menu has a loading line and an error line for the person's details; and a row reached with the keyboard has a focus ring. MENU-1 and MENU-2 now say so.
+- Multi-user: the theme holds for the visit when the browser blocks local storage. THEME-2 says so.
+- Multi-user: in the built app a missing file under `/assets/` answers 404, the page is sent with `Cache-Control: no-cache`, and an unknown address under `/api` answers 404 in JSON. `docs/specs/technical.md` has a section for the built app.
+- Multi-user: the server's access log is off in `npm run dev`, in `npm run start` and on Render, so what is typed into the search box is not logged.
+- Multi-user: the page starts 20 px from the top of the window, not 32 px, to match the mockup's top bar. Long names and emails now wrap in the short tables on record pages, which ends a sideways scroll at 1280 px that was there before this change (REC-3).
+- Multi-user: errors are the backend's own classes in `backend/app/errors.py`, where `docs/standards/python.md` asks for `HTTPException`. The standard was left as it is, for Jon to decide; see `docs/changes/multi-user/backlog.md`.
+- Multi-user: the intent said a person shows by the name "typed into their details in Supabase". Supabase's dashboard has no such box, so the name comes from the sign-in token when it is there, and the email shows otherwise. The intent has that one correction, and its two "Still to find out" items are answered.

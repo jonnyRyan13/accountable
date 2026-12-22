@@ -19,7 +19,8 @@ Edit only these. If the work needs another file, stop and say so.
 
 ## Done when
 
-- [ ] Every test listed under `test_search.py` in the plan's Proof is written and passes
-- [ ] The answer has the shape agreed in the plan, under "Phase 2: search"
-- [ ] The route refuses without a sign-in, and the route-walking test in `test_auth.py` covers it without being edited
-- [ ] Backend side: `uv run ruff format --check`, `uv run ruff check`, `uv run mypy` and `uv run pytest` pass
+- [x] Every test listed under `test_search.py` in the plan's Proof is written and passes
+- [x] The answer has the shape agreed in the plan, under "Phase 2: search"
+- [x] The route refuses without a sign-in, and the route-walking test in `test_auth.py` covers it without being edited
+- [x] Backend side: `uv run ruff format --check`, `uv run ruff check`, `uv run mypy` and `uv run pytest` pass
+  - Ruff, mypy and pytest pass.

@@ -394,3 +394,19 @@ test.describe('on a 1280 px window', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   })
 })
+
+test('signing out takes the message and its Undo away, so the next person cannot press it', async ({ page }) => {
+  const errors = watchConsole(page)
+  const deal = await newDeal(page, 'Sign-out test deal')
+  await openBoard(page)
+  await drag(page, card(page, deal.id), column(page, 'Won'), 0.2)
+  await expect(message(page, 'Sign-out test deal moved to Won')).toBeVisible()
+  await expect(undoButton(page)).toBeVisible()
+
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Sign out', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
+  await expect(page.locator('.toast')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Undo', exact: true })).toHaveCount(0)
+  expect(errors).toEqual([])
+})

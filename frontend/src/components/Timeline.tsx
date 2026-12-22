@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Activity, TimelineEntry } from '../api/types'
 import { formatDate, formatDateTime } from '../lib/dates'
+import { movedBy, personOrSample } from '../lib/who'
 import { EditActivity, LogActivity } from '../pages/ActivityForm'
 import { DeleteDialog } from './DeleteDialog'
 import { DoneCheckbox } from './DoneCheckbox'
@@ -39,9 +40,7 @@ export function Timeline({ entries, target }: Props) {
                     <span className="tag stage">Stage</span>
                     <span className="when">{formatDateTime(entry.when)}</span>
                   </div>
-                  <p className="entry-text">
-                    Moved from {entry.from_stage} to {entry.to_stage}
-                  </p>
+                  <p className="entry-text">{movedBy(entry.from_stage, entry.to_stage, entry.changed_by_name)}</p>
                   <DealLine id={entry.deal_id} name={entry.deal_name} />
                 </>
               )}
@@ -83,6 +82,7 @@ function ActivityEntry({
       <div className="entry-head">
         <span className={`tag ${entry.type.toLowerCase()}`}>{entry.type}</span>
         <span className="when">{formatDateTime(entry.when)}</span>
+        <span className="entry-who">{personOrSample(entry.created_by_name)}</span>
         <span className="entry-actions">
           <button type="button" className="btn-text" aria-label={`Edit: ${entry.description}`} onClick={onEdit}>
             Edit

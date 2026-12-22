@@ -1,14 +1,15 @@
 """Contacts: the people we deal with, including leads and customers."""
 
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy import Connection, Select, insert, select, update
 
-from backend.app import clock, db
+from backend.app import auth, clock, db
+from backend.app.auth import Person
 from backend.app.errors import FieldErrors, NotFound
 from backend.app.rules import deals as deal_rules
-from backend.app.rules import deletes
+from backend.app.rules import deletes, who
 from backend.app.rules import timeline as timeline_rules
 from backend.app.schemas import ContactFields, refuse_emptied, require
 from backend.app.tables import contacts, deals, organizations
@@ -25,10 +26,11 @@ def _select_contacts() -> Select[*tuple[Any, ...]]:  # the columns aren't known 
 
 
 def _get(conn: Connection, contact_id: int) -> dict[str, Any]:
+    """One contact, with the names of who added it and who last changed it (WHO-2). The list carries none."""
     row = conn.execute(_select_contacts().where(contacts.c.id == contact_id)).first()
     if row is None:
         raise NotFound()
-    return dict(row._mapping)
+    return who.name_people(conn, dict(row._mapping))
 
 
 def _check_organization(conn: Connection, data: dict[str, Any]) -> None:
@@ -48,7 +50,7 @@ def list_contacts() -> list[dict[str, Any]]:
 
 
 @router.post("", status_code=201)
-def add_contact(body: ContactFields) -> dict[str, Any]:
+def add_contact(body: ContactFields, person: Annotated[Person, Depends(auth.current_person)]) -> dict[str, Any]:
     data = body.given()
     require(data, NAME_NEEDED)
     with db.begin() as conn:
@@ -62,6 +64,7 @@ def add_contact(body: ContactFields) -> dict[str, Any]:
                 organization_id=data.get("organization_id"),
                 status=data.get("status") or "Lead",
                 created_at=clock.now(),
+                **who.added_by(person),
             )
         )
         key = result.inserted_primary_key
@@ -80,14 +83,16 @@ def get_contact(contact_id: int) -> dict[str, Any]:
 
 
 @router.patch("/{contact_id}")
-def edit_contact(contact_id: int, body: ContactFields) -> dict[str, Any]:
+def edit_contact(
+    contact_id: int, body: ContactFields, person: Annotated[Person, Depends(auth.current_person)]
+) -> dict[str, Any]:
     data = body.given()
     refuse_emptied(data, {**NAME_NEEDED, "status": "Choose Lead, Qualified or Customer."})
     with db.begin() as conn:
         _get(conn, contact_id)
         _check_organization(conn, data)
         if data:
-            conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**data))
+            conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**data, **who.changed_by(person)))
         return _get(conn, contact_id)
 
 

@@ -19,8 +19,8 @@ Edit only these. If the work needs another file, stop and say so.
 
 ## Done when
 
-- [ ] Every test listed under `test_built_frontend.py` in the plan's Proof is written and passes
-- [ ] `render.yaml` says `plan: free`, and holds no value for any Supabase setting
-- [ ] **Jon's word first:** `npm run start` runs the built app on this computer, signed in against Supabase (success criterion 6)
-- [ ] Creating the service in Render and entering the settings are left to Jon
-- [ ] `npm run check` passes
+- [x] Every test listed under `test_built_frontend.py` in the plan's Proof is written and passes
+- [x] `render.yaml` says `plan: free`, and holds no value for any Supabase setting
+- [x] **Jon's word first:** `npm run start` runs the built app on this computer, signed in against Supabase (success criterion 6)
+- [x] Creating the service in Render and entering the settings are left to Jon
+- [x] `npm run check` passes

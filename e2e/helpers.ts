@@ -10,6 +10,33 @@ export function watchConsole(page: Page): string[] {
   return errors
 }
 
+/** The stand-in's two people (AUTH-9), and the token each one's requests carry. */
+const TOKENS = { Dana: 'stand-in:dana', Sam: 'stand-in:sam' } as const
+const FULL_NAMES = { Dana: 'Dana Okafor', Sam: 'Sam Rivera' } as const
+export type PersonName = keyof typeof TOKENS
+
+/**
+ * For `test.use(signedOut)`: the tests in that file or group start with nobody signed in.
+ * It takes away both things playwright.config.ts gives every other test: Dana's saved sign-in,
+ * and Dana's token on every request. The browser puts that token on the app's own requests too,
+ * over the app's own, so a test that signs in as Sam must start signed out.
+ */
+export const signedOut = {
+  storageState: { cookies: [], origins: [] },
+  extraHTTPHeaders: {},
+}
+
+/** Sign in on the sign-in screen, as a person would. The test must have started signed out. */
+export async function signInAs(page: Page, name: PersonName) {
+  await page.getByRole('button', { name: `Sign in as ${FULL_NAMES[name]}`, exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toHaveCount(0)
+}
+
+/** The header for a signed-out test's own request to the API, made as this person. */
+export function tokenOf(name: PersonName): { Authorization: string } {
+  return { Authorization: `Bearer ${TOKENS[name]}` }
+}
+
 /** The open form or confirm dialog. */
 export function dialog(page: Page): Locator {
   return page.getByRole('dialog').or(page.getByRole('alertdialog'))

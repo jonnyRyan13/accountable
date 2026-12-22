@@ -24,7 +24,7 @@ Edit only these. If the work needs another file, stop and say so.
 
 ## Done when
 
-- [ ] Every test listed under `lib/who.test.ts` in the plan's Proof is written and passes
-- [ ] The initials rule is in `who.ts`, ready for the menu in 3B
-- [ ] Nothing about who shows in the tables, on the Dashboard or on Pipeline cards
-- [ ] Frontend side: `npm run lint -w frontend`, `npm run typecheck -w frontend` and `npm run test -w frontend` pass
+- [x] Every test listed under `lib/who.test.ts` in the plan's Proof is written and passes
+- [x] The initials rule is in `who.ts`, ready for the menu in 3B
+- [x] Nothing about who shows in the tables, on the Dashboard or on Pipeline cards
+- [x] Frontend side: `npm run lint -w frontend`, `npm run typecheck -w frontend` and `npm run test -w frontend` pass

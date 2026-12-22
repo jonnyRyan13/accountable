@@ -4,7 +4,7 @@ import { useDeal } from '../api/hooks'
 import { CloseDate } from '../components/CloseDate'
 import { DeleteDialog } from '../components/DeleteDialog'
 import { Money } from '../components/Money'
-import { Details, Section, Trail } from '../components/RecordParts'
+import { AddedBy, Details, Section, Trail } from '../components/RecordParts'
 import { StageTag } from '../components/StageTag'
 import { Timeline } from '../components/Timeline'
 import { QueryState } from '../components/States'
@@ -70,6 +70,7 @@ export function DealPage() {
               },
             ]}
           />
+          <AddedBy record={deal} />
         </Section>
 
         <div className="record-main">

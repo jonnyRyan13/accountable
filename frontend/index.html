@@ -7,14 +7,24 @@
     <title>Accountable</title>
     <script>
       // Set dark mode before the first paint, so the page never shows the other mode first (THEME-2).
-      // The key is MODE_KEY in src/lib/mode.ts, repeated here because this runs before any module.
-      try {
-        if (localStorage.getItem('accountable-mode') === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark')
+      // The key and the rule are THEME_KEY, readTheme() and saveTheme() in src/lib/theme.ts,
+      // repeated here because this runs before any module: change one, change the other.
+      // The rule: a stored 'dark' is dark, a stored 'light' is light, and anything else,
+      // nothing stored included, is System, which is dark when the device is (THEME-5).
+      ;(function () {
+        var stored = null
+        try {
+          stored = localStorage.getItem('accountable-mode')
+        } catch {
+          // Local storage is blocked: the app follows the device.
         }
-      } catch {
-        // Local storage is blocked: the app opens in light mode.
-      }
+        var dark =
+          stored === 'dark' ||
+          (stored !== 'light' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches)
+        if (dark) document.documentElement.setAttribute('data-theme', 'dark')
+      })()
     </script>
     <style>
       /* Until the app's styles arrive, the browser's own dark page stands in, not a white one. */

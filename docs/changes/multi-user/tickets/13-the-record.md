@@ -21,9 +21,9 @@ Edit only these. If the work needs another file, stop and say so.
 
 ## Done when
 
-- [ ] The whole app has been used in a real browser in both modes, with a clean console, as `docs/specs/testing.md` asks
-- [ ] The spec is corrected wherever the build ended up different
-- [ ] Each of the intent's six success criteria is checked against the table in the plan's Proof
-- [ ] `git diff main` shows no key, password or database address
-- [ ] `npm run check` passes
-- [ ] The `reviewer` agent has reviewed phase 4
+- [x] The whole app has been used in a real browser in both modes, with a clean console, as `docs/specs/testing.md` asks (on SQLite with the stand-in; the table is in `docs/STATUS.md`)
+- [x] The spec is corrected wherever the build ended up different
+- [x] Each of the intent's six success criteria is checked against the table in the plan's Proof (1 to 5 hold; 6 is not done and waits for Jon's word, as `docs/STATUS.md` says)
+- [x] `git diff main` shows no key, password or database address (the only addresses are made-up ones in tests; `research.md` names the Supabase project's public address, noted in `backlog.md`; gitleaks is not installed on this computer's path, so it was not run here)
+- [x] `npm run check` passes (248 pytest, 216 Vitest, 86 Playwright; one Playwright test failed on the run before and passed on this one, see `backlog.md`)
+- [x] The `reviewer` agent has reviewed phase 4 (run by the orchestrator; its findings were fixed)

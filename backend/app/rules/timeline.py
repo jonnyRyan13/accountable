@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy import Connection, or_, select
 
 from backend.app import clock
+from backend.app.rules import people
 from backend.app.rules.activities import activity_out
 from backend.app.tables import activities, deals, stage_changes
 
@@ -41,11 +42,26 @@ def _timeline(conn: Connection, contact_id: int | None, deal_names: dict[int, st
                     "from_stage": row.from_stage,
                     "to_stage": row.to_stage,
                     "when": row.changed_at,
+                    "changed_by": row.changed_by,
                 }
             )
+    _name_people(conn, entries)
     # Newest first; of two at the same moment, the one entered later.
     entries.sort(key=lambda entry: (entry["when"], entry["id"]), reverse=True)
     return entries
+
+
+def _name_people(conn: Connection, entries: list[dict[str, Any]]) -> None:
+    """Give each entry the name of who added the activity or made the stage change (WHO-2).
+
+    The name is empty on an entry from the sample data (WHO-4).
+    """
+    names = people.shown_names(conn, [entry.get("created_by") or entry.get("changed_by") for entry in entries])
+    for entry in entries:
+        if entry["kind"] == "activity":
+            entry["created_by_name"] = names.get(entry["created_by"])
+        else:
+            entry["changed_by_name"] = names.get(entry["changed_by"])
 
 
 def for_deal(conn: Connection, deal_id: int) -> list[dict[str, Any]]:

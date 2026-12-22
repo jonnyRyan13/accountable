@@ -23,30 +23,38 @@ const DARK = {
   dot: 'rgb(12, 46, 34)',
 }
 
-const toDark = (page: Page) => page.getByRole('button', { name: 'Dark mode', exact: true })
-const toLight = (page: Page) => page.getByRole('button', { name: 'Light mode', exact: true })
+const menuButton = (page: Page) => page.getByRole('button', { name: 'Menu', exact: true })
 const body = (page: Page) => page.locator('body')
 const panel = (page: Page) => page.locator('.panel').first()
 const sidebar = (page: Page) => page.locator('.sidebar')
 
+/** Choose a theme in the menu under the initials, as a person would (THEME-1). */
+async function chooseTheme(page: Page, theme: 'Light' | 'Dark' | 'System') {
+  await menuButton(page).click()
+  await page.getByRole('menuitemradio', { name: theme, exact: true }).click()
+  await expect(page.getByRole('menu')).toHaveCount(0)
+}
+const toDark = (page: Page) => chooseTheme(page, 'Dark')
+const toLight = (page: Page) => chooseTheme(page, 'Light')
+
 async function expectLight(page: Page) {
-  await expect(toDark(page)).toBeVisible()
+  await expect(menuButton(page)).toBeVisible()
   await expect(body(page)).toHaveCSS('background-color', LIGHT.page)
 }
 
 async function expectDark(page: Page) {
-  await expect(toLight(page)).toBeVisible()
+  await expect(menuButton(page)).toBeVisible()
   await expect(body(page)).toHaveCSS('background-color', DARK.page)
 }
 
 /** Open a screen and switch it to dark mode. */
 async function openDark(page: Page, path: string) {
   await page.goto(path)
-  await toDark(page).click()
+  await toDark(page)
   await expectDark(page)
 }
 
-test('the app starts in light mode', async ({ page }) => {
+test('on a light device the app starts in light mode', async ({ page }) => {
   const errors = watchConsole(page)
   await page.goto('/')
   await expectLight(page)
@@ -54,20 +62,20 @@ test('the app starts in light mode', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test('the button switches the whole app to dark mode and back, without a reload', async ({ page }) => {
+test('the menu switches the whole app to dark mode and back, without a reload', async ({ page }) => {
   const errors = watchConsole(page)
   await page.goto('/')
   await expect(panel(page)).toBeVisible()
   // A reload would lose this mark.
   await page.evaluate(() => ((window as any).stillHere = true))
 
-  await toDark(page).click()
+  await toDark(page)
   await expectDark(page)
   await expect(panel(page)).toHaveCSS('background-color', DARK.panel)
   await expect(sidebar(page)).toHaveCSS('background-color', DARK.sidebar)
   await expect(body(page)).toHaveCSS('color', DARK.ink)
 
-  await toLight(page).click()
+  await toLight(page)
   await expectLight(page)
   await expect(panel(page)).toHaveCSS('background-color', LIGHT.panel)
   await expect(sidebar(page)).toHaveCSS('background-color', LIGHT.sidebar)
@@ -83,7 +91,7 @@ test('the choice is remembered after a reload', async ({ page }) => {
   await expectDark(page)
   await expect(panel(page)).toHaveCSS('background-color', DARK.panel)
 
-  await toLight(page).click()
+  await toLight(page)
   await page.reload()
   await expectLight(page)
   expect(errors).toEqual([])
@@ -111,7 +119,7 @@ test('a remembered dark mode is there before the app itself has loaded', async (
   expect(errors).toEqual([])
 })
 
-test('the button is on every screen, and the mode holds from one to the next', async ({ page }) => {
+test('the menu is on every screen, and the mode holds from one to the next', async ({ page }) => {
   const errors = watchConsole(page)
   await openDark(page, '/')
 
@@ -143,7 +151,7 @@ test('switching mode changes nothing else on the screen', async ({ page }) => {
   const rows = await page.locator('table.table tbody tr').allTextContents()
   expect(rows.length).toBeGreaterThan(0)
 
-  await toDark(page).click()
+  await toDark(page)
   await expectDark(page)
   expect(page.url()).toBe(address)
   await expect(page.getByRole('searchbox')).toHaveValue('an')
@@ -241,7 +249,7 @@ test('the charts follow the mode', async ({ page }) => {
     ['light', LIGHT],
     ['dark', DARK],
   ] as const) {
-    if (mode === 'dark') await toDark(page).click()
+    if (mode === 'dark') await toDark(page)
     for (const chart of [revenue, wonLost]) {
       for (const part of parts) {
         await expect(part.of(chart).first(), `${mode} ${part.name}`).toHaveCSS(part.css, colors[part.name])

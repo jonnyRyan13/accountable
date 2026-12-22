@@ -63,9 +63,22 @@ export type Activity = {
   follow_up_state: FollowUpState
 }
 
-/** One line in a timeline: an activity, or a change of stage. */
+/**
+ * Who added a record and who last changed it (WHO-1), as a record's page carries it. Each name
+ * is the text to show: the person's name, or their email when they have no name. Nobody is
+ * recorded on the sample data, and nothing is "last changed" until the first edit, so any of
+ * these may be null. The tables' lists don't carry them at all, hence optional.
+ */
+export type Who = {
+  created_at?: string | null
+  created_by_name?: string | null
+  updated_at?: string | null
+  updated_by_name?: string | null
+}
+
+/** One line in a timeline: an activity, or a change of stage. Each names who, or nobody. */
 export type TimelineEntry =
-  | (Activity & { kind: 'activity'; when: string; deal_name: string | null })
+  | (Activity & { kind: 'activity'; when: string; deal_name: string | null; created_by_name?: string | null })
   | {
       kind: 'stage_change'
       id: number
@@ -74,11 +87,12 @@ export type TimelineEntry =
       from_stage: string
       to_stage: string
       when: string
+      changed_by_name?: string | null
     }
 
-export type OrganizationDetail = Organization & { contacts: Contact[]; deals: Deal[] }
-export type ContactDetail = Contact & { deals: Deal[]; timeline: TimelineEntry[] }
-export type DealDetail = Deal & { timeline: TimelineEntry[] }
+export type OrganizationDetail = Organization & Who & { contacts: Contact[]; deals: Deal[] }
+export type ContactDetail = Contact & Who & { deals: Deal[]; timeline: TimelineEntry[] }
+export type DealDetail = Deal & Who & { timeline: TimelineEntry[] }
 
 export type DeletePreview = { name: string; contacts: number; deals: number; activities: number }
 

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useOrganization } from '../api/hooks'
 import { DeleteDialog } from '../components/DeleteDialog'
-import { ContactsShortTable, DealsShortTable, Details, Section, Trail } from '../components/RecordParts'
+import { AddedBy, ContactsShortTable, DealsShortTable, Details, Section, Trail } from '../components/RecordParts'
 import { QueryState } from '../components/States'
 import { isGone } from '../lib/isGone'
 import { websiteHref, websiteLabel } from '../lib/website'
@@ -52,6 +52,7 @@ export function OrganizationPage() {
               { label: 'Notes', value: organization.notes },
             ]}
           />
+          <AddedBy record={organization} />
         </Section>
 
         <div className="record-main">

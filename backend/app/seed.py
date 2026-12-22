@@ -1,20 +1,27 @@
-"""The sample data (SEED-1 to SEED-4).
+"""The sample data (SEED-1 to SEED-6).
 
 The names are fixed lists, so the data is the same every time. Every date is worked out
-from clock.today(), so it always looks current. Running this module replaces the database:
+from clock.today(), so it always looks current. `npm run seed` runs this module, which replaces
+every record in the database. On Supabase it refuses without an extra word:
 
-    uv run python -m backend.app.seed
+    npm run seed -- --replace-team-data
 """
 
+import sys
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
-from sqlalchemy import insert
+from sqlalchemy import Connection, delete, func, insert, select
 
 from backend.app import clock, config, db, stages
-from backend.app.tables import activities, contacts, deals, metadata, organizations, stage_changes
+from backend.app.tables import activities, contacts, deals, organizations, stage_changes
 
 Row = dict[str, Any]  # a table row: column name to a value of that column's type
+
+# The tables the seed empties and refills, in an order that lets each row point at one already there.
+SAMPLE_TABLES = (organizations, contacts, deals, stage_changes, activities)
+# The extra word that lets the seed replace the team's data on Supabase (SEED-5).
+REPLACE_TEAM_DATA = "--replace-team-data"
 
 # (name, short name used in deal names, industry, website)
 ORGANIZATIONS = [
@@ -464,19 +471,44 @@ def _build() -> dict[str, list[Row]]:
     }
 
 
-def reset() -> dict[str, int]:
-    """Replace everything in the database with the sample data. Returns how many rows went in."""
+class Refused(Exception):
+    """The seed won't replace the team's data without being told to (SEED-5)."""
+
+
+def _move_id_counters(conn: Connection) -> None:
+    """Postgres only: start each table's next id after the sample rows, which came with ids of their own."""
+    for table in SAMPLE_TABLES:
+        counter = func.pg_get_serial_sequence(table.name, "id")
+        conn.execute(select(func.setval(counter, select(func.max(table.c.id)).scalar_subquery())))
+
+
+def reset(*, replace_team_data: bool = False) -> dict[str, int]:
+    """Replace every record in the database with the sample data. Returns how many rows went in.
+
+    The tables are brought up to date first, then emptied and refilled. The list of people is left alone.
+    """
+    if config.is_supabase() and not replace_team_data:
+        raise Refused(
+            "DATABASE_URL points at the team's database on Supabase, so nothing was changed. "
+            f"To replace the team's data with the sample data, run: npm run seed -- {REPLACE_TEAM_DATA}"
+        )
     rows = _build()
-    engine = db.engine()
-    with engine.begin() as conn:
-        metadata.drop_all(conn)
-        metadata.create_all(conn)
-        for table in (organizations, contacts, deals, stage_changes, activities):
+    db.migrate()
+    with db.begin() as conn:
+        for table in reversed(SAMPLE_TABLES):
+            conn.execute(delete(table))
+        for table in SAMPLE_TABLES:
             conn.execute(insert(table), rows[table.name])
+        if conn.dialect.name == "postgresql":
+            _move_id_counters(conn)
     return {name: len(found) for name, found in rows.items()}
 
 
 if __name__ == "__main__":
-    counts = reset()
+    try:
+        counts = reset(replace_team_data=REPLACE_TEAM_DATA in sys.argv[1:])
+    except Refused as refused:
+        sys.exit(str(refused))
     summary = ", ".join(f"{count} {name.replace('_', ' ')}" for name, count in counts.items())
-    print(f"Reset {config.database_path()} to the sample data: {summary}.")
+    where = "the team's database on Supabase" if config.is_supabase() else str(config.database_path())
+    print(f"Reset {where} to the sample data: {summary}.")

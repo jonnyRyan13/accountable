@@ -28,10 +28,10 @@ Edit only these. If the work needs another file, stop and say so.
 
 ## Done when
 
-- [ ] Every test listed under `UserMenu.test.tsx` and `e2e/menu.spec.ts` in the plan's Proof is written and passes
-- [ ] `e2e/mode.spec.ts` keeps its nine checks, choosing the theme through the menu
-- [ ] The menu is built on `@radix-ui/react-dropdown-menu` and matches the mockup in both modes
-- [ ] `ui-check` has looked at every screen with the menu and the search list open, in both modes
-- [ ] `docs/STATUS.md` has its line for phase 3
-- [ ] `npm run check` passes
-- [ ] The `reviewer` agent has reviewed phase 3
+- [x] Every test listed under `UserMenu.test.tsx` and `e2e/menu.spec.ts` in the plan's Proof is written and passes
+- [x] `e2e/mode.spec.ts` keeps its nine checks, choosing the theme through the menu
+- [x] The menu is built on `@radix-ui/react-dropdown-menu` and matches the mockup in both modes
+- [x] `ui-check` has looked at every screen with the menu and the search list open, in both modes (it ran, and what it found was fixed)
+- [x] `docs/STATUS.md` has its line for phase 3
+- [x] `npm run check` passes
+- [x] The `reviewer` agent has reviewed phase 3 (it ran, and what it found was fixed)

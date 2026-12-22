@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useContact } from '../api/hooks'
 import { DeleteDialog } from '../components/DeleteDialog'
-import { DealsShortTable, Details, Section, Trail } from '../components/RecordParts'
+import { AddedBy, DealsShortTable, Details, Section, Trail } from '../components/RecordParts'
 import { StatusTag } from '../components/StageTag'
 import { QueryState } from '../components/States'
 import { isGone } from '../lib/isGone'
@@ -59,6 +59,7 @@ export function ContactPage() {
               { label: 'Phone', value: contact.phone && <span className="num">{contact.phone}</span> },
             ]}
           />
+          <AddedBy record={contact} />
         </Section>
 
         <div className="record-main">

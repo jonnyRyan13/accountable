@@ -1,8 +1,12 @@
 """Short ways to make records through the API, and to look into the database."""
 
+import time
+from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
+import jwt
+from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
@@ -10,6 +14,66 @@ from backend.app import db, tables
 from backend.tests.conftest import TODAY
 
 Json = dict[str, Any]  # JSON from the API: any shape
+
+SUPABASE_URL = "https://project.supabase.example"
+PUBLISHABLE_KEY = "publishable-key-for-tests"
+
+
+def bearer(token: str) -> dict[str, str]:
+    """The header that carries a sign-in."""
+    return {"Authorization": f"Bearer {token}"}
+
+
+def signed_out(client: TestClient) -> TestClient:
+    """The same app, asked by somebody with no sign-in."""
+    return TestClient(client.app)
+
+
+def new_key() -> ec.EllipticCurvePrivateKey:
+    """A key pair made here, so a test signs its own tokens and nothing leaves the computer."""
+    return ec.generate_private_key(ec.SECP256R1())
+
+
+class OneKey:
+    """Stands in for the fetch of the Supabase project's public keys: always answers with this one."""
+
+    def __init__(self, public_key: ec.EllipticCurvePublicKey):
+        self._key = jwt.PyJWK.from_dict(jwt.algorithms.ECAlgorithm.to_jwk(public_key, as_dict=True))
+
+    def get_signing_key_from_jwt(self, _token: str) -> jwt.PyJWK:
+        return self._key
+
+
+def supabase_token(key: ec.EllipticCurvePrivateKey | str, *, algorithm: str = "ES256", **changes: object) -> str:
+    """A token as Supabase signs one for Ada Byron. A claim set to `None` is left out."""
+    now = int(time.time())
+    claims: dict[str, object] = {
+        "sub": "5f0c3a9e-0000-4000-8000-00000000ada1",
+        "email": "ada@accountable.example",
+        "aud": "authenticated",
+        "iss": f"{SUPABASE_URL}/auth/v1",
+        "iat": now,
+        "exp": now + 3600,
+        "user_metadata": {"name": "Ada Byron"},
+        **changes,
+    }
+    given = {name: value for name, value in claims.items() if value is not None}
+    return jwt.encode(given, key, algorithm=algorithm)
+
+
+@dataclass(frozen=True)
+class RealSignIn:
+    """The app with the stand-in off, and the key pair its tokens are checked against."""
+
+    client: TestClient
+    key: ec.EllipticCurvePrivateKey
+
+    def ask(self, method: str, path: str, token: str, **more: Any) -> Any:  # Any: passed on to the client
+        return self.client.request(method, path, headers=bearer(token), **more)
+
+    def me(self, **changes: object) -> Any:  # Any: the client's response
+        """Ask who is signed in, with a token signed by the right key."""
+        return self.ask("GET", "/api/me", supabase_token(self.key, algorithm="ES256", **changes))
 
 
 def days(n: int) -> str:

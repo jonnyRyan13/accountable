@@ -1,14 +1,15 @@
 """Organizations: the companies we do business with."""
 
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy import Connection, Select, case, func, insert, select, update
 
-from backend.app import clock, db, stages
+from backend.app import auth, clock, db, stages
+from backend.app.auth import Person
 from backend.app.errors import NotFound
 from backend.app.rules import deals as deal_rules
-from backend.app.rules import deletes
+from backend.app.rules import deletes, who
 from backend.app.schemas import OrganizationFields, refuse_emptied, require
 from backend.app.tables import contacts, deals, organizations
 
@@ -40,10 +41,11 @@ def _select_organizations() -> Select[*tuple[Any, ...]]:  # the columns aren't k
 
 
 def _get(conn: Connection, organization_id: int) -> dict[str, Any]:
+    """One organization, with the names of who added it and who last changed it (WHO-2). The list carries none."""
     row = conn.execute(_select_organizations().where(organizations.c.id == organization_id)).first()
     if row is None:
         raise NotFound()
-    return dict(row._mapping)
+    return who.name_people(conn, dict(row._mapping))
 
 
 @router.get("")
@@ -54,7 +56,9 @@ def list_organizations() -> list[dict[str, Any]]:
 
 
 @router.post("", status_code=201)
-def add_organization(body: OrganizationFields) -> dict[str, Any]:
+def add_organization(
+    body: OrganizationFields, person: Annotated[Person, Depends(auth.current_person)]
+) -> dict[str, Any]:
     data = body.given()
     require(data, NAME_NEEDED)
     with db.begin() as conn:
@@ -65,6 +69,7 @@ def add_organization(body: OrganizationFields) -> dict[str, Any]:
                 industry=data.get("industry"),
                 notes=data.get("notes"),
                 created_at=clock.now(),
+                **who.added_by(person),
             )
         )
         key = result.inserted_primary_key
@@ -86,13 +91,19 @@ def get_organization(organization_id: int) -> dict[str, Any]:
 
 
 @router.patch("/{organization_id}")
-def edit_organization(organization_id: int, body: OrganizationFields) -> dict[str, Any]:
+def edit_organization(
+    organization_id: int, body: OrganizationFields, person: Annotated[Person, Depends(auth.current_person)]
+) -> dict[str, Any]:
     data = body.given()
     refuse_emptied(data, NAME_NEEDED)
     with db.begin() as conn:
         _get(conn, organization_id)
         if data:
-            conn.execute(update(organizations).where(organizations.c.id == organization_id).values(**data))
+            conn.execute(
+                update(organizations)
+                .where(organizations.c.id == organization_id)
+                .values(**data, **who.changed_by(person))
+            )
         return _get(conn, organization_id)
 
 

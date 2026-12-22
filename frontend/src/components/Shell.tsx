@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { ModeToggle } from './ModeToggle'
+import { TopBar } from './TopBar'
+import { UserMenu } from './UserMenu'
 
 const LINKS = [
   { to: '/', label: 'Dashboard', end: true },
@@ -9,7 +10,7 @@ const LINKS = [
   { to: '/pipeline', label: 'Pipeline' },
 ]
 
-/** The frame round every screen: the sidebar and the page beside it (NAV-1). */
+/** The frame round every screen: the sidebar, and beside it the top bar above the page (NAV-1, NAV-4). */
 export function Shell() {
   return (
     <div className="app">
@@ -33,9 +34,9 @@ export function Shell() {
             </NavLink>
           ))}
         </nav>
-        <ModeToggle />
       </aside>
       <main className="main">
+        <TopBar end={<UserMenu />} />
         <Outlet />
       </main>
     </div>

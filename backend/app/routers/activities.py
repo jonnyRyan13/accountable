@@ -1,12 +1,14 @@
 """Activities: notes, calls and emails logged on a contact or a deal, with optional follow-ups."""
 
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy import Connection, delete, insert, select, update
 
-from backend.app import clock, db
+from backend.app import auth, clock, db
+from backend.app.auth import Person
 from backend.app.errors import FieldErrors, NotFound
+from backend.app.rules import who
 from backend.app.rules.activities import activity_out
 from backend.app.schemas import ActivityFields, refuse_emptied, require
 from backend.app.tables import activities, contacts, deals
@@ -35,7 +37,7 @@ def _check_relates_to(conn: Connection, data: dict[str, Any]) -> None:
 
 
 @router.post("", status_code=201)
-def log_activity(body: ActivityFields) -> dict[str, Any]:
+def log_activity(body: ActivityFields, person: Annotated[Person, Depends(auth.current_person)]) -> dict[str, Any]:
     data = body.given()
     require(data, NEEDED)
     with db.begin() as conn:
@@ -49,6 +51,7 @@ def log_activity(body: ActivityFields) -> dict[str, Any]:
                 happened_at=data.get("happened_at") or clock.now(),
                 follow_up_date=data.get("follow_up_date"),
                 done=bool(data.get("done")) and data.get("follow_up_date") is not None,
+                **who.added_by(person),
             )
         )
         key = result.inserted_primary_key
@@ -57,8 +60,13 @@ def log_activity(body: ActivityFields) -> dict[str, Any]:
 
 
 @router.patch("/{activity_id}")
-def edit_activity(activity_id: int, body: ActivityFields) -> dict[str, Any]:
-    """Edit an activity, or tick its follow-up done. What it relates to can't be changed."""
+def edit_activity(
+    activity_id: int, body: ActivityFields, person: Annotated[Person, Depends(auth.current_person)]
+) -> dict[str, Any]:
+    """Edit an activity, or tick its follow-up done: either counts as a change to it (WHO-1).
+
+    What it relates to can't be changed.
+    """
     data = body.given()
     refuse_emptied(data, {**NEEDED, "happened_at": "Enter when it happened."})
     values = {key: data[key] for key in ("type", "description", "happened_at", "follow_up_date", "done") if key in data}
@@ -74,7 +82,9 @@ def edit_activity(activity_id: int, body: ActivityFields) -> dict[str, Any]:
             # Done only means something on an activity with a follow-up date.
             values["done"] = False
         if values:
-            conn.execute(update(activities).where(activities.c.id == activity_id).values(**values))
+            conn.execute(
+                update(activities).where(activities.c.id == activity_id).values(**values, **who.changed_by(person))
+            )
         return _get(conn, activity_id)
 
 
