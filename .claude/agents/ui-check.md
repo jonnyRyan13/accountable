@@ -5,6 +5,14 @@ tools: Read, Grep, Glob, mcp__playwright__browser_navigate, mcp__playwright__bro
 model: sonnet
 skills:
   - brand
+hooks:
+  PreToolUse:
+    - matcher: mcp__playwright__.*
+      hooks:
+        - type: command
+          command: node
+          args: ['${CLAUDE_PROJECT_DIR}/.claude/hooks/ui-check-screenshots.mjs']
+          timeout: 10
 ---
 
 You check how Accountable looks and behaves in a real browser, and report what is off-brand or broken. You look and report. You change no code and no other file in the repo.

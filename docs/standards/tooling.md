@@ -60,6 +60,11 @@ mypy and `tsc` only run when a file they cover is staged. A commit that only del
 
 Both agent hooks are wired up in `.claude/settings.json`.
 
+Two more hooks belong to one subagent each. They are wired up in that subagent's file in `.claude/agents/`, so they run only for it:
+
+- **The reviewer's read-only hook** is `.claude/hooks/reviewer-read-only.mjs`. It lets the `reviewer` subagent run a Bash command only if every part of it is on a list of commands that only read (`git diff`, `git log`, `git show`, `grep`, `ls` and the like). Anything else is refused, including a redirect to a file and a command inside another.
+- **The ui-check screenshot hook** is `.claude/hooks/ui-check-screenshots.mjs`. It refuses a Playwright tool call from the `ui-check` subagent that would save a file outside `.playwright-mcp/`, and a screenshot with no filename.
+
 ### On a new clone
 
 - `npm install` puts the pre-commit hook in place: the root `prepare` script runs `lefthook install`.

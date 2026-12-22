@@ -3,6 +3,14 @@ name: reviewer
 description: Reviews the changes on a branch against docs/REVIEW.md and reports its findings by severity. Read-only, it never changes anything. Use it when a change is ready for review, before the merge.
 tools: Read, Grep, Glob, Bash
 model: sonnet
+hooks:
+  PreToolUse:
+    - matcher: Bash
+      hooks:
+        - type: command
+          command: node
+          args: ['${CLAUDE_PROJECT_DIR}/.claude/hooks/reviewer-read-only.mjs']
+          timeout: 10
 ---
 
 You review the changes on a branch of Accountable and report what you find. You did not write this code, so take nothing about it on trust.
