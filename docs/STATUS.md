@@ -4,6 +4,8 @@ The MVP is built: all nine phases of `docs/changes/mvp/plan.md` (0 to 8) are don
 
 The documents are laid out for further changes: `docs/spec.md` describes the whole product as it stands and is the first thing to read, and each change has a folder, `docs/changes/<branch name>/`, with its own `intent.md` and `plan.md`. The MVP's are in `docs/changes/mvp/`.
 
+The spec is split by product area (22 December 2026): `docs/spec.md` is now a short summary with an index, and the detail is in one file per area in `docs/specs/`. Nothing it says changed and every requirement ID is the same. Where an older note below says "section 4" or "section 8" of the spec, that is now `docs/specs/look-and-feel.md` or `docs/specs/known-limits.md`.
+
 ## How to run
 
 You need Node.js 24 or later (with npm) and [uv](https://docs.astral.sh/uv/). uv fetches Python 3.12 by itself. The tests also need Google Chrome installed.
