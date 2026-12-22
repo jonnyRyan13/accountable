@@ -4,7 +4,11 @@ The MVP is built: all nine phases of `docs/changes/mvp/plan.md` (0 to 8) are don
 
 The documents are laid out for further changes: `docs/spec.md` describes the whole product as it stands and is the first thing to read, and each change has a folder, `docs/changes/<branch name>/`, with its own `intent.md` and `plan.md`. The MVP's are in `docs/changes/mvp/`.
 
-The spec is split by product area (22 December 2026): `docs/spec.md` is now a short summary with an index, and the detail is in one file per area in `docs/specs/`. Nothing it says changed and every requirement ID is the same. Where an older note below says "section 4" or "section 8" of the spec, that is now `docs/specs/look-and-feel.md` or `docs/specs/known-limits.md`.
+The spec is split by product area (22 December 2026): `docs/spec.md` is now a short summary with an index, and the detail is in one file per area in `docs/specs/`. Nothing it says changed and every requirement ID is the same.
+
+**The spec is ahead of the code (22 December 2026).** `docs/spec.md` and the area files now describe the product with the multi-user change (`docs/changes/multi-user/intent.md`): sign-in, who did what, search, the menu, Supabase and Render. None of that is built yet. The new area files are `docs/specs/sign-in.md` and `docs/specs/search.md`. The mockup is chosen: `docs/changes/multi-user/mockups/final.html` (option A's bar, search list and menu, with option B's sign-in screen, from `top-bar-options.html`). Still to come for this change: the plan and the build. Still open: how a person gets a name (known limit 31); the mockup shows people by email.
+
+Where an older note below says "section 4" or "section 8" of the spec, that is now `docs/specs/look-and-feel.md` or `docs/specs/known-limits.md`.
 
 ## How to run
 

@@ -4,10 +4,11 @@ Part of the spec. `docs/spec.md` is the summary and the index: read it first.
 
 ## Light and dark mode
 
-- **THEME-1** A button at the foot of the sidebar, so on every screen, switches between light and dark mode. It reads "Dark mode" in light mode and "Light mode" in dark mode. The whole app changes at once, without a reload, and nothing else on the screen changes: the address, any open form and any search stay as they were. The button works with the keyboard like any other.
-- **THEME-2** The app opens in light mode the first time. After that it opens in the mode last chosen, after a refresh and after a restart, and it is in that mode from the first thing it shows, without showing the other mode first. The choice is kept in the browser's local storage, not in the database: `npm run seed` doesn't reset it, and another browser starts in light mode. The app doesn't follow the computer's own light or dark setting.
-- **THEME-3** Everything follows the mode: every screen, the sidebar, tables, forms, dialogs, messages, tags, a card while it is dragged, and the charts with their axes, legends and tooltips.
+- **THEME-1** The menu under the person's initials (MENU-1), so on every screen, holds the theme: Light, Dark or System. The whole app changes at once, without a reload, and nothing else on the screen changes: the address, any open form and any search stay as they were. The choice works with the keyboard like any other.
+- **THEME-2** A browser with no saved choice starts on System. After that the app opens with the choice last made, after a refresh and after a restart, and it is in the right mode from the first thing it shows, the sign-in screen included, without showing the other mode first. The choice is kept in the browser's local storage, not in the database: `npm run seed` doesn't reset it, and another browser starts on System. A choice of light or dark made with the earlier sidebar button is kept.
+- **THEME-3** Everything follows the mode: every screen, the sign-in screen, the sidebar, the top bar, the menu, the search results, tables, forms, dialogs, messages, tags, a card while it is dragged, and the charts with their axes, legends and tooltips.
 - **THEME-4** In dark mode, text is at least 4.5:1 against its background. Bold text at 14 px or more may be 3:1.
+- **THEME-5** System follows the device's own light or dark setting. When that setting changes while the app is open, the app changes with it, without a reload.
 
 ## Look and feel
 
@@ -25,7 +26,7 @@ The fonts are installed as npm packages and served by the app (GEN-3), not loade
 
 ### Color
 
-Light mode is the default. Dark mode is green: a dark green page, with the sidebar, panels and dialogs in different shades of green. The brand colors mean the same in both modes.
+There is a light mode and a dark mode. Dark mode is green: a dark green page, with the sidebar, panels and dialogs in different shades of green. The brand colors mean the same in both modes.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|

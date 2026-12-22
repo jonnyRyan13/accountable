@@ -12,6 +12,7 @@ Part of the spec. `docs/spec.md` is the summary and the index: read it first.
 | Job title | Optional |
 | Organization | Optional |
 | Status | Lead, Qualified or Customer. A new contact starts as Lead. A lead is a contact with the Lead status; there is no separate list of leads |
+| Added by, last changed by | Set by the app; see WHO-1 |
 
 ## The Contacts table
 

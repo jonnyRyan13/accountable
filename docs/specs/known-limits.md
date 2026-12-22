@@ -17,7 +17,7 @@ These are known and accepted as the product stands. Each is a candidate for a la
 
 7. **White text on Cerulean and on Raspberry is under the usual contrast level for small text** (about 4.0:1 and 3.6:1; the level is 4.5:1). The app uses white on them only in bold at 14 px or more, and uses the darker versions for small text and tags. The brand skill could say this.
 8. **Six stages, five brand colors.** The app adds a Slate tint of Midnight for Negotiation so that Won can be Sea Green and Lost Raspberry. The alternative is to follow the brand's order strictly and give up green for Won.
-9. **"From Google Fonts" conflicts with "needs no internet".** The fonts are bundled with the app instead.
+9. **"From Google Fonts" conflicts with serving every asset from the app (GEN-3).** The fonts are bundled with the app instead.
 10. **"No outline" on panels leaves inputs and table rows without edges.** The app treats that rule as being about panels: inputs get a full thin border and rows a thin divider inside the panel.
 11. **Money format.** The brand asks for the currency every time. `USD 48,000` is clear but wide; the funnel and the chart axes need the short form in GEN-4. Pipeline cards have room for the full figure.
 
@@ -34,7 +34,19 @@ These are known and accepted as the product stands. Each is a candidate for a la
 
 ### Light and dark mode
 
-20. **The mode belongs to the browser, not to the data.** It is the one choice that isn't in the database (THEME-2), so it doesn't follow the user to another browser, and clearing the browser's site data puts the app back in light mode. A settings table would fix both when there is more than one setting to keep.
-21. **The app ignores the computer's own dark setting.** Someone whose computer is in dark mode still gets light mode until they switch. Following the computer the first time, and the user's choice after that, is a small later change.
-22. **Three brand colors are dim as fills on dark green.** Against a dark panel Cerulean is about 3.7:1, Raspberry about 4.1:1 and the light-mode Slate about 2.9:1. Cerulean and Raspberry are clear enough for a bar, a band or a button, but not for small text, which is why each has a lighter text version in dark mode. Slate is lightened for dark mode altogether.
-23. **The mockups are light mode only.** Dark mode has no mockup; the screenshots in `docs/changes/dark-mode/` are the record of how it looks.
+20. **The theme belongs to the browser, not to the person.** It is the one choice that isn't in the database (THEME-2), so it doesn't follow a person to another browser, and clearing the browser's site data puts the app back on System. Keeping it with the person would fix both.
+21. **Three brand colors are dim as fills on dark green.** Against a dark panel Cerulean is about 3.7:1, Raspberry about 4.1:1 and the light-mode Slate about 2.9:1. Cerulean and Raspberry are clear enough for a bar, a band or a button, but not for small text, which is why each has a lighter text version in dark mode. Slate is lightened for dark mode altogether.
+22. **The mockups are light mode only.** Dark mode has no mockup; the screenshots in `docs/changes/dark-mode/` are the record of how it looks.
+
+### Sharing and sign-in
+
+23. **The last save wins.** When two people save the same record at the same moment, the second save replaces the first, with no warning.
+24. **Other people's changes don't appear by themselves.** A screen shows what someone else changed the next time it loads its data, such as after a refresh or a move to another page.
+25. **Deleting leaves no trace of who deleted.** The record is gone, and so is the line that said who added it.
+26. **Everyone can do everything.** Anyone who can sign in can delete an organization with all its contacts and deals (DEL-1). Roles would be a later change.
+27. **A forgotten password needs whoever manages Supabase.** There is no reset in the app (AUTH-2).
+28. **The free plan sleeps.** Render puts the app to sleep after 15 minutes with no visits, and the next visit waits about a minute.
+29. **Search shows five of each kind and no more.** With more than five matches, the way to the rest is to type more of the name (SEARCH-3).
+30. **A new name shows after the next sign-in.** Accountable refreshes a person's name when they sign in (WHO-5), so a name changed in Supabase shows late.
+31. **Open decision: there is no easy way to give a person a name.** Supabase's dashboard has no box for a name when a person is added: it takes an email and a password only. A name can be set only by other routes, which `docs/changes/multi-user/research.md` lists. Until one is chosen, everyone shows by their email (WHO-4).
+32. **To confirm with the first real sign-in: the key the Supabase project signs with.** AUTH-8 needs the public-key kind. The project publishes one such key (ES256), which is very likely the one in use. The first real token settles it.

@@ -1,0 +1,926 @@
+<!doctype html>
+<!--
+  PROTOTYPE, throwaway. Three options for the top bar, the menu, the search results and the
+  sign-in screen of the multi-user change (docs/changes/multi-user/intent.md).
+  Switch with the bar at the foot of the page, the arrow keys, or the address:
+    ?variant=A|B|C  &view=bar|search|menu|signin  &theme=light|dark
+  Nothing here is wired to the app. Fonts load from Google Fonts; the app bundles them.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Top bar options (prototype)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --page: #f0f4f5;
+        --panel: #ffffff;
+        --raised: #ffffff;
+        --ink: #073b4c;
+        --ink-soft: #52727d;
+        --line: #dde5e7;
+        --border: #cdd8db;
+        --mist: #cdd8db;
+        --sidebar: #073b4c;
+        --midnight: #073b4c;
+        --green: #06d6a0;
+        --green-text: #047a5c;
+        --green-tint: #ddf8f0;
+        --marigold-text: #8a5a00;
+        --marigold-tint: #fff1d2;
+        --coral-text: #b5482a;
+        --coral-tint: #fde5dd;
+        --cerulean-text: #0e7396;
+        --cerulean-tint: #dceef5;
+        --raspberry-text: #c72c52;
+        --focus: #118ab2;
+        --row-hover: #f7fafa;
+        --wash: rgba(7, 59, 76, 0.05);
+        --scrim: rgba(7, 59, 76, 0.45);
+        --shadow: 0 1px 2px rgba(7, 59, 76, 0.05), 0 4px 16px rgba(7, 59, 76, 0.04);
+        --shadow-raised: 0 4px 12px rgba(7, 59, 76, 0.12), 0 16px 40px rgba(7, 59, 76, 0.16);
+        --sans: 'Instrument Sans', system-ui, sans-serif;
+        --serif: 'Instrument Serif', Georgia, serif;
+        --mono: 'JetBrains Mono', ui-monospace, monospace;
+      }
+      :root[data-theme='dark'] {
+        --page: #061f17;
+        --panel: #0c2e22;
+        --raised: #143d2e;
+        --ink: #cdd8db;
+        --ink-soft: #8fb5a5;
+        --line: #24503f;
+        --border: #3f7460;
+        --sidebar: #03140e;
+        --green-text: #06d6a0;
+        --green-tint: #0f4534;
+        --marigold-text: #ffc145;
+        --marigold-tint: #4a3a10;
+        --coral-text: #f78c6b;
+        --coral-tint: #55291c;
+        --cerulean-text: #5cc4e6;
+        --cerulean-tint: #0e3f52;
+        --raspberry-text: #ff8fa8;
+        --focus: #5cc4e6;
+        --row-hover: #113528;
+        --wash: rgba(205, 216, 219, 0.06);
+        --scrim: rgba(0, 0, 0, 0.6);
+        --shadow: none;
+        --shadow-raised: none;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 14px/1.45 var(--sans);
+        min-width: 1264px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      .hide {
+        display: none !important;
+      }
+
+      /* The app behind the options: sidebar and a stand-in Dashboard. */
+      .app {
+        display: grid;
+        grid-template-columns: 232px 1fr;
+        min-height: 100vh;
+      }
+      .sidebar {
+        background: var(--sidebar);
+        color: var(--mist);
+        padding: 28px 16px;
+        display: flex;
+        flex-direction: column;
+      }
+      .brand {
+        padding: 0 12px 28px;
+      }
+      .brand-name {
+        color: #fff;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand-mark {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: var(--green);
+        display: inline-block;
+      }
+      .brand-tag {
+        font: italic 16px var(--serif);
+        margin-top: 4px;
+        color: var(--mist);
+      }
+      .nav a {
+        display: block;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-weight: 500;
+        margin-bottom: 4px;
+        color: inherit;
+        text-decoration: none;
+      }
+      .nav a.current {
+        background: var(--green);
+        color: var(--midnight);
+        font-weight: 600;
+      }
+      .main {
+        padding: 20px 36px 48px;
+        min-width: 0;
+        position: relative;
+      }
+      .page-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+      .page-head h1 {
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .date {
+        font: 13px var(--mono);
+        color: var(--ink-soft);
+      }
+      .panel {
+        background: var(--panel);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        padding: 24px;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+      .kpi-label {
+        color: var(--ink-soft);
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .kpi-value {
+        font: 600 26px var(--mono);
+        letter-spacing: -0.02em;
+        margin: 6px 0 4px;
+      }
+      .kpi-value small {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink-soft);
+        margin-right: 4px;
+      }
+      .kpi-note {
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
+      .charts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      .charts .panel {
+        height: 300px;
+      }
+      .charts h2 {
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .ghost {
+        margin-top: 24px;
+        height: 200px;
+        border-radius: 8px;
+        background: var(--wash);
+      }
+
+      /* Shared pieces */
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 20px;
+        position: relative;
+      }
+      .search {
+        position: relative;
+      }
+      .search input {
+        width: 100%;
+        height: 40px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--raised);
+        color: var(--ink);
+        font: 14px var(--sans);
+        padding: 0 12px 0 38px;
+        outline: none;
+      }
+      .search input::placeholder {
+        color: var(--ink-soft);
+      }
+      .search.open input {
+        outline: 2px solid var(--focus);
+        outline-offset: 1px;
+      }
+      .search svg {
+        position: absolute;
+        left: 12px;
+        top: 11px;
+        width: 18px;
+        height: 18px;
+        stroke: var(--ink-soft);
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+      }
+      .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--green);
+        color: var(--midnight);
+        font-weight: 700;
+        font-size: 14px;
+        letter-spacing: 0.02em;
+        flex: none;
+        display: inline-grid;
+        place-items: center;
+        padding: 0;
+      }
+      .avatar.on {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .pop {
+        position: absolute;
+        z-index: 5;
+        background: var(--raised);
+        border-radius: 12px;
+        box-shadow: var(--shadow-raised);
+        padding: 8px;
+      }
+      :root[data-theme='dark'] .pop {
+        outline: 1px solid var(--line);
+      }
+      .group {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-soft);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 10px 10px 4px;
+      }
+      .hit {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        font-weight: 500;
+      }
+      .hit.marked {
+        background: var(--cerulean-tint);
+      }
+      .hit b {
+        font-weight: 700;
+        color: var(--cerulean-text);
+      }
+      .hit .meta {
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--ink-soft);
+        white-space: nowrap;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      .tag.won {
+        background: var(--green-tint);
+        color: var(--green-text);
+      }
+      .tag.proposal {
+        background: var(--coral-tint);
+        color: var(--coral-text);
+      }
+      .tag.qualified {
+        background: var(--marigold-tint);
+        color: var(--marigold-text);
+      }
+      .who {
+        padding: 8px 10px 10px;
+      }
+      .who .mail {
+        font-weight: 600;
+      }
+      .who .sub {
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
+      .label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-soft);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 8px 10px 4px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        font-weight: 500;
+      }
+      .row.marked {
+        background: var(--wash);
+      }
+      .tick {
+        width: 16px;
+        text-align: center;
+        color: var(--green-text);
+        font-weight: 700;
+      }
+      .gap {
+        height: 8px;
+      }
+      .seg {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        background: var(--wash);
+        border-radius: 8px;
+        padding: 4px;
+        margin: 0 10px;
+      }
+      .seg span {
+        text-align: center;
+        padding: 7px 0;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: 13px;
+      }
+      .seg span.cur {
+        background: var(--green);
+        color: var(--midnight);
+        font-weight: 600;
+      }
+      .btn {
+        display: block;
+        width: 100%;
+        height: 40px;
+        border-radius: 8px;
+        border: 0;
+        background: var(--green);
+        color: var(--midnight);
+        font-weight: 600;
+      }
+      .btn.second {
+        background: var(--raised);
+        color: var(--ink);
+        border: 1px solid var(--border);
+      }
+
+      /* Option A: a quiet bar. Search on the left, initials on the right. */
+      .a .search {
+        width: 440px;
+      }
+      .a .avatar {
+        margin-left: auto;
+      }
+      .a .results {
+        left: 0;
+        top: 46px;
+        width: 440px;
+      }
+      .a .menu {
+        right: 0;
+        top: 48px;
+        width: 248px;
+      }
+
+      /* Option B: search in the middle, opening as a large panel over the page. */
+      .b.topbar {
+        justify-content: center;
+      }
+      .b .search {
+        width: 520px;
+      }
+      .b .person {
+        position: absolute;
+        right: 0;
+        top: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 40px;
+        padding: 0 14px 0 4px;
+        border-radius: 999px;
+        border: 0;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        font-weight: 500;
+      }
+      .b .person .avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+      }
+      .b .person.on {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .scrim {
+        position: fixed;
+        inset: 0;
+        background: var(--scrim);
+        z-index: 4;
+      }
+      .b .results {
+        position: fixed;
+        left: calc(50% + 116px);
+        transform: translateX(-50%);
+        top: 72px;
+        width: 640px;
+        padding: 12px;
+      }
+      .b .results .search {
+        width: 100%;
+        margin-bottom: 4px;
+      }
+      .b .results .hit {
+        padding: 10px;
+      }
+      .keys {
+        display: flex;
+        gap: 16px;
+        padding: 10px 10px 4px;
+        font-size: 12px;
+        color: var(--ink-soft);
+      }
+      .keys kbd {
+        font: 600 11px var(--mono);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 1px 5px;
+        margin-right: 4px;
+      }
+      .b .menu {
+        right: 0;
+        top: 48px;
+        width: 288px;
+        padding: 12px;
+      }
+      .b .menu .who {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 4px 14px;
+      }
+
+      /* Option C: no bar of its own. Search and initials share the title's row. */
+      .c .tools {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        position: relative;
+      }
+      .c .search {
+        width: 300px;
+      }
+      .c .results {
+        right: 0;
+        top: 48px;
+        width: 760px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        padding: 12px;
+      }
+      .c .results .hit {
+        display: block;
+      }
+      .c .results .meta {
+        display: block;
+        margin-top: 2px;
+      }
+      .c .menu {
+        right: 0;
+        top: 48px;
+        width: 220px;
+      }
+      .c .menu .ico {
+        width: 18px;
+        text-align: center;
+        color: var(--ink-soft);
+      }
+      .c .menu .dot {
+        margin-left: auto;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+
+      /* Sign-in screens */
+      .signin {
+        min-height: 100vh;
+        display: grid;
+      }
+      .signin label {
+        display: block;
+        font-weight: 600;
+        font-size: 13px;
+        margin: 16px 0 6px;
+      }
+      .signin input {
+        width: 100%;
+        height: 44px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--raised);
+        color: var(--ink);
+        font: 15px var(--sans);
+        padding: 0 12px;
+      }
+      .signin .btn {
+        height: 44px;
+        margin-top: 24px;
+        font-size: 15px;
+      }
+      .signin .help {
+        margin-top: 16px;
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
+      .signin h1 {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .mark-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .mark-row .brand-mark {
+        width: 24px;
+        height: 24px;
+      }
+      .tagline {
+        font: italic 18px var(--serif);
+        color: var(--ink-soft);
+        margin-top: 4px;
+      }
+      /* A: one card in the middle of the page. */
+      .signin.sa {
+        place-items: center;
+      }
+      .sa .card {
+        width: 400px;
+        padding: 32px;
+      }
+      .sa .head {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      .sa .mark-row {
+        justify-content: center;
+      }
+      /* B: the name on a dark half, the form on the other. */
+      .signin.sb {
+        grid-template-columns: 44% 1fr;
+      }
+      .sb .dark {
+        background: var(--sidebar);
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 64px;
+      }
+      .sb .dark .mark-row {
+        font-size: 40px;
+      }
+      .sb .dark .brand-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+      }
+      .sb .dark .tagline {
+        font-size: 28px;
+        color: var(--mist);
+        margin-top: 12px;
+      }
+      .sb .form {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        width: 400px;
+        margin: 0 auto;
+      }
+      /* C: a dark page with one panel, the name inside it. */
+      .signin.sc {
+        background: var(--sidebar);
+        place-items: center;
+      }
+      .sc .card {
+        width: 440px;
+        padding: 40px;
+      }
+      .sc .tagline {
+        margin-bottom: 20px;
+      }
+
+      /* The prototype's own switcher. Not part of the design. */
+      .proto {
+        position: fixed;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        z-index: 50;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        background: #111;
+        color: #fff;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font: 600 13px var(--mono);
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+      }
+      .proto button {
+        background: #333;
+        border: 0;
+        color: #fff;
+        border-radius: 999px;
+        padding: 5px 10px;
+      }
+      .proto button.cur {
+        background: #ffc145;
+        color: #111;
+      }
+      .proto i {
+        font-style: normal;
+        opacity: 0.5;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div class="proto" id="proto"></div>
+
+    <script>
+      const VARIANTS = {
+        A: 'Quiet bar',
+        B: 'Centre search',
+        C: 'Title row',
+      };
+      const VIEWS = ['bar', 'search', 'menu', 'signin'];
+      const q = new URLSearchParams(location.search);
+      const st = {
+        variant: VARIANTS[q.get('variant')] ? q.get('variant') : 'A',
+        view: VIEWS.includes(q.get('view')) ? q.get('view') : 'bar',
+        theme: q.get('theme') === 'dark' ? 'dark' : 'light',
+      };
+
+      const glass =
+        '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+      const HINT = 'Search organizations, contacts and deals';
+      const box = (typed, open) =>
+        `<div class="search ${open ? 'open' : ''}">${glass}<input placeholder="${HINT}" value="${typed}" /></div>`;
+
+      // What a search for "nor" finds. The match is in bold.
+      const HITS = {
+        Organizations: [
+          ['<b>Nor</b>dic Freight', 'Logistics'],
+          ['<b>Nor</b>thwind Traders', 'Wholesale'],
+        ],
+        Contacts: [
+          ['Elea<b>nor</b> Voss', 'Harbor Mills'],
+          ['<b>Nor</b>a Patel', 'Northwind Traders'],
+        ],
+        Deals: [
+          ['<b>Nor</b>dic Freight onboarding', '<span class="tag qualified">Qualified</span>'],
+          ['<b>Nor</b>thwind renewal', '<span class="tag proposal">Proposal</span>'],
+          ['<b>Nor</b>thwind warehouse pilot', '<span class="tag won">Won</span>'],
+        ],
+      };
+      const groups = (wrap) =>
+        Object.entries(HITS)
+          .map(([kind, rows], g) => {
+            const body = rows
+              .map(
+                ([name, meta], i) =>
+                  `<div class="hit ${g === 0 && i === 0 ? 'marked' : ''}"><span>${name}</span><span class="meta">${meta}</span></div>`,
+              )
+              .join('');
+            const inner = `<div class="group">${kind}</div>${body}`;
+            return wrap ? `<div>${inner}</div>` : inner;
+          })
+          .join('');
+
+      const MAIL = 'dana@example.com';
+      const themeRows = (cur) =>
+        ['Light', 'Dark', 'System']
+          .map(
+            (t) =>
+              `<div class="row ${t === cur ? 'marked' : ''}"><span class="tick">${t === cur ? '✓' : ''}</span>${t}</div>`,
+          )
+          .join('');
+
+      function bar() {
+        const search = st.view === 'search';
+        const menu = st.view === 'menu';
+        if (st.variant === 'A')
+          return `<div class="topbar a">
+            ${box(search ? 'nor' : '', search)}
+            <button class="avatar ${menu ? 'on' : ''}" aria-label="Menu">DA</button>
+            ${search ? `<div class="pop results">${groups()}</div>` : ''}
+            ${
+              menu
+                ? `<div class="pop menu">
+                    <div class="who"><div class="sub">Signed in as</div><div class="mail">${MAIL}</div></div>
+                    <div class="label">Theme</div>${themeRows('System')}
+                    <div class="gap"></div>
+                    <div class="row"><span class="tick"></span>Sign out</div>
+                  </div>`
+                : ''
+            }
+          </div>`;
+        if (st.variant === 'B')
+          return `<div class="topbar b">
+            ${box('', false)}
+            <button class="person ${menu ? 'on' : ''}"><span class="avatar">DA</span>${MAIL}</button>
+            ${
+              search
+                ? `<div class="scrim"></div><div class="pop results">${box('nor', true)}${groups()}
+                    <div class="keys"><span><kbd>↑</kbd><kbd>↓</kbd>to move</span><span><kbd>Enter</kbd>to open</span><span><kbd>Esc</kbd>to close</span></div>
+                  </div>`
+                : ''
+            }
+            ${
+              menu
+                ? `<div class="pop menu">
+                    <div class="who"><span class="avatar">DA</span><div><div class="sub">Signed in as</div><div class="mail">${MAIL}</div></div></div>
+                    <div class="label" style="padding-left:4px">Theme</div>
+                    <div class="seg" style="margin:0 0 12px"><span>Light</span><span>Dark</span><span class="cur">System</span></div>
+                    <button class="btn second">Sign out</button>
+                  </div>`
+                : ''
+            }
+          </div>`;
+        return '';
+      }
+
+      function head() {
+        const title = '<h1>Dashboard</h1>';
+        if (st.variant !== 'C')
+          return `<div class="page-head">${title}<span class="date">22 Dec 2026</span></div>`;
+        const search = st.view === 'search';
+        const menu = st.view === 'menu';
+        const ico = { Light: '☀', Dark: '☾', System: '▭' };
+        return `<div class="page-head c">${title}
+          <div class="tools">
+            ${box(search ? 'nor' : '', search)}
+            <button class="avatar ${menu ? 'on' : ''}" aria-label="Menu">DA</button>
+            ${search ? `<div class="pop results">${groups(true)}</div>` : ''}
+            ${
+              menu
+                ? `<div class="pop menu">
+                    <div class="who"><div class="mail">${MAIL}</div></div>
+                    ${['Light', 'Dark', 'System']
+                      .map(
+                        (t) =>
+                          `<div class="row ${t === 'System' ? 'marked' : ''}"><span class="ico">${ico[t]}</span>${t}${t === 'System' ? '<span class="dot"></span>' : ''}</div>`,
+                      )
+                      .join('')}
+                    <div class="gap"></div>
+                    <div class="row"><span class="ico">→</span>Sign out</div>
+                  </div>`
+                : ''
+            }
+          </div>
+        </div>`;
+      }
+
+      const kpi = (label, value, note) =>
+        `<div class="panel"><div class="kpi-label">${label}</div><div class="kpi-value"><small>USD</small>${value}</div><div class="kpi-note">${note}</div></div>`;
+
+      function app() {
+        return `<div class="app">
+          <aside class="sidebar">
+            <div class="brand"><div class="brand-name"><span class="brand-mark"></span>Accountable</div>
+            <div class="brand-tag">Know where every deal stands</div></div>
+            <nav class="nav"><a class="current">Dashboard</a><a>Organizations</a><a>Contacts</a><a>Deals</a><a>Pipeline</a></nav>
+          </aside>
+          <main class="main">
+            ${bar()}${head()}
+            <div class="kpis">
+              ${kpi('Revenue won this month', '186,000', 'Up 12% from November')}
+              ${kpi('Open pipeline value', '1,240,000', '31 open deals')}
+              ${kpi('Expected revenue', '512,400', 'Value times probability')}
+              ${kpi('Largest open deal', '148,000', 'Northwind renewal')}
+            </div>
+            <div class="charts">
+              <div class="panel"><h2>Revenue won</h2><div class="ghost"></div></div>
+              <div class="panel"><h2>Deals won and lost</h2><div class="ghost"></div></div>
+            </div>
+          </main>
+        </div>`;
+      }
+
+      const fields = `
+        <label for="e">Email</label><input id="e" value="dana@example.com" />
+        <label for="p">Password</label><input id="p" type="password" value="password12" />
+        <button class="btn">Sign in</button>
+        <p class="help">Forgotten your password? Ask whoever added you.</p>`;
+      const mark = '<div class="mark-row"><span class="brand-mark"></span>Accountable</div>';
+      const tagline = '<div class="tagline">Know where every deal stands</div>';
+
+      function signin() {
+        if (st.variant === 'A')
+          return `<div class="signin sa"><div>
+            <div class="head">${mark}${tagline}</div>
+            <div class="panel card"><h1>Sign in</h1>${fields}</div></div></div>`;
+        if (st.variant === 'B')
+          return `<div class="signin sb">
+            <div class="dark">${mark}${tagline}</div>
+            <div class="form"><h1>Sign in</h1>${fields}</div></div>`;
+        return `<div class="signin sc"><div class="panel card">${mark}${tagline}${fields}</div></div>`;
+      }
+
+      function render() {
+        document.documentElement.dataset.theme = st.theme;
+        document.getElementById('root').innerHTML = st.view === 'signin' ? signin() : app();
+        const b = (key, val, text) =>
+          `<button data-k="${key}" data-v="${val}" class="${st[key] === val ? 'cur' : ''}">${text}</button>`;
+        document.getElementById('proto').innerHTML =
+          Object.keys(VARIANTS)
+            .map((v) => b('variant', v, v))
+            .join('') +
+          `<span>${VARIANTS[st.variant]}</span><i>|</i>` +
+          VIEWS.map((v) => b('view', v, v)).join('') +
+          '<i>|</i>' +
+          b('theme', 'light', 'light') +
+          b('theme', 'dark', 'dark');
+        const p = new URLSearchParams(st);
+        history.replaceState(null, '', '?' + p);
+      }
+
+      document.getElementById('proto').addEventListener('click', (e) => {
+        const t = e.target.closest('button');
+        if (!t) return;
+        st[t.dataset.k] = t.dataset.v;
+        render();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.target.matches('input, textarea, [contenteditable]')) return;
+        const keys = Object.keys(VARIANTS);
+        const i = keys.indexOf(st.variant);
+        if (e.key === 'ArrowRight') st.variant = keys[(i + 1) % keys.length];
+        else if (e.key === 'ArrowLeft') st.variant = keys[(i + keys.length - 1) % keys.length];
+        else return;
+        render();
+      });
+      if (q.get('shot')) document.getElementById('proto').classList.add('hide');
+      render();
+    </script>
+  </body>
+</html>

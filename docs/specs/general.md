@@ -2,13 +2,13 @@
 
 Part of the spec. `docs/spec.md` is the summary and the index: read it first.
 
-This file holds the rules for the whole app (GEN), the shell (NAV), the three tables (TBL), record pages (REC) and deleting (DEL).
+This file holds the rules for the whole app (GEN), the shell (NAV), the menu (MENU), the three tables (TBL), record pages (REC) and deleting (DEL).
 
 ## Rules that apply everywhere
 
-- **GEN-1** One user, no sign-in. The app opens on the Dashboard.
-- **GEN-2** Every change is saved to the database as it is made. It is there after a refresh and after a restart. The one thing kept elsewhere is the choice of light or dark mode, which stays in the browser (THEME-2).
-- **GEN-3** The app needs no internet connection. Fonts and every other asset are served from the app itself.
+- **GEN-1** Everyone signs in (AUTH-1). Signed in, the app opens on the Dashboard. Everyone works on the same records and can do everything.
+- **GEN-2** Every change is saved to the database as it is made. It is there after a refresh and after a restart. The one thing kept elsewhere is the choice of theme, which stays in the browser (THEME-2).
+- **GEN-3** Fonts and every other asset are served from the app itself. The app needs an internet connection only to reach Supabase, for sign-in and the team's data. On the local SQLite file with the stand-in sign-in (AUTH-9) it needs none.
 - **GEN-4** Money is whole US dollars, shown as `USD 48,000`. Where space is tight (chart axes, pipeline cards) it is shortened to `USD 48K` or `USD 1.2M`, with the full figure on hover.
 - **GEN-5** Dates are shown as `7 Dec 2026`. "Today" is the date on the user's computer.
 - **GEN-6** A light mode and a dark mode (THEME-1 to THEME-4), both designed for a window 1280 px wide or more. Below that the page scrolls sideways; nothing overlaps or is cut off. The page's minimum width is 1264 px, so a 1280 px window with a scrollbar doesn't scroll sideways.
@@ -17,13 +17,19 @@ This file holds the rules for the whole app (GEN), the shell (NAV), the three ta
 
 ## Shell
 
-- **NAV-1** A sidebar on the left holds the Accountable name, five links (Dashboard, Organizations, Contacts, Deals, Pipeline) and, at its foot, the switch between light and dark mode (THEME-1). The current section is marked.
+- **NAV-1** A sidebar on the left holds the Accountable name and five links (Dashboard, Organizations, Contacts, Deals, Pipeline). The current section is marked.
 - **NAV-2** Every screen has its own address, so refresh, back and forward work, and a record's page can be bookmarked: `/`, `/organizations`, `/organizations/12`, `/contacts`, `/contacts/7`, `/deals`, `/deals/31`, `/pipeline`.
 - **NAV-3** Record pages show where they are, such as "Deals / Northwind renewal", with the first part a link back to the table.
+- **NAV-4** A top bar on every screen, above the page's title, holds the search box (SEARCH-1) at its left end and the menu button (MENU-1) at its right end. It sits on the page's background, with no fill of its own and, as the brand asks, no line across the page. Its layout is `docs/changes/multi-user/mockups/final.html`.
+
+## The menu
+
+- **MENU-1** The menu button is a Sea Green circle with the signed-in person's initials (WHO-4). Opening it shows "Signed in as" with the person's name, or their email when they have no name; then, under the heading "Theme", three rows, Light, Dark and System, with a tick on the current one (THEME-1); then "Sign out" (AUTH-6).
+- **MENU-2** The menu works with the keyboard like any other: Enter or Space opens it, the arrow keys move through it, and Escape closes it.
 
 ## Tables (Organizations, Contacts, Deals)
 
-- **TBL-1** A search box filters the rows as the user types. It matches any text column shown in the table, ignoring case.
+- **TBL-1** A search box filters the rows as the user types. It matches any text column shown in the table, ignoring case. It is separate from the search box in the top bar (SEARCH-1), which looks across all records.
 - **TBL-2** Clicking a column heading sorts by it; clicking again reverses the order. The heading shows the direction. Money and dates sort by value, not as text.
 - **TBL-3** An "Add" button opens a form in a dialog. Each row has Edit and Delete, and clicking the row's name opens the record's page.
 - **TBL-4** The table shows how many rows match, such as "18 of 64 contacts". When nothing matches, it says so and offers to clear the search.
@@ -35,6 +41,7 @@ Each table's columns and default order are in its own file: `organizations.md`, 
 ## Record pages
 
 - **REC-1** Record pages have Edit and Delete. After deleting, the app goes back to the table.
+- **REC-2** A record's page shows who added the record and when and, once it has been edited, who last changed it and when (WHO-2, WHO-3).
 
 ## Deleting
 

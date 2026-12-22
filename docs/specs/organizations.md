@@ -10,6 +10,7 @@ Part of the spec. `docs/spec.md` is the summary and the index: read it first.
 | Website | Optional. Saved with `https://` in front if typed without it, so its link opens the website |
 | Industry | Optional, chosen from a fixed list (the industries in the sample data, plus Other) |
 | Notes | Optional, free text |
+| Added by, last changed by | Set by the app; see WHO-1 |
 
 ## The Organizations table
 
